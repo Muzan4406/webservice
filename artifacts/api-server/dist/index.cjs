@@ -67766,10 +67766,11 @@ var PHONE_METADATA = {
   TG: { callingCode: "228", nationalNumberLength: 8 }
 };
 var AshtechPayError = class extends Error {
-  constructor(message, statusCode, outcomeUnknown = false) {
+  constructor(message, statusCode, outcomeUnknown = false, providerCode) {
     super(message);
     this.statusCode = statusCode;
     this.outcomeUnknown = outcomeUnknown;
+    this.providerCode = providerCode;
     this.name = "AshtechPayError";
   }
 };
@@ -67852,8 +67853,17 @@ async function ashtechPayRequest(path, apiKey = getAshtechPayApiKey(), init2 = {
   if (response.ok || response.status === 400 && data.error === "otp_required") {
     return { status: response.status, data };
   }
-  if (response.status === 401 || response.status === 403) {
-    throw new AshtechPayError("La cl\xE9 Ashtechpay est invalide ou n'a pas acc\xE8s \xE0 cette API.", 503);
+  if (response.status === 401) {
+    throw new AshtechPayError(
+      "AshTech Pay refuse la cl\xE9. V\xE9rifiez qu'il s'agit d'une cl\xE9 Direct API ak_ active et que Plesk utilise bien la derni\xE8re valeur enregistr\xE9e.",
+      503,
+      false,
+      data.error
+    );
+  }
+  if (response.status === 403) {
+    const message2 = data.error === "user_id_mismatch" ? "ASHTECHPAY_USER_ID ne correspond pas au profil AshTech Pay associ\xE9 \xE0 cette cl\xE9." : "La cl\xE9 est reconnue, mais le compte ou l'acc\xE8s Direct API doit \xEAtre activ\xE9 par AshTech Pay.";
+    throw new AshtechPayError(message2, 503, false, data.error);
   }
   const message = response.status >= 500 ? "Ashtechpay rencontre un probl\xE8me temporaire." : data.message ?? data.error ?? "La demande de paiement a \xE9t\xE9 refus\xE9e.";
   throw new AshtechPayError(
@@ -68049,7 +68059,8 @@ async function getCountries() {
 }
 function safePaymentErrorMetadata(error40) {
   const candidate = error40 && typeof error40 === "object" ? error40 : void 0;
-  const code = typeof candidate?.code === "string" && /^[A-Z0-9_-]{1,32}$/.test(candidate.code) ? candidate.code : void 0;
+  const candidateCode = typeof candidate?.providerCode === "string" ? candidate.providerCode : candidate?.code;
+  const code = typeof candidateCode === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(candidateCode) ? candidateCode : void 0;
   return {
     errorType: error40 instanceof Error ? error40.name : typeof error40,
     ...code ? { errorCode: code } : {},

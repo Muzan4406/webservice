@@ -143,13 +143,47 @@ test("marks a timed-out collect as an unknown outcome, not a failed payment", as
   );
 });
 
-test("does not treat an authorization failure as a successful payment", async (t) => {
+test("distinguishes a refused API key from other payment errors", async (t) => {
   const previousFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = previousFetch; });
   globalThis.fetch = (async () =>
     new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 })) as typeof fetch;
   await assert.rejects(
     ashtechPayRequest("/v1/countries", "invalid_test_key"),
-    (error: unknown) => error instanceof AshtechPayError && error.statusCode === 503,
+    (error: unknown) =>
+      error instanceof AshtechPayError &&
+      error.statusCode === 503 &&
+      error.message.includes("clé Direct API") &&
+      error.providerCode === "unauthorized",
+  );
+});
+
+test("explains when the configured profile ID does not match the API key", async (t) => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ error: "user_id_mismatch" }), { status: 403 })) as typeof fetch;
+  await assert.rejects(
+    ashtechPayRequest("/v1/countries", "ak_unit_test_key"),
+    (error: unknown) =>
+      error instanceof AshtechPayError &&
+      error.statusCode === 503 &&
+      error.message.includes("ASHTECHPAY_USER_ID") &&
+      error.providerCode === "user_id_mismatch",
+  );
+});
+
+test("explains when AshTech Pay must activate Direct API access", async (t) => {
+  const previousFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = previousFetch; });
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ error: "account_not_verified" }), { status: 403 })) as typeof fetch;
+  await assert.rejects(
+    ashtechPayRequest("/v1/countries", "ak_unit_test_key"),
+    (error: unknown) =>
+      error instanceof AshtechPayError &&
+      error.statusCode === 503 &&
+      error.message.includes("activé par AshTech Pay") &&
+      error.providerCode === "account_not_verified",
   );
 });

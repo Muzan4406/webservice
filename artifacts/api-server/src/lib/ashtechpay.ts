@@ -59,6 +59,7 @@ export class AshtechPayError extends Error {
     message: string,
     public readonly statusCode: number,
     public readonly outcomeUnknown = false,
+    public readonly providerCode?: string,
   ) {
     super(message);
     this.name = "AshtechPayError";
@@ -174,8 +175,20 @@ export async function ashtechPayRequest<T>(
     return { status: response.status, data };
   }
 
-  if (response.status === 401 || response.status === 403) {
-    throw new AshtechPayError("La clé Ashtechpay est invalide ou n'a pas accès à cette API.", 503);
+  if (response.status === 401) {
+    throw new AshtechPayError(
+      "AshTech Pay refuse la clé. Vérifiez qu'il s'agit d'une clé Direct API ak_ active et que Plesk utilise bien la dernière valeur enregistrée.",
+      503,
+      false,
+      data.error,
+    );
+  }
+
+  if (response.status === 403) {
+    const message = data.error === "user_id_mismatch"
+      ? "ASHTECHPAY_USER_ID ne correspond pas au profil AshTech Pay associé à cette clé."
+      : "La clé est reconnue, mais le compte ou l'accès Direct API doit être activé par AshTech Pay.";
+    throw new AshtechPayError(message, 503, false, data.error);
   }
 
   const message = response.status >= 500

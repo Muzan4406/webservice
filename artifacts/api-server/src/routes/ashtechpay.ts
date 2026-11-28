@@ -67,10 +67,13 @@ async function getCountries(): Promise<AshtechPayCountry[]> {
 
 function safePaymentErrorMetadata(error: unknown): Record<string, unknown> {
   const candidate = error && typeof error === "object"
-    ? error as { name?: unknown; code?: unknown }
+    ? error as { name?: unknown; code?: unknown; providerCode?: unknown }
     : undefined;
-  const code = typeof candidate?.code === "string" && /^[A-Z0-9_-]{1,32}$/.test(candidate.code)
-    ? candidate.code
+  const candidateCode = typeof candidate?.providerCode === "string"
+    ? candidate.providerCode
+    : candidate?.code;
+  const code = typeof candidateCode === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(candidateCode)
+    ? candidateCode
     : undefined;
   return {
     errorType: error instanceof Error ? error.name : typeof error,
