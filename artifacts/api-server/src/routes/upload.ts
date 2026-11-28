@@ -1,24 +1,11 @@
 import { Router, type IRouter } from "express";
 import { randomBytes } from "node:crypto";
 import { writeFile, readFile, access, mkdir } from "node:fs/promises";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { UPLOADS_DIR } from "../lib/upload-storage.js";
 
 const router: IRouter = Router();
-
-// Store uploads in artifacts/api-server/uploads/ — resolved relative to the
-// compiled file (dist/index.cjs → ../uploads) so it works regardless of
-// which directory the process is started from.
-declare const __dirname: string | undefined;
-const _uploadDirname: string =
-  typeof __dirname !== "undefined"
-    ? __dirname
-    : dirname(fileURLToPath(import.meta.url));
-const UPLOADS_DIR = join(_uploadDirname, "../uploads");
-
-// Ensure the uploads directory exists at startup
-mkdir(UPLOADS_DIR, { recursive: true }).catch(() => {/* already exists */});
 
 // Upload image — saves to local disk, returns a proxied /api/uploads/ URL
 router.post("/upload", requireAuth, async (req: AuthRequest, res): Promise<void> => {
@@ -41,6 +28,7 @@ router.post("/upload", requireAuth, async (req: AuthRequest, res): Promise<void>
     const filename = `${randomBytes(16).toString("hex")}.${ext}`;
     const filepath = join(UPLOADS_DIR, filename);
 
+    await mkdir(UPLOADS_DIR, { recursive: true });
     const buffer = Buffer.from(base64, "base64");
     await writeFile(filepath, buffer);
 
@@ -48,9 +36,11 @@ router.post("/upload", requireAuth, async (req: AuthRequest, res): Promise<void>
   } catch (err: any) {
     console.error("Upload error:", err);
     // Give the client a useful message instead of a generic 500
-    const msg = err?.code === "ENOENT"
-      ? "Dossier uploads introuvable sur le serveur"
-      : err?.message ?? "Upload failed";
+    const msg = err?.code === "EACCES" || err?.code === "EPERM" || err?.code === "EROFS"
+      ? "Le serveur ne peut pas enregistrer la capture. Vérifiez les permissions du dossier uploads."
+      : err?.code === "ENOENT"
+        ? "Dossier uploads introuvable sur le serveur"
+        : err?.message ?? "Upload failed";
     res.status(500).json({ error: msg });
   }
 });

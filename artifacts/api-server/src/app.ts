@@ -7,6 +7,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { getDatabaseIssue } from "./lib/database-errors.js";
 import { maintenanceGate } from "./middlewares/maintenance";
+import { UPLOADS_DIR } from "./lib/upload-storage.js";
 
 // Cross-format __dirname: works in both CJS bundles (where __dirname is a
 // global) and native ESM (where import.meta.url is defined).
@@ -53,11 +54,8 @@ app.use(
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// ── Uploads — path is relative to the compiled file, not process.cwd() ───────
-// Built file lives at artifacts/api-server/dist/index.cjs
-// uploads/ folder lives at artifacts/api-server/uploads/
-const uploadsDir = join(_dirname, "../uploads");
-app.use("/api/uploads", express.static(uploadsDir));
+// Upload reads and writes share one stable directory in dev and production.
+app.use("/api/uploads", express.static(UPLOADS_DIR));
 app.use("/api", maintenanceGate, router);
 
 // ── Serve frontend in production ──────────────────────────────────────────

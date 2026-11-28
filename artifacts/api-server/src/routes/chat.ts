@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { requireAuth, requireAdmin, type AuthRequest } from "../middlewares/auth";
 import { sendPushNotification } from "../lib/pushNotifications";
 import { tg } from "../lib/telegram";
+import { UPLOADS_DIR } from "../lib/upload-storage.js";
 
 const router: IRouter = Router();
-const UPLOADS_DIR = join(process.cwd(), "uploads");
 
 async function removeMessageFile(fileUrl: string | null) {
   if (!fileUrl?.startsWith("/api/uploads/")) return;
