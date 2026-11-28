@@ -25,6 +25,7 @@ END $$;
 ALTER TABLE deposits ADD COLUMN IF NOT EXISTS payment_provider text NOT NULL DEFAULT 'legacy';
 ALTER TABLE pending_sp_deposits ADD COLUMN IF NOT EXISTS payment_provider text NOT NULL DEFAULT 'legacy';
 ALTER TABLE vip_payments ADD COLUMN IF NOT EXISTS payment_provider text NOT NULL DEFAULT 'legacy';
+ALTER TABLE vip_payments ADD COLUMN IF NOT EXISTS external_reference text;
 ALTER TABLE deposits ALTER COLUMN payment_provider SET DEFAULT 'legacy';
 ALTER TABLE pending_sp_deposits ALTER COLUMN payment_provider SET DEFAULT 'ashtechpay';
 ALTER TABLE vip_payments ALTER COLUMN payment_provider SET DEFAULT 'ashtechpay';
