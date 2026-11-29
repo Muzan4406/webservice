@@ -85731,7 +85731,7 @@ async function makeProviderRequest(tx, path, params, settings) {
       lastProviderStatus: "connected",
       updatedAt: /* @__PURE__ */ new Date()
     }).where(eq(footballProviderSettingsTable.id, 1));
-    return { payload: result.payload };
+    return { payload: result.payload, quotaLimit };
   } catch (error40) {
     const mapped = mapError(error40);
     if (mapped.code !== "local_rate_limit" && mapped.code !== "daily_budget_exhausted") {
@@ -85785,7 +85785,8 @@ async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled
         const request2 = await makeProviderRequest(tx, path, params, settings);
         if ("error" in request2) return { error: request2.error };
         const payload = request2.payload;
-        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload);
+        const latestSettings = request2.quotaLimit === null ? settings : { ...settings, providerQuotaLimit: request2.quotaLimit };
+        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload, latestSettings);
         const fetchedAt = /* @__PURE__ */ new Date();
         const expiresAt = new Date(fetchedAt.getTime() + Math.max(1, seconds) * 1e3);
         await tx.insert(footballDataCacheTable).values({
@@ -85823,7 +85824,7 @@ async function getFootballMatches(view, date6) {
   }
   const path = "/fixtures";
   const params = view === "live" ? { live: "all", timezone: settings.timezone } : { date: matchDate, timezone: settings.timezone };
-  const ttl = view === "live" || view === "today" ? liveTtlSeconds(settings) : settings.upcomingCacheSeconds;
+  const ttl = view === "live" || view === "today" ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.upcomingCacheSeconds;
   const result = await fetchCached(path, params, "fixtures", ttl);
   const featured = getFeaturedLeagueIds(settings);
   const matches = normalizeMatches(result.data).filter((match) => featured.has(match.league.id)).sort((a, b) => {
@@ -85841,9 +85842,9 @@ function matchSpecificTtl(match, settings) {
 }
 async function getFootballMatch(fixtureId) {
   const settings = await ensureSettings();
-  const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload) => {
+  const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
     const match = normalizeMatches(payload)[0];
-    return matchSpecificTtl(match, settings);
+    return matchSpecificTtl(match, latestSettings);
   });
   return { data: normalizeMatches(cached2.data)[0] ?? null, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
 }
@@ -85858,7 +85859,7 @@ async function getFootballEvents(fixtureId) {
     "/fixtures/events",
     { fixture: fixtureId },
     "events",
-    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600
+    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600
   );
   return { data: normalizeEvents(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
 }
@@ -85870,7 +85871,7 @@ async function getFootballStatistics(fixtureId) {
     "/fixtures/statistics",
     { fixture: fixtureId },
     "statistics",
-    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600
+    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600
   );
   return {
     data: normalizeStatistics(cached2.data, match.data?.home.id),
@@ -85885,7 +85886,7 @@ async function getFootballLineups(fixtureId) {
     "/fixtures/lineups",
     { fixture: fixtureId },
     "lineups",
-    live ? Math.max(60, liveTtlSeconds(settings)) : settings.finishedCacheHours * 3600
+    live ? (_payload, latestSettings) => Math.max(60, liveTtlSeconds(latestSettings)) : settings.finishedCacheHours * 3600
   );
   return { data: normalizeLineups(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
 }
@@ -85922,21 +85923,22 @@ async function checkFootballProvider() {
     await db.update(footballProviderSettingsTable).set({
       lastProviderCheckAt: /* @__PURE__ */ new Date(),
       lastProviderStatus: "connected",
-      providerQuotaCurrent: status.quotaCurrent,
-      providerQuotaLimit: status.quotaLimit,
+      providerQuotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
+      providerQuotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
       lastSuccessAt: /* @__PURE__ */ new Date(),
       lastError: null,
       lastErrorAt: null,
       updatedAt: /* @__PURE__ */ new Date()
     }).where(eq(footballProviderSettingsTable.id, 1));
+    await db.update(footballDataCacheTable).set({ expiresAt: /* @__PURE__ */ new Date(0) }).where(inArray(footballDataCacheTable.category, ["fixtures", "fixture", "events", "statistics"]));
     return {
       connected: true,
       enabled: settings.enabled,
       keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
       baseUrl: settings.baseUrl,
       plan: status.plan,
-      quotaCurrent: status.quotaCurrent,
-      quotaLimit: status.quotaLimit,
+      quotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
+      quotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
       lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
   } catch (error40) {
@@ -85961,6 +85963,13 @@ async function checkFootballProvider() {
       errorCode: mapped.code
     };
   }
+}
+async function checkFootballProviderIfDue(force = false) {
+  const settings = await ensureSettings();
+  if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
+  const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
+  if (!force && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1e3) return null;
+  return checkFootballProvider();
 }
 async function getFootballAdminSnapshot() {
   const settings = await ensureSettings();
@@ -88345,6 +88354,7 @@ var timer;
 var running2 = false;
 var lastRunAt = 0;
 var lastWarningAt = 0;
+var providerStatusCheckedThisProcess = false;
 function scoreLabel(match) {
   const home = match.goals.home;
   const away = match.goals.away;
@@ -88431,8 +88441,15 @@ async function syncFootball() {
   if (running2 || !process.env.PG_URL || !process.env.API_FOOTBALL_KEY) return;
   running2 = true;
   try {
-    const settings = await getFootballLiveSyncSettings();
+    let settings = await getFootballLiveSyncSettings();
     if (!settings.enabled) return;
+    if (!providerStatusCheckedThisProcess) {
+      providerStatusCheckedThisProcess = true;
+      await checkFootballProviderIfDue(true);
+    } else {
+      await checkFootballProviderIfDue();
+    }
+    settings = await getFootballLiveSyncSettings();
     const now = Date.now();
     if (now - lastRunAt < settings.intervalSeconds * 1e3) return;
     lastRunAt = now;

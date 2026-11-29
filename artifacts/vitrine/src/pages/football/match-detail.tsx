@@ -10,7 +10,7 @@ import {
 import type { GetFootballStandingsParams } from '@workspace/api-client-react';
 import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
-import { FootballShell, Freshness, Notice, SectionHeading, SkeletonRows, TeamMark, cx, useLiveElapsed } from './_shared';
+import { FootballShell, Freshness, Notice, SectionHeading, SkeletonRows, TeamMark, cx, getLiveElapsedMinute, isFootballDataOld } from './_shared';
 
 type Tab = 'overview' | 'events' | 'statistics' | 'lineups' | 'standings';
 const tabs: { id: Tab; label: string }[] = [
@@ -43,7 +43,8 @@ export default function MatchDetailPage() {
     queryKey: getGetFootballLineupsQueryKey(fixtureId), enabled: validId && tab === 'lineups',
   } });
   const match = matchQuery.data?.data;
-  const elapsedMinute = useLiveElapsed(match?.status.elapsed, matchQuery.data?.updatedAt, match?.status.category === 'live');
+  const matchStatusOld = activeMatch && isFootballDataOld(matchQuery.data?.updatedAt);
+  const elapsedMinute = getLiveElapsedMinute(match?.status.elapsed, matchQuery.data?.updatedAt, match?.status.category === 'live');
   const tableParams: GetFootballStandingsParams = { leagueId: match?.league.id ?? 1, season: match?.league.season ?? new Date().getFullYear() };
   const standingsQuery = useGetFootballStandings(tableParams, { query: {
     queryKey: getGetFootballStandingsQueryKey(tableParams),
@@ -89,7 +90,7 @@ export default function MatchDetailPage() {
       {match && <button type="button" onClick={favoriteToggle} aria-label={favorite ? 'Retirer des matchs favoris' : 'Ajouter aux matchs favoris'} className={cx('grid h-10 w-10 place-items-center rounded-xl border bg-white', favorite ? 'border-amber-200 text-[#dda516]' : 'border-[#dce7f4] text-[#96a7ba]')}><Star size={17} fill={favorite ? 'currentColor' : 'none'} /></button>}
     </div>
     {overallLoading ? <SkeletonRows count={2} /> : matchQuery.isError ? <Notice tone="error">Les informations de cette rencontre ne sont pas disponibles. <button onClick={() => matchQuery.refetch()} className="ml-2 underline">Réessayer</button></Notice> : !match ? <Notice>Cette rencontre est introuvable ou n’est pas disponible.</Notice> : <>
-      {matchQuery.data?.isStale && <div className="mb-3"><Notice tone="warning">Informations issues du cache. Le fournisseur n’a pas confirmé de mise à jour récente.</Notice></div>}
+      {(matchQuery.data?.isStale || matchStatusOld) && <div className="mb-3"><Notice tone="warning">{matchStatusOld ? 'La dernière donnée date de plus de 2 minutes. Le score affiché est le dernier connu et le statut final attend la confirmation du fournisseur.' : 'Informations issues du cache. Le fournisseur n’a pas confirmé de mise à jour récente.'}</Notice></div>}
       <section className="overflow-hidden rounded-3xl border border-[#dce7f4] bg-white shadow-[0_10px_32px_rgba(27,65,111,.06)]">
         <div className="flex items-center justify-between gap-3 border-b border-[#eef2f7] px-4 py-3 sm:px-7">
           <div className="flex min-w-0 items-center gap-2">{match.league.logo && <img src={match.league.logo} alt="" className="h-6 w-6 object-contain" />}
@@ -103,7 +104,7 @@ export default function MatchDetailPage() {
           </div>
           <div className="min-w-[95px] text-center">
             {match.goals.home !== null && match.goals.away !== null ? <p className="text-3xl font-black tabular-nums tracking-[-.06em] text-[#132e50] sm:text-4xl">{match.goals.home}<span className="px-2 text-[#b3c1d0]">:</span>{match.goals.away}</p> : <p className="text-lg font-bold text-[#8193a9]">VS</p>}
-            <span className={cx('mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold', ['live', 'halftime'].includes(match.status.category) ? 'bg-[#e7f2ff] text-[#1977dc]' : 'bg-[#f0f4f8] text-[#6f839b]')}>{match.status.category === 'live' && elapsedMinute !== null ? `${elapsedMinute}' · ${match.status.label}` : match.status.label}</span>
+            <span className={cx('mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold', matchStatusOld ? 'bg-amber-50 text-amber-800' : ['live', 'halftime'].includes(match.status.category) ? 'bg-[#e7f2ff] text-[#1977dc]' : 'bg-[#f0f4f8] text-[#6f839b]')}>{matchStatusOld ? 'Statut à confirmer' : match.status.category === 'live' && elapsedMinute !== null ? `${elapsedMinute}' · ${match.status.label}` : match.status.label}</span>
           </div>
           <div className="flex flex-col items-center gap-2 text-center">
             <TeamMark src={match.away.logo} name={match.away.name} size="lg" />

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'framer-motion';
 import { ToastDisplay } from '@/components/ToastDisplay';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
@@ -175,17 +176,19 @@ function HomeRoute() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-            <Router />
-            <PwaInstallBanner />
-          </WouterRouter>
-          <ToastDisplay />
-        </TooltipProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="always">
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+              <Router />
+              <PwaInstallBanner />
+            </WouterRouter>
+            <ToastDisplay />
+          </TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }
 

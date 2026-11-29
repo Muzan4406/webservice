@@ -19,6 +19,7 @@ let timer: NodeJS.Timeout | undefined;
 let running = false;
 let lastRunAt = 0;
 let lastWarningAt = 0;
+let providerStatusCheckedThisProcess = false;
 
 function scoreLabel(match: FootballMatch): string {
   const home = match.goals.home;
@@ -122,7 +123,12 @@ async function syncFootball() {
   try {
     let settings = await getFootballLiveSyncSettings();
     if (!settings.enabled) return;
-    await checkFootballProviderIfDue();
+    if (!providerStatusCheckedThisProcess) {
+      providerStatusCheckedThisProcess = true;
+      await checkFootballProviderIfDue(true);
+    } else {
+      await checkFootballProviderIfDue();
+    }
     settings = await getFootballLiveSyncSettings();
     const now = Date.now();
     if (now - lastRunAt < settings.intervalSeconds * 1000) return;

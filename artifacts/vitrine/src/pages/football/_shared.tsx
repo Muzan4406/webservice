@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { Activity, CalendarDays, ChevronRight, Clock3, Star } from 'lucide-react';
@@ -45,40 +45,34 @@ export function SkeletonRows({ count = 3 }: { count?: number }) {
   </div>;
 }
 
+export function isFootballDataOld(updatedAt?: string | null, maxAgeSeconds = 120) {
+  const timestamp = updatedAt ? Date.parse(updatedAt) : NaN;
+  return Number.isFinite(timestamp) && Date.now() - timestamp > maxAgeSeconds * 1_000;
+}
+
 export function Freshness({ updatedAt, stale }: { updatedAt?: string | null; stale?: boolean }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(timer);
-  }, []);
   if (!updatedAt && !stale) return null;
   const updatedAtMs = updatedAt ? Date.parse(updatedAt) : NaN;
-  const ageSeconds = Number.isFinite(updatedAtMs) ? Math.max(0, Math.floor((now - updatedAtMs) / 1_000)) : null;
+  const ageSeconds = Number.isFinite(updatedAtMs) ? Math.max(0, Math.floor((Date.now() - updatedAtMs) / 1_000)) : null;
   const ageLabel = ageSeconds === null
     ? '—'
     : ageSeconds < 60
       ? `${ageSeconds} s`
-      : `${Math.floor(ageSeconds / 60)} min`;
-  return <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold', stale ? 'bg-amber-50 text-amber-800' : 'bg-[#edf5ff] text-[#50739c]')}>
-    <span className={cx('h-1.5 w-1.5 rounded-full', stale ? 'bg-amber-500' : 'bg-[#3184e8]')} />
-    {stale ? 'Données en cache' : updatedAt ? `Mis à jour il y a ${ageLabel}` : 'À jour'}
+      : ageSeconds < 3600
+        ? `${Math.floor(ageSeconds / 60)} min`
+        : `${Math.floor(ageSeconds / 3600)} h ${Math.floor((ageSeconds % 3600) / 60)} min`;
+  const old = ageSeconds !== null && ageSeconds > 120;
+  const needsAttention = Boolean(stale || old);
+  return <span className={cx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold', needsAttention ? 'bg-amber-50 text-amber-800' : 'bg-[#edf5ff] text-[#50739c]')}>
+    <span className={cx('h-1.5 w-1.5 rounded-full', needsAttention ? 'bg-amber-500' : 'bg-[#3184e8]')} />
+    {stale ? 'Données en cache' : old ? `Données anciennes · ${ageLabel}` : updatedAt ? `Mis à jour il y a ${ageLabel}` : 'À jour'}
   </span>;
 }
 
-export function useLiveElapsed(baseMinute: number | null | undefined, updatedAt?: string | null, live = false) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!live || baseMinute == null) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(timer);
-  }, [baseMinute, live]);
-
+export function getLiveElapsedMinute(baseMinute: number | null | undefined, updatedAt?: string | null, live = false) {
   if (baseMinute == null) return null;
-  const sourceTime = updatedAt ? Date.parse(updatedAt) : NaN;
-  const elapsedSinceUpdate = live && Number.isFinite(sourceTime)
-    ? Math.max(0, Math.floor((now - sourceTime) / 60_000))
-    : 0;
-  return Math.min(130, baseMinute + elapsedSinceUpdate);
+  if (live && isFootballDataOld(updatedAt)) return null;
+  return baseMinute;
 }
 
 export function TeamMark({ src, name, size = 'md' }: { src?: string | null; name: string; size?: 'sm' | 'md' | 'lg' }) {
@@ -90,7 +84,8 @@ export function TeamMark({ src, name, size = 'md' }: { src?: string | null; name
 
 export function MatchCard({ match, favorite, onFavorite, showCompetition = true, updatedAt }: { match: FootballMatch; favorite: boolean; onFavorite: () => void; showCompetition?: boolean; updatedAt?: string | null }) {
   const live = ['live', 'halftime'].includes(match.status.category);
-  const elapsed = useLiveElapsed(match.status.elapsed, updatedAt, match.status.category === 'live');
+  const dataOld = live && isFootballDataOld(updatedAt);
+  const elapsed = getLiveElapsedMinute(match.status.elapsed, updatedAt, match.status.category === 'live');
   const time = match.date ? new Date(match.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
   return <article className="group overflow-hidden rounded-2xl border border-[#dce7f4] bg-white transition hover:border-[#a9c8ed] hover:shadow-[0_8px_24px_rgba(26,69,119,.07)]">
     <div className="flex items-center justify-between gap-2 border-b border-[#edf2f8] px-3.5 py-2.5 sm:px-4">
@@ -115,8 +110,8 @@ export function MatchCard({ match, favorite, onFavorite, showCompetition = true,
       <div className="flex min-w-[52px] flex-col items-end gap-1.5 text-right">
         {match.goals.home !== null && match.goals.away !== null ?
           <div className="space-y-1 text-[16px] font-extrabold tabular-nums leading-5 text-[#173252]"><div>{match.goals.home}</div><div>{match.goals.away}</div></div> :
-          <span className={cx('inline-flex items-center gap-1 text-xs font-bold', live ? 'text-[#1775e3]' : 'text-[#5f748e]')}>{live ? <Activity size={12} /> : <Clock3 size={12} />}{live ? (elapsed !== null ? `${elapsed}'` : match.status.label) : time}</span>}
-        {match.goals.home !== null && <span className={cx('text-[9px] font-extrabold uppercase tracking-[.12em]', live ? 'text-[#1676e5]' : 'text-[#8092a8]')}>{live && elapsed !== null ? `${elapsed}' · ${match.status.label}` : match.status.label}</span>}
+          <span className={cx('inline-flex items-center gap-1 text-xs font-bold', live && !dataOld ? 'text-[#1775e3]' : dataOld ? 'text-amber-700' : 'text-[#5f748e]')}>{live && !dataOld ? <Activity size={12} /> : <Clock3 size={12} />}{dataOld ? 'Statut à confirmer' : live ? (elapsed !== null ? `${elapsed}'` : match.status.label) : time}</span>}
+        {match.goals.home !== null && <span className={cx('text-[9px] font-extrabold uppercase tracking-[.12em]', dataOld ? 'text-amber-700' : live ? 'text-[#1676e5]' : 'text-[#8092a8]')}>{dataOld ? 'Statut à confirmer' : live && elapsed !== null ? `${elapsed}' · ${match.status.label}` : match.status.label}</span>}
       </div>
       <div className="col-span-2 flex items-center justify-between pt-0.5 text-[10px] font-semibold text-[#90a0b4]">
         <span>{match.venue || match.league.season || 'Détails du match'}</span><ChevronRight size={14} className="text-[#9aacc0] transition group-hover:translate-x-0.5" />

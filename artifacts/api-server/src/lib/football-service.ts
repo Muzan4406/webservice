@@ -492,8 +492,8 @@ export async function checkFootballProvider() {
     await db.update(footballProviderSettingsTable).set({
       lastProviderCheckAt: new Date(),
       lastProviderStatus: "connected",
-      providerQuotaCurrent: status.quotaCurrent,
-      providerQuotaLimit: status.quotaLimit,
+      providerQuotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
+      providerQuotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -508,8 +508,8 @@ export async function checkFootballProvider() {
       keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
       baseUrl: settings.baseUrl,
       plan: status.plan,
-      quotaCurrent: status.quotaCurrent,
-      quotaLimit: status.quotaLimit,
+      quotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
+      quotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
       lastCheckedAt: new Date().toISOString(),
     };
   } catch (error) {
@@ -536,11 +536,11 @@ export async function checkFootballProvider() {
   }
 }
 
-export async function checkFootballProviderIfDue() {
+export async function checkFootballProviderIfDue(force = false) {
   const settings = await ensureSettings();
   if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
   const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
-  if (lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
+  if (!force && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
   return checkFootballProvider();
 }
 
