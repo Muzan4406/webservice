@@ -2,3 +2,4 @@
 - [PWA cache policy](pwa-cache-policy.md) — navigation HTML and the service worker must revalidate after deployments
 - [Nested PostgreSQL errors](database-error-causes.md) — Drizzle may wrap SQLSTATE under `cause`; inspect nested causes before classifying a database failure.
 - [Referral point rules](referral-points-rules.md) — award 1% rounded down; do not backfill deposits already approved before launch.
+- [Apple sign-in verification](apple-signin.md) — verify Apple ID tokens against Apple JWKS and the configured Services ID; no Apple private key is required for this flow.

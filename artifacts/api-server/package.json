@@ -7,7 +7,7 @@
     "dev": "export NODE_ENV=development && tsx src/index.ts",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.cjs",
-    "test": "tsx --test src/lib/ashtechpay.test.ts src/lib/vip-entitlement.test.ts src/lib/database-errors.test.ts src/lib/referralPoints.test.ts src/lib/football-normalize.test.ts src/lib/football-provider.test.ts",
+    "test": "tsx --test src/lib/ashtechpay.test.ts src/lib/vip-entitlement.test.ts src/lib/database-errors.test.ts src/lib/referralPoints.test.ts src/lib/football-normalize.test.ts src/lib/football-provider.test.ts src/lib/apple-signin.test.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

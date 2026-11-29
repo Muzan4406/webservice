@@ -18,9 +18,25 @@ export interface RegisterRequest {
   deviceId?: string;
 }
 
+/**
+ * Provide either credential or the legacy accessToken.
+ */
 export interface GoogleAuthRequest {
-  /** Google OAuth2 access token */
-  accessToken: string;
+  /** Legacy Google OAuth2 access token */
+  accessToken?: string;
+  /** Google Identity Services ID token credential */
+  credential?: string;
+  /** Unique device identifier for one-account-per-device enforcement */
+  deviceId?: string;
+  country?: string;
+  referralCode?: string;
+}
+
+export interface AppleAuthRequest {
+  /** Apple identity token verified by the API */
+  identityToken: string;
+  /** Optional name returned during the first Apple sign-in */
+  userName?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;
   country?: string;

@@ -17,6 +17,7 @@ export const usersTable = pgTable("users", {
   photoUrl: text("photo_url"),
   country: text("country"),
   googleId: text("google_id").unique(), // Google OAuth sub
+  appleId: text("apple_id").unique(), // Sign in with Apple sub
   deviceId: text("device_id").unique(), // one account per device
   pushToken: text("push_token"), // Expo push notification token
   createdAt: timestamp("created_at").notNull().defaultNow(),

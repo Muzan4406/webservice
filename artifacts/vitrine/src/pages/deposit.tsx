@@ -112,7 +112,6 @@ export default function DepositPage() {
   const [nationalOperator, setNationalOperator] = useState<'tmoney' | 'moov_money'>('tmoney');
   const [nationalAccountId, setNationalAccountId] = useState('');
   const [nationalAmount, setNationalAmount] = useState('');
-  const [nationalReference, setNationalReference] = useState('');
   const [nationalScreenshot, setNationalScreenshot] = useState<File | null>(null);
   const [nationalScreenshotPreview, setNationalScreenshotPreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -318,7 +317,6 @@ export default function DepositPage() {
           operator: nationalOperator,
           oneXbetAccountId: nationalAccountId,
           amount: Number(nationalAmount),
-          referenceId: nationalReference,
           screenshotUrl,
           country: 'Togo',
         } as any,
@@ -613,15 +611,12 @@ export default function DepositPage() {
                       </p>
                     )}
                     <p className="text-sm text-gray-700">
-                      2. Notez le <strong>numéro de référence</strong> reçu par SMS.
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      3. Entrez-le dans le champ ci-dessous.
+                      2. Après le paiement, importez la capture d’écran puis soumettez votre demande.
                     </p>
                   </div>
                 )}
 
-                {/* Account ID, Reference and Submit — hidden when selected operator is disabled */}
+                {/* Account ID, screenshot and submit — hidden when selected operator is disabled */}
                 {(nationalOperator !== 'moov_money' || !paymentConfig || paymentConfig.moovMoneyEnabled) && (
                   <>
                     <div className="space-y-2">
@@ -631,16 +626,6 @@ export default function DepositPage() {
                         onChange={(e) => setNationalAccountId(e.target.value)}
                         placeholder="Votre ID de compte 1xbet"
                         required
-                        className="h-14 text-base bg-gray-50 border-gray-200 rounded-xl"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-gray-700 font-medium">Numéro de référence</Label>
-                      <Input
-                        value={nationalReference}
-                        onChange={(e) => setNationalReference(e.target.value)}
-                        placeholder="Référence de la transaction"
                         className="h-14 text-base bg-gray-50 border-gray-200 rounded-xl"
                       />
                     </div>

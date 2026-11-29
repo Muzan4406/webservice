@@ -34,6 +34,7 @@ import type {
   AdminUsersResponse,
   AdminWithdrawalListResponse,
   AppSettings,
+  AppleAuthRequest,
   AshtechPayCollectRequest,
   AshtechPayCollectResponse,
   AshtechPayCountry,
@@ -408,6 +409,77 @@ export const useGoogleAuth = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getGoogleAuthMutationOptions(options));
+    }
+
+export const getAppleAuthUrl = () => {
+
+
+
+
+  return `/api/auth/apple`
+}
+
+/**
+ * @summary Sign in or register with Apple
+ */
+export const appleAuth = async (appleAuthRequest: AppleAuthRequest, options?: RequestInit): Promise<AuthResponse> => {
+
+  return customFetch<AuthResponse>(getAppleAuthUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(appleAuthRequest)
+  }
+);}
+
+
+
+
+
+export const getAppleAuthMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appleAuth>>, TError,{data: BodyType<AppleAuthRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof appleAuth>>, TError,{data: BodyType<AppleAuthRequest>}, TContext> => {
+
+const mutationKey = ['appleAuth'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof appleAuth>>, {data: BodyType<AppleAuthRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  appleAuth(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AppleAuthMutationResult = NonNullable<Awaited<ReturnType<typeof appleAuth>>>
+    export type AppleAuthMutationBody = BodyType<AppleAuthRequest>
+    export type AppleAuthMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Sign in or register with Apple
+ */
+export const useAppleAuth = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appleAuth>>, TError,{data: BodyType<AppleAuthRequest>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof appleAuth>>,
+        TError,
+        {data: BodyType<AppleAuthRequest>},
+        TContext
+      > => {
+      return useMutation(getAppleAuthMutationOptions(options));
     }
 
 export const getGetProfileUrl = () => {

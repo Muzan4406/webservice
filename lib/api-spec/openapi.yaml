@@ -96,6 +96,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /auth/apple:
+    post:
+      operationId: appleAuth
+      tags: [Auth]
+      summary: Sign in or register with Apple
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppleAuthRequest'
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid Apple identity token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Apple sign-in is not configured or unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   # ─── Profile ─────────────────────────────────────────────────
   /profile:
     get:
@@ -1553,11 +1590,32 @@ components:
 
     GoogleAuthRequest:
       type: object
-      required: [accessToken]
       properties:
         accessToken:
           type: string
-          description: Google OAuth2 access token
+          description: Legacy Google OAuth2 access token
+        credential:
+          type: string
+          description: Google Identity Services ID token credential
+        deviceId:
+          type: string
+          description: Unique device identifier for one-account-per-device enforcement
+        country:
+          type: string
+        referralCode:
+          type: string
+      description: Provide either credential or the legacy accessToken.
+
+    AppleAuthRequest:
+      type: object
+      required: [identityToken]
+      properties:
+        identityToken:
+          type: string
+          description: Apple identity token verified by the API
+        userName:
+          type: string
+          description: Optional name returned during the first Apple sign-in
         deviceId:
           type: string
           description: Unique device identifier for one-account-per-device enforcement

@@ -5,9 +5,14 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * Provide either credential or the legacy accessToken.
+ */
 export interface GoogleAuthRequest {
-  /** Google OAuth2 access token */
-  accessToken: string;
+  /** Legacy Google OAuth2 access token */
+  accessToken?: string;
+  /** Google Identity Services ID token credential */
+  credential?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;
   country?: string;
