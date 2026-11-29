@@ -4,11 +4,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   getGetFootballFavoritesQueryKey, getGetFootballEventsQueryKey, getGetFootballLineupsQueryKey,
   getGetFootballMatchQueryKey, getGetFootballStandingsQueryKey, getGetFootballStatisticsQueryKey,
+  getGetFootballMatchBroadcastQueryKey, useGetFootballMatchBroadcast,
   useGetFootballEvents, useGetFootballFavorites, useGetFootballLineups, useGetFootballMatch,
   useGetFootballStandings, useGetFootballStatistics, useRemoveFootballFavorite, useSaveFootballFavorite,
 } from '@workspace/api-client-react';
 import type { GetFootballStandingsParams } from '@workspace/api-client-react';
-import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Star, UserRound, Tv2, ExternalLink } from 'lucide-react';
 import { Link } from 'wouter';
 import { FootballShell, Freshness, Notice, SectionHeading, SkeletonRows, TeamMark, cx, getLiveElapsedMinute, isFootballDataOld } from './_shared';
 
@@ -30,6 +31,9 @@ export default function MatchDetailPage() {
     refetchInterval: query => ['live', 'halftime'].includes(query.state.data?.data?.status.category ?? '') ? 15_000 : false,
     refetchOnWindowFocus: true,
   } });
+  const broadcastQuery = useGetFootballMatchBroadcast(fixtureId, { query: {
+    queryKey: getGetFootballMatchBroadcastQueryKey(fixtureId), enabled: validId,
+  } });
   const activeMatch = ['live', 'halftime'].includes(matchQuery.data?.data?.status.category ?? '');
   const eventsQuery = useGetFootballEvents(fixtureId, { query: {
     queryKey: getGetFootballEventsQueryKey(fixtureId), enabled: validId && (tab === 'overview' || tab === 'events'),
@@ -43,6 +47,15 @@ export default function MatchDetailPage() {
     queryKey: getGetFootballLineupsQueryKey(fixtureId), enabled: validId && tab === 'lineups',
   } });
   const match = matchQuery.data?.data;
+  const broadcast = broadcastQuery.data?.broadcast ?? null;
+  const broadcastEligible = !['finished', 'cancelled'].includes(match?.status.category ?? '');
+  const safeEmbedUrl = (() => {
+    if (!broadcast?.embedUrl || broadcast.integrationType !== 'embed') return null;
+    try {
+      const url = new URL(broadcast.embedUrl);
+      return url.protocol === 'https:' ? url.toString() : null;
+    } catch { return null; }
+  })();
   const matchStatusOld = activeMatch && isFootballDataOld(matchQuery.data?.updatedAt);
   const elapsedMinute = getLiveElapsedMinute(match?.status.elapsed, matchQuery.data?.updatedAt, match?.status.category === 'live');
   const tableParams: GetFootballStandingsParams = { leagueId: match?.league.id ?? 1, season: match?.league.season ?? new Date().getFullYear() };
@@ -125,6 +138,18 @@ export default function MatchDetailPage() {
           <span className="flex items-center gap-2"><UserRound size={14} className="text-[#4e8fd4]" />{match.referee || 'Arbitre non communiqué'}</span>
         </div>
       </section>
+      {broadcastEligible && broadcastQuery.isLoading && <div className="mt-4 animate-pulse rounded-2xl border border-[#dce7f4] bg-white p-4" role="status" aria-label="Vérification de la diffusion"><div className="h-3 w-36 rounded bg-[#e8eff7]" /><div className="mt-3 h-7 w-52 rounded bg-[#eef3f9]" /></div>}
+      {broadcastEligible && broadcast && <section className="mt-4 overflow-hidden rounded-2xl border border-[#dce7f4] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#edf2f7] px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#e8f3ff] text-[#317ed4]"><Tv2 size={17} /></span><div><p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#8194aa]">Diffusion autorisée</p><h2 className="text-sm font-extrabold text-[#294766]">{broadcast.sourceName}</h2></div></div>
+          <a href={broadcast.pageUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-[#dce7f4] bg-white px-3 py-2 text-[10px] font-extrabold text-[#3478bd] no-underline">Page officielle <ExternalLink size={13} /></a>
+        </div>
+        {broadcast.integrationType === 'embed' && safeEmbedUrl ? <div className="bg-[#10243a] p-2 sm:p-3">
+          <iframe title={`Diffusion officielle : ${broadcast.sourceName}`} src={safeEmbedUrl} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="aspect-video w-full rounded-xl border-0 bg-[#10243a]" />
+          <p className="px-1 pt-2 text-[10px] leading-4 text-blue-100/70">Si le lecteur ne s’affiche pas, ouvrez la page officielle du diffuseur.</p>
+        </div> : <div className="px-4 py-4 sm:px-5"><a href={broadcast.pageUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1469c8] px-4 text-xs font-extrabold text-white no-underline">Regarder chez {broadcast.sourceName} <ExternalLink size={14} /></a><p className="mt-2 text-[10px] leading-4 text-[#8294a8]">La diffusion s’ouvre sur le site officiel du diffuseur.</p></div>}
+      </section>}
+      {broadcastQuery.isError && <div className="mt-4"><Notice tone="warning">La disponibilité de la diffusion n’a pas pu être vérifiée.</Notice></div>}
       <div className="mt-4 flex gap-1 overflow-x-auto rounded-2xl border border-[#dce7f4] bg-white p-1.5 [scrollbar-width:none]">
         {tabs.map(item => <button key={item.id} type="button" onClick={() => setTab(item.id)} className={cx('shrink-0 rounded-xl px-3 py-2.5 text-[11px] font-extrabold transition sm:flex-1 sm:px-2', tab === item.id ? 'bg-[#102849] text-white' : 'text-[#6e829a] hover:bg-[#f1f6fc]')}>{item.label}</button>)}
       </div>

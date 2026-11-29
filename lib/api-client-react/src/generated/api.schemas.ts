@@ -942,6 +942,115 @@ export interface FootballFavoriteResponse {
   favorite: FootballFavorite;
 }
 
+export type AdminFootballBroadcastIntegrationType = typeof AdminFootballBroadcastIntegrationType[keyof typeof AdminFootballBroadcastIntegrationType];
+
+
+export const AdminFootballBroadcastIntegrationType = {
+  embed: 'embed',
+  external: 'external',
+} as const;
+
+export type AdminFootballBroadcastStatus = typeof AdminFootballBroadcastStatus[keyof typeof AdminFootballBroadcastStatus];
+
+
+export const AdminFootballBroadcastStatus = {
+  active: 'active',
+  disabled: 'disabled',
+} as const;
+
+export interface AdminFootballBroadcast {
+  id: number;
+  fixtureId: number;
+  competitionId: number;
+  sourceName: string;
+  pageUrl: string;
+  /** @nullable */
+  embedUrl?: string | null;
+  integrationType: AdminFootballBroadcastIntegrationType;
+  status: AdminFootballBroadcastStatus;
+  startTime: string;
+  endTime: string;
+  /** @nullable */
+  createdBy?: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SaveFootballBroadcastInputIntegrationType = typeof SaveFootballBroadcastInputIntegrationType[keyof typeof SaveFootballBroadcastInputIntegrationType];
+
+
+export const SaveFootballBroadcastInputIntegrationType = {
+  embed: 'embed',
+  external: 'external',
+} as const;
+
+export type SaveFootballBroadcastInputStatus = typeof SaveFootballBroadcastInputStatus[keyof typeof SaveFootballBroadcastInputStatus];
+
+
+export const SaveFootballBroadcastInputStatus = {
+  active: 'active',
+  disabled: 'disabled',
+} as const;
+
+export interface SaveFootballBroadcastInput {
+  /** @minimum 1 */
+  competitionId: number;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  sourceName: string;
+  /** @maxLength 2048 */
+  pageUrl: string;
+  /**
+     * @maxLength 2048
+     * @nullable
+     */
+  embedUrl?: string | null;
+  integrationType: SaveFootballBroadcastInputIntegrationType;
+  status: SaveFootballBroadcastInputStatus;
+  startTime: string;
+  endTime: string;
+}
+
+export type FootballBroadcastIntegrationType = typeof FootballBroadcastIntegrationType[keyof typeof FootballBroadcastIntegrationType];
+
+
+export const FootballBroadcastIntegrationType = {
+  embed: 'embed',
+  external: 'external',
+} as const;
+
+export interface FootballBroadcast {
+  fixtureId: number;
+  sourceName: string;
+  pageUrl: string;
+  /** @nullable */
+  embedUrl?: string | null;
+  integrationType: FootballBroadcastIntegrationType;
+  endTime: string;
+}
+
+export interface FootballBroadcastResponse {
+  broadcast: FootballBroadcast | null;
+}
+
+export interface FootballBroadcastDomain {
+  hostname: string;
+  /** @nullable */
+  approvedBy?: number | null;
+  createdAt: string;
+}
+
+export interface AddFootballBroadcastDomainInput {
+  /**
+     * @minLength 3
+     * @maxLength 253
+     */
+  hostname: string;
+  confirmedAuthorized: boolean;
+}
+
 export type AdminFootballConfigErrorsItem = {
   id: number;
   route: string;
@@ -973,6 +1082,8 @@ export interface AdminFootballConfig {
   providerQuotaCurrent: number | null;
   /** @nullable */
   providerQuotaLimit: number | null;
+  /** @nullable */
+  providerQuotaBlockedUntil: string | null;
   /** @nullable */
   lastSuccessAt: string | null;
   /** @nullable */
@@ -1172,6 +1283,21 @@ leagueId: number;
  */
 season: number;
 };
+
+export type GetAdminFootballBroadcastFixturesParams = {
+view: GetAdminFootballBroadcastFixturesView;
+date?: string;
+};
+
+export type GetAdminFootballBroadcastFixturesView = typeof GetAdminFootballBroadcastFixturesView[keyof typeof GetAdminFootballBroadcastFixturesView];
+
+
+export const GetAdminFootballBroadcastFixturesView = {
+  live: 'live',
+  today: 'today',
+  yesterday: 'yesterday',
+  tomorrow: 'tomorrow',
+} as const;
 
 export type GetAdminUsersParams = {
 page?: number;

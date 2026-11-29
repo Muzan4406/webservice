@@ -76,7 +76,7 @@ export const footballStreamsTable = pgTable(
   "football_streams",
   {
     id: serial("id").primaryKey(),
-    fixtureId: integer("fixture_id").notNull().unique(),
+    fixtureId: integer("fixture_id").notNull().unique("football_streams_fixture_id_unique"),
     competitionId: integer("competition_id").notNull(),
     sourceName: text("source_name").notNull(),
     pageUrl: text("page_url").notNull(),

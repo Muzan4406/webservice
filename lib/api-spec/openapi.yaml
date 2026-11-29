@@ -1183,6 +1183,160 @@ paths:
               schema:
                 $ref: '#/components/schemas/FootballLeagueListResponse'
 
+  /admin/football/broadcast-fixtures:
+    get:
+      operationId: getAdminFootballBroadcastFixtures
+      tags: [Admin]
+      summary: Find existing fixtures for broadcast configuration
+      parameters:
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [live, today, yesterday, tomorrow]
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cached API-Football fixtures, including non-featured competitions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballMatchListResponse'
+
+  /admin/football/broadcasts:
+    get:
+      operationId: getAdminFootballBroadcasts
+      tags: [Admin]
+      summary: List configured broadcasts
+      responses:
+        '200':
+          description: Broadcast configurations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminFootballBroadcast'
+
+  /admin/football/broadcasts/{fixtureId}:
+    put:
+      operationId: saveAdminFootballBroadcast
+      tags: [Admin]
+      summary: Add or update the broadcast for an existing fixture
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveFootballBroadcastInput'
+      responses:
+        '200':
+          description: Saved broadcast
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFootballBroadcast'
+    delete:
+      operationId: deleteAdminFootballBroadcast
+      tags: [Admin]
+      summary: Delete a broadcast configuration
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Deleted broadcast
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /admin/football/broadcast-domains:
+    get:
+      operationId: getAdminFootballBroadcastDomains
+      tags: [Admin]
+      summary: List approved broadcasting domains
+      responses:
+        '200':
+          description: Approved domains
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FootballBroadcastDomain'
+    post:
+      operationId: addAdminFootballBroadcastDomain
+      tags: [Admin]
+      summary: Approve a domain for authorized broadcast destinations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddFootballBroadcastDomainInput'
+      responses:
+        '200':
+          description: Approved domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballBroadcastDomain'
+
+  /admin/football/broadcast-domains/{hostname}:
+    delete:
+      operationId: deleteAdminFootballBroadcastDomain
+      tags: [Admin]
+      summary: Remove an approved broadcast domain
+      parameters:
+        - name: hostname
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Removed domain
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /football/matches/{fixtureId}/broadcast:
+    get:
+      operationId: getFootballMatchBroadcast
+      tags: [Football]
+      summary: Get an authorized broadcast active for this fixture
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Active broadcast, or null when none is available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballBroadcastResponse'
+
   # ─── Notifications ───────────────────────────────────────────
   /notifications:
     get:
@@ -3001,9 +3155,132 @@ components:
         favorite:
           $ref: '#/components/schemas/FootballFavorite'
 
+    AdminFootballBroadcast:
+      type: object
+      required: [id, fixtureId, competitionId, sourceName, pageUrl, integrationType, status, startTime, endTime, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        fixtureId:
+          type: integer
+        competitionId:
+          type: integer
+        sourceName:
+          type: string
+        pageUrl:
+          type: string
+        embedUrl:
+          type: string
+          nullable: true
+        integrationType:
+          type: string
+          enum: [embed, external]
+        status:
+          type: string
+          enum: [active, disabled]
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SaveFootballBroadcastInput:
+      type: object
+      required: [competitionId, sourceName, pageUrl, integrationType, status, startTime, endTime]
+      properties:
+        competitionId:
+          type: integer
+          minimum: 1
+        sourceName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        pageUrl:
+          type: string
+          maxLength: 2048
+        embedUrl:
+          type: string
+          nullable: true
+          maxLength: 2048
+        integrationType:
+          type: string
+          enum: [embed, external]
+        status:
+          type: string
+          enum: [active, disabled]
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+
+    FootballBroadcast:
+      type: object
+      required: [fixtureId, sourceName, pageUrl, integrationType, endTime]
+      properties:
+        fixtureId:
+          type: integer
+        sourceName:
+          type: string
+        pageUrl:
+          type: string
+        embedUrl:
+          type: string
+          nullable: true
+        integrationType:
+          type: string
+          enum: [embed, external]
+        endTime:
+          type: string
+          format: date-time
+
+    FootballBroadcastResponse:
+      type: object
+      required: [broadcast]
+      properties:
+        broadcast:
+          allOf:
+            - $ref: '#/components/schemas/FootballBroadcast'
+          nullable: true
+
+    FootballBroadcastDomain:
+      type: object
+      required: [hostname, createdAt]
+      properties:
+        hostname:
+          type: string
+        approvedBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    AddFootballBroadcastDomainInput:
+      type: object
+      required: [hostname, confirmedAuthorized]
+      properties:
+        hostname:
+          type: string
+          minLength: 3
+          maxLength: 253
+        confirmedAuthorized:
+          type: boolean
+
     AdminFootballConfig:
       type: object
-      required: [enabled, provider, baseUrl, timezone, liveRefreshSeconds, effectiveLiveRefreshSeconds, upcomingCacheSeconds, finishedCacheHours, requestLimitPerMinute, requestLimitPerDay, maxEventFixturesPerCycle, featuredLeagueIds, keyConfigured, lastProviderStatus, providerQuotaCurrent, providerQuotaLimit, lastSuccessAt, lastError, lastErrorAt, requestsToday, errorsToday, dailyBudget, cacheEntries, errors]
+      required: [enabled, provider, baseUrl, timezone, liveRefreshSeconds, effectiveLiveRefreshSeconds, upcomingCacheSeconds, finishedCacheHours, requestLimitPerMinute, requestLimitPerDay, maxEventFixturesPerCycle, featuredLeagueIds, keyConfigured, lastProviderStatus, providerQuotaCurrent, providerQuotaLimit, providerQuotaBlockedUntil, lastSuccessAt, lastError, lastErrorAt, requestsToday, errorsToday, dailyBudget, cacheEntries, errors]
       properties:
         enabled:
           type: boolean
@@ -3045,6 +3322,10 @@ components:
           nullable: true
         providerQuotaLimit:
           type: integer
+          nullable: true
+        providerQuotaBlockedUntil:
+          type: string
+          format: date-time
           nullable: true
         lastSuccessAt:
           type: string

@@ -62099,6 +62099,7 @@ var GetAdminFootballConfigResponse = objectType({
   "lastProviderStatus": stringType().nullable(),
   "providerQuotaCurrent": numberType().nullable(),
   "providerQuotaLimit": numberType().nullable(),
+  "providerQuotaBlockedUntil": coerce.date().nullable(),
   "lastSuccessAt": coerce.date().nullable(),
   "lastError": stringType().nullable(),
   "lastErrorAt": coerce.date().nullable(),
@@ -62155,6 +62156,7 @@ var UpdateAdminFootballConfigResponse = objectType({
   "lastProviderStatus": stringType().nullable(),
   "providerQuotaCurrent": numberType().nullable(),
   "providerQuotaLimit": numberType().nullable(),
+  "providerQuotaBlockedUntil": coerce.date().nullable(),
   "lastSuccessAt": coerce.date().nullable(),
   "lastError": stringType().nullable(),
   "lastErrorAt": coerce.date().nullable(),
@@ -62204,6 +62206,164 @@ var GetAdminFootballLeaguesResponse = objectType({
   })),
   "updatedAt": coerce.date(),
   "isStale": booleanType()
+});
+var GetAdminFootballBroadcastFixturesQueryParams = objectType({
+  "view": enumType(["live", "today", "yesterday", "tomorrow"]),
+  "date": coerce.string().optional()
+});
+var GetAdminFootballBroadcastFixturesResponse = objectType({
+  "data": arrayType(objectType({
+    "id": numberType(),
+    "date": stringType().nullable(),
+    "timestamp": numberType().nullable(),
+    "timezone": stringType().nullable(),
+    "status": objectType({
+      "code": stringType(),
+      "label": stringType(),
+      "category": enumType(["upcoming", "live", "halftime", "finished", "delayed", "cancelled", "unknown"]),
+      "elapsed": numberType().nullable(),
+      "extra": numberType().nullable()
+    }),
+    "venue": stringType().nullable(),
+    "city": stringType().nullable(),
+    "referee": stringType().nullable(),
+    "league": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "country": stringType().nullable(),
+      "flag": stringType().nullable(),
+      "logo": stringType().nullable(),
+      "season": numberType().nullable(),
+      "round": stringType().nullable()
+    }),
+    "home": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "away": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "goals": objectType({
+      "home": numberType().nullable(),
+      "away": numberType().nullable()
+    }),
+    "score": objectType({
+      "halftime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "fulltime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "extratime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "penalty": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      })
+    })
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetAdminFootballBroadcastsResponseItem = objectType({
+  "id": numberType(),
+  "fixtureId": numberType(),
+  "competitionId": numberType(),
+  "sourceName": stringType(),
+  "pageUrl": stringType(),
+  "embedUrl": stringType().nullish(),
+  "integrationType": enumType(["embed", "external"]),
+  "status": enumType(["active", "disabled"]),
+  "startTime": coerce.date(),
+  "endTime": coerce.date(),
+  "createdBy": numberType().nullish(),
+  "createdAt": coerce.date(),
+  "updatedAt": coerce.date()
+});
+var GetAdminFootballBroadcastsResponse = arrayType(GetAdminFootballBroadcastsResponseItem);
+var SaveAdminFootballBroadcastParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var saveAdminFootballBroadcastBodySourceNameMax = 100;
+var saveAdminFootballBroadcastBodyPageUrlMax = 2048;
+var saveAdminFootballBroadcastBodyEmbedUrlMax = 2048;
+var SaveAdminFootballBroadcastBody = objectType({
+  "competitionId": numberType().min(1),
+  "sourceName": stringType().min(1).max(saveAdminFootballBroadcastBodySourceNameMax),
+  "pageUrl": stringType().max(saveAdminFootballBroadcastBodyPageUrlMax),
+  "embedUrl": stringType().max(saveAdminFootballBroadcastBodyEmbedUrlMax).nullish(),
+  "integrationType": enumType(["embed", "external"]),
+  "status": enumType(["active", "disabled"]),
+  "startTime": coerce.date(),
+  "endTime": coerce.date()
+});
+var SaveAdminFootballBroadcastResponse = objectType({
+  "id": numberType(),
+  "fixtureId": numberType(),
+  "competitionId": numberType(),
+  "sourceName": stringType(),
+  "pageUrl": stringType(),
+  "embedUrl": stringType().nullish(),
+  "integrationType": enumType(["embed", "external"]),
+  "status": enumType(["active", "disabled"]),
+  "startTime": coerce.date(),
+  "endTime": coerce.date(),
+  "createdBy": numberType().nullish(),
+  "createdAt": coerce.date(),
+  "updatedAt": coerce.date()
+});
+var DeleteAdminFootballBroadcastParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var DeleteAdminFootballBroadcastResponse = objectType({
+  "success": booleanType(),
+  "message": stringType().optional()
+});
+var GetAdminFootballBroadcastDomainsResponseItem = objectType({
+  "hostname": stringType(),
+  "approvedBy": numberType().nullish(),
+  "createdAt": coerce.date()
+});
+var GetAdminFootballBroadcastDomainsResponse = arrayType(GetAdminFootballBroadcastDomainsResponseItem);
+var addAdminFootballBroadcastDomainBodyHostnameMin = 3;
+var addAdminFootballBroadcastDomainBodyHostnameMax = 253;
+var AddAdminFootballBroadcastDomainBody = objectType({
+  "hostname": stringType().min(addAdminFootballBroadcastDomainBodyHostnameMin).max(addAdminFootballBroadcastDomainBodyHostnameMax),
+  "confirmedAuthorized": booleanType()
+});
+var AddAdminFootballBroadcastDomainResponse = objectType({
+  "hostname": stringType(),
+  "approvedBy": numberType().nullish(),
+  "createdAt": coerce.date()
+});
+var DeleteAdminFootballBroadcastDomainParams = objectType({
+  "hostname": coerce.string()
+});
+var DeleteAdminFootballBroadcastDomainResponse = objectType({
+  "success": booleanType(),
+  "message": stringType().optional()
+});
+var GetFootballMatchBroadcastParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var GetFootballMatchBroadcastResponse = objectType({
+  "broadcast": objectType({
+    "fixtureId": numberType(),
+    "sourceName": stringType(),
+    "pageUrl": stringType(),
+    "embedUrl": stringType().nullish(),
+    "integrationType": enumType(["embed", "external"]),
+    "endTime": coerce.date()
+  }).nullable()
 });
 var GetNotificationsResponse = objectType({
   "notifications": arrayType(objectType({
@@ -69547,6 +69707,8 @@ __export(schema_exports, {
   footballFavoritesTable: () => footballFavoritesTable,
   footballNotifiedEventsTable: () => footballNotifiedEventsTable,
   footballProviderSettingsTable: () => footballProviderSettingsTable,
+  footballStreamDomainsTable: () => footballStreamDomainsTable,
+  footballStreamsTable: () => footballStreamsTable,
   footballSyncFixturesTable: () => footballSyncFixturesTable,
   footballUserPreferencesTable: () => footballUserPreferencesTable,
   insertAppSettingsSchema: () => insertAppSettingsSchema,
@@ -81333,6 +81495,7 @@ var footballProviderSettingsTable = pgTable(
     lastProviderStatus: text("last_provider_status"),
     providerQuotaCurrent: integer("provider_quota_current"),
     providerQuotaLimit: integer("provider_quota_limit"),
+    providerQuotaBlockedUntil: timestamp("provider_quota_blocked_until"),
     lastSuccessAt: timestamp("last_success_at"),
     lastError: text("last_error"),
     lastErrorAt: timestamp("last_error_at"),
@@ -81358,6 +81521,38 @@ var footballDataCacheTable = pgTable(
     expiresAt: timestamp("expires_at").notNull()
   },
   (table) => [index("football_data_cache_expiry_idx").on(table.expiresAt)]
+);
+var footballStreamDomainsTable = pgTable(
+  "football_stream_domains",
+  {
+    hostname: text("hostname").primaryKey(),
+    approvedBy: integer("approved_by").references(() => usersTable.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  }
+);
+var footballStreamsTable = pgTable(
+  "football_streams",
+  {
+    id: serial("id").primaryKey(),
+    fixtureId: integer("fixture_id").notNull().unique("football_streams_fixture_id_unique"),
+    competitionId: integer("competition_id").notNull(),
+    sourceName: text("source_name").notNull(),
+    pageUrl: text("page_url").notNull(),
+    embedUrl: text("embed_url"),
+    integrationType: text("integration_type").notNull().default("external"),
+    status: text("status").notNull().default("disabled"),
+    startTime: timestamp("start_time").notNull(),
+    endTime: timestamp("end_time").notNull(),
+    createdBy: integer("created_by").references(() => usersTable.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow()
+  },
+  (table) => [
+    check("football_streams_integration_type_check", sql`${table.integrationType} IN ('embed', 'external')`),
+    check("football_streams_status_check", sql`${table.status} IN ('active', 'disabled')`),
+    check("football_streams_time_range_check", sql`${table.endTime} > ${table.startTime}`),
+    index("football_streams_status_time_idx").on(table.status, table.startTime, table.endTime)
+  ]
 );
 var footballFavoritesTable = pgTable(
   "football_favorites",
@@ -85207,10 +85402,12 @@ var import_express12 = __toESM(require_express2(), 1);
 
 // src/lib/football-provider.ts
 var FootballProviderError = class extends Error {
-  constructor(message, statusCode, code) {
+  constructor(message, statusCode, code, quotaCurrent = null, quotaLimit = null) {
     super(message);
     this.statusCode = statusCode;
     this.code = code;
+    this.quotaCurrent = quotaCurrent;
+    this.quotaLimit = quotaLimit;
     this.name = "FootballProviderError";
   }
 };
@@ -85218,6 +85415,10 @@ function readHeaderInt(headers, name) {
   const value = headers.get(name);
   if (!value) return null;
   const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+function readPayloadInt(value) {
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number.parseInt(value, 10) : NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 function summarizeProviderError(value) {
@@ -85270,29 +85471,35 @@ async function requestApiFootballWithKey(apiKey, path, params, settings, fetchIm
     const message = error40 instanceof Error && error40.name === "TimeoutError" ? "Le fournisseur de scores n'a pas r\xE9pondu \xE0 temps." : "Impossible de joindre le fournisseur de scores.";
     throw new FootballProviderError(message, 502, "provider_unreachable");
   }
-  const quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
-  const quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
+  let quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
+  let quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
   let body;
   try {
     body = await response.json();
   } catch {
+    const rateLimited = response.status === 429;
     throw new FootballProviderError(
       "Le fournisseur a renvoy\xE9 une r\xE9ponse illisible.",
       response.status || 502,
-      "invalid_provider_response"
+      rateLimited ? "provider_rate_limit" : "invalid_provider_response",
+      quotaCurrent,
+      quotaLimit
     );
   }
   const envelope = body && typeof body === "object" ? body : {};
+  const requests = envelope.requests && typeof envelope.requests === "object" ? envelope.requests : {};
+  quotaCurrent = quotaCurrent ?? readPayloadInt(requests.current);
+  quotaLimit = quotaLimit ?? readPayloadInt(requests.limit_day);
   const providerErrors = envelope.errors;
   const hasProviderErrors = providerErrors && (Array.isArray(providerErrors) && providerErrors.length > 0 || typeof providerErrors === "object" && Object.keys(providerErrors).length > 0 || typeof providerErrors === "string" && providerErrors.length > 0);
   if (!response.ok || hasProviderErrors) {
     const message = summarizeProviderError(providerErrors || `HTTP ${response.status}`).replaceAll(apiKey, "[redacted]");
     const normalizedError = message.toLowerCase();
     const invalidKey = response.status === 401 || response.status === 403 || normalizedError.includes("application key") || normalizedError.includes("api key") || normalizedError.includes("token");
-    const rateLimited = response.status === 429 || normalizedError.includes("rate limit") || normalizedError.includes("too many request") || normalizedError.includes("requests limit");
+    const rateLimited = response.status === 429 || normalizedError.includes("rate limit") || normalizedError.includes("too many request") || normalizedError.includes("request limit") || normalizedError.includes("quota") || normalizedError.includes("limit reached");
     const code = invalidKey ? "invalid_api_key_or_access" : rateLimited ? "provider_rate_limit" : "provider_error";
     const statusCode = invalidKey ? 401 : rateLimited ? 429 : response.status || 502;
-    throw new FootballProviderError(message, statusCode, code);
+    throw new FootballProviderError(message, statusCode, code, quotaCurrent, quotaLimit);
   }
   return {
     payload: body,
@@ -85586,6 +85793,12 @@ function buildCacheKey(path, params) {
 function utcDay() {
   return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
 }
+function nextUtcDayStart(now = /* @__PURE__ */ new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+}
+function nextProviderQuotaWindow(now = /* @__PURE__ */ new Date()) {
+  return new Date(now.getTime() + 24 * 60 * 60 * 1e3);
+}
 function dateInTimezone(timeZone) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -85666,13 +85879,27 @@ async function recordUsage(tx, route, statusCode, quotaCurrent, quotaLimit, erro
 async function reserveRequestSlot(tx, route, settings) {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
   const [usage] = await tx.select({
-    requests: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`
+    requests: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
+    providerQuotaCurrent: sql`max(${footballApiUsageTable.providerQuotaCurrent})`
   }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
   const localRequests = Number(usage?.requests ?? 0);
-  const providerUsage = settings.providerQuotaCurrent ?? 0;
+  const providerUsage = Number(usage?.providerQuotaCurrent ?? 0);
+  if (settings.providerQuotaLimit && providerUsage >= settings.providerQuotaLimit) {
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaBlockedUntil: nextUtcDayStart(),
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return false;
+  }
   const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
   const localBudget = Math.max(0, configuredDailyBudget(settings) - providerRequestsUsedOutsideApp);
-  if (localRequests >= localBudget) return false;
+  if (localRequests >= localBudget) {
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaBlockedUntil: nextUtcDayStart(),
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return false;
+  }
   await recordUsage(tx, route, 0, null, null, false);
   return true;
 }
@@ -85688,6 +85915,13 @@ function providerStatus(payload) {
   };
 }
 async function makeProviderRequest(tx, path, params, settings) {
+  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > /* @__PURE__ */ new Date()) {
+    return { error: new FootballServiceError(
+      "Le quota football est en pause jusqu\u2019\xE0 son prochain renouvellement.",
+      429,
+      "provider_quota_paused"
+    ) };
+  }
   if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
     return { error: new FootballServiceError(
       "La limite de requ\xEAtes par minute est atteinte. R\xE9essayez apr\xE8s quelques instants.",
@@ -85725,6 +85959,7 @@ async function makeProviderRequest(tx, path, params, settings) {
     await tx.update(footballProviderSettingsTable).set({
       providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
       providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
+      providerQuotaBlockedUntil: null,
       lastSuccessAt: /* @__PURE__ */ new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -85752,6 +85987,13 @@ async function makeProviderRequest(tx, path, params, settings) {
         lastError: mapped.message.slice(0, 400),
         lastErrorAt: /* @__PURE__ */ new Date(),
         lastProviderStatus: mapped.code,
+        ...mapped.code === "provider_rate_limit" ? {
+          providerQuotaCurrent: error40 instanceof FootballProviderError && error40.quotaCurrent !== null ? error40.quotaCurrent : settings.providerQuotaCurrent,
+          providerQuotaLimit: error40 instanceof FootballProviderError && error40.quotaLimit !== null ? error40.quotaLimit : settings.providerQuotaLimit,
+          // An ambiguous provider 429 is treated as daily exhaustion. This avoids rapid retries
+          // while the provider's response omits the quota bucket or its reset timestamp.
+          providerQuotaBlockedUntil: error40 instanceof FootballProviderError && error40.quotaCurrent !== null && error40.quotaLimit !== null && error40.quotaCurrent >= error40.quotaLimit ? nextProviderQuotaWindow() : /daily|per day|for the day|limit_day/i.test(mapped.message) || !/per minute|per-minute|minute limit|requests per minute|60 seconds/i.test(mapped.message) ? nextProviderQuotaWindow() : new Date(Date.now() + 6e4)
+        } : {},
         updatedAt: /* @__PURE__ */ new Date()
       }).where(eq(footballProviderSettingsTable.id, 1));
       logger.warn({ route: path, statusCode: mapped.statusCode, code: mapped.code }, "Football provider request failed");
@@ -85815,7 +86057,7 @@ async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled
   inFlight.set(key, request);
   return request;
 }
-async function getFootballMatches(view, date6) {
+async function getFootballMatches(view, date6, includeAllLeagues = false) {
   const settings = await ensureSettings();
   const today = dateInTimezone(settings.timezone);
   const matchDate = view === "yesterday" ? shiftDate(today, -1) : view === "tomorrow" ? shiftDate(today, 1) : view === "calendar" ? date6 : today;
@@ -85827,7 +86069,7 @@ async function getFootballMatches(view, date6) {
   const ttl = view === "live" || view === "today" ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.upcomingCacheSeconds;
   const result = await fetchCached(path, params, "fixtures", ttl);
   const featured = getFeaturedLeagueIds(settings);
-  const matches = normalizeMatches(result.data).filter((match) => featured.has(match.league.id)).sort((a, b) => {
+  const matches = normalizeMatches(result.data).filter((match) => includeAllLeagues || featured.has(match.league.id)).sort((a, b) => {
     const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
     const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
     return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
@@ -85920,11 +86162,15 @@ async function checkFootballProvider() {
   try {
     const result = await fetchCached("/status", {}, "provider-status", 0, true);
     const status = providerStatus(result.data);
+    const quotaCurrent = status.quotaCurrent ?? settings.providerQuotaCurrent;
+    const quotaLimit = status.quotaLimit ?? settings.providerQuotaLimit;
+    const quotaBlocked = quotaCurrent !== null && quotaLimit !== null && quotaCurrent >= quotaLimit;
     await db.update(footballProviderSettingsTable).set({
       lastProviderCheckAt: /* @__PURE__ */ new Date(),
       lastProviderStatus: "connected",
-      providerQuotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
-      providerQuotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
+      providerQuotaCurrent: quotaCurrent,
+      providerQuotaLimit: quotaLimit,
+      providerQuotaBlockedUntil: quotaBlocked ? nextProviderQuotaWindow() : null,
       lastSuccessAt: /* @__PURE__ */ new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -85937,8 +86183,8 @@ async function checkFootballProvider() {
       keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
       baseUrl: settings.baseUrl,
       plan: status.plan,
-      quotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
-      quotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
+      quotaCurrent,
+      quotaLimit,
       lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
   } catch (error40) {
@@ -85967,8 +86213,10 @@ async function checkFootballProvider() {
 async function checkFootballProviderIfDue(force = false) {
   const settings = await ensureSettings();
   if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
+  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > /* @__PURE__ */ new Date()) return null;
   const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
-  if (!force && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1e3) return null;
+  const resetPassed = settings.providerQuotaBlockedUntil !== null && settings.providerQuotaBlockedUntil.getTime() <= Date.now();
+  if (!force && !resetPassed && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1e3) return null;
   return checkFootballProvider();
 }
 async function getFootballAdminSnapshot() {
@@ -86006,6 +86254,7 @@ async function getFootballAdminSnapshot() {
     lastProviderStatus: settings.lastProviderStatus,
     providerQuotaCurrent: settings.providerQuotaCurrent,
     providerQuotaLimit: settings.providerQuotaLimit,
+    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
     lastSuccessAt: settings.lastSuccessAt,
     lastError: settings.lastError,
     lastErrorAt: settings.lastErrorAt,
@@ -86137,7 +86386,8 @@ async function getFootballLiveSyncSettings() {
   return {
     enabled: settings.enabled,
     intervalSeconds: liveTtlSeconds(settings),
-    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle
+    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
+    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil
   };
 }
 async function getFavoriteLiveFixtures(limit, currentMatches) {
@@ -86214,6 +86464,144 @@ async function getFootballPushTokens(userIds) {
   return db.select({ id: usersTable.id, pushToken: usersTable.pushToken }).from(usersTable).where(inArray(usersTable.id, userIds));
 }
 
+// src/lib/football-stream-service.ts
+var FootballStreamError = class extends Error {
+  constructor(message, statusCode = 400) {
+    super(message);
+    this.statusCode = statusCode;
+    this.name = "FootballStreamError";
+  }
+};
+function normalizeFootballBroadcastHostname(value) {
+  const hostname2 = value.trim().toLowerCase().replace(/\.$/, "");
+  if (hostname2.length > 253 || hostname2 === "localhost" || hostname2.endsWith(".localhost") || hostname2.endsWith(".local") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname2) || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))+$/.test(hostname2)) {
+    throw new FootballStreamError("Saisissez un nom de domaine valide, sans protocole ni chemin.");
+  }
+  return hostname2;
+}
+function validateFootballBroadcastUrl(value, allowedHosts, fieldLabel = "de diffusion") {
+  let url2;
+  try {
+    url2 = new URL(value);
+  } catch {
+    throw new FootballStreamError(`L\u2019adresse ${fieldLabel} n\u2019est pas valide.`);
+  }
+  if (url2.protocol !== "https:" || url2.username || url2.password || url2.port && url2.port !== "443") {
+    throw new FootballStreamError(`L\u2019adresse ${fieldLabel} doit \xEAtre HTTPS et ne pas contenir d\u2019identifiants.`);
+  }
+  if (!allowedHosts.has(normalizeFootballBroadcastHostname(url2.hostname))) {
+    throw new FootballStreamError(`Le domaine de l\u2019adresse ${fieldLabel} n\u2019est pas autoris\xE9 dans la liste approuv\xE9e.`);
+  }
+  return url2;
+}
+async function getApprovedHostnames() {
+  const rows = await db.select({ hostname: footballStreamDomainsTable.hostname }).from(footballStreamDomainsTable);
+  return new Set(rows.map((row) => row.hostname));
+}
+async function searchFootballFixturesForBroadcasts(view, date6) {
+  return getFootballMatches(view, date6, true);
+}
+async function listFootballStreams() {
+  return db.select().from(footballStreamsTable).orderBy(desc(footballStreamsTable.startTime));
+}
+async function saveFootballStream(fixtureId, userId, input) {
+  const startTime = new Date(input.startTime);
+  const endTime = new Date(input.endTime);
+  if (!Number.isFinite(startTime.getTime()) || !Number.isFinite(endTime.getTime()) || endTime <= startTime) {
+    throw new FootballStreamError("La date de fin doit \xEAtre post\xE9rieure \xE0 la date de d\xE9but.");
+  }
+  if (input.integrationType === "embed" && !input.embedUrl) {
+    throw new FootballStreamError("Une URL d\u2019int\xE9gration officielle est requise pour ce mode.");
+  }
+  if (!input.sourceName.trim()) {
+    throw new FootballStreamError("Indiquez le nom du diffuseur.");
+  }
+  const allowedHosts = await getApprovedHostnames();
+  const pageUrl = validateFootballBroadcastUrl(input.pageUrl, allowedHosts, "de la page officielle");
+  const embedUrl = input.embedUrl ? validateFootballBroadcastUrl(input.embedUrl, allowedHosts, "du lecteur int\xE9gr\xE9") : null;
+  const values = {
+    fixtureId,
+    competitionId: input.competitionId,
+    sourceName: input.sourceName.trim(),
+    pageUrl: pageUrl.toString(),
+    embedUrl: embedUrl?.toString() ?? null,
+    integrationType: input.integrationType,
+    status: input.status,
+    startTime,
+    endTime,
+    createdBy: userId,
+    updatedAt: /* @__PURE__ */ new Date()
+  };
+  const [stream] = await db.insert(footballStreamsTable).values(values).onConflictDoUpdate({
+    target: footballStreamsTable.fixtureId,
+    set: {
+      competitionId: values.competitionId,
+      sourceName: values.sourceName,
+      pageUrl: values.pageUrl,
+      embedUrl: values.embedUrl,
+      integrationType: values.integrationType,
+      status: values.status,
+      startTime: values.startTime,
+      endTime: values.endTime,
+      updatedAt: values.updatedAt
+    }
+  }).returning();
+  return stream;
+}
+async function deleteFootballStream(fixtureId) {
+  const [deleted] = await db.delete(footballStreamsTable).where(eq(footballStreamsTable.fixtureId, fixtureId)).returning({ fixtureId: footballStreamsTable.fixtureId });
+  return Boolean(deleted);
+}
+async function listFootballStreamDomains() {
+  return db.select().from(footballStreamDomainsTable).orderBy(asc(footballStreamDomainsTable.hostname));
+}
+async function addFootballStreamDomain(hostnameInput, userId, confirmedAuthorized) {
+  if (!confirmedAuthorized) {
+    throw new FootballStreamError("Confirmez que vous \xEAtes autoris\xE9 \xE0 diffuser ce contenu.");
+  }
+  const hostname2 = normalizeFootballBroadcastHostname(hostnameInput);
+  const [domain2] = await db.insert(footballStreamDomainsTable).values({
+    hostname: hostname2,
+    approvedBy: userId
+  }).onConflictDoNothing({
+    target: footballStreamDomainsTable.hostname
+  }).returning();
+  return domain2 ?? (await db.select().from(footballStreamDomainsTable).where(eq(footballStreamDomainsTable.hostname, hostname2)).limit(1))[0];
+}
+async function deleteFootballStreamDomain(hostnameInput) {
+  const hostname2 = normalizeFootballBroadcastHostname(hostnameInput);
+  const [deleted] = await db.delete(footballStreamDomainsTable).where(eq(footballStreamDomainsTable.hostname, hostname2)).returning({ hostname: footballStreamDomainsTable.hostname });
+  return Boolean(deleted);
+}
+async function getFootballStreamForUser(fixtureId, now = /* @__PURE__ */ new Date()) {
+  const [stream] = await db.select({
+    fixtureId: footballStreamsTable.fixtureId,
+    sourceName: footballStreamsTable.sourceName,
+    pageUrl: footballStreamsTable.pageUrl,
+    embedUrl: footballStreamsTable.embedUrl,
+    integrationType: footballStreamsTable.integrationType,
+    endTime: footballStreamsTable.endTime
+  }).from(footballStreamsTable).where(and(
+    eq(footballStreamsTable.fixtureId, fixtureId),
+    eq(footballStreamsTable.status, "active"),
+    lte(footballStreamsTable.startTime, now),
+    gt(footballStreamsTable.endTime, now)
+  )).limit(1);
+  if (!stream) return null;
+  const match = await getLiveFixtureSnapshot(fixtureId);
+  if (match && ["finished", "cancelled"].includes(match.status.category)) return null;
+  const approvedHosts = await getApprovedHostnames();
+  try {
+    validateFootballBroadcastUrl(stream.pageUrl, approvedHosts, "de la page officielle");
+    if (stream.integrationType === "embed" && stream.embedUrl) {
+      validateFootballBroadcastUrl(stream.embedUrl, approvedHosts, "du lecteur int\xE9gr\xE9");
+    }
+  } catch {
+    return null;
+  }
+  return stream;
+}
+
 // src/routes/football.ts
 var router12 = (0, import_express12.Router)();
 var userRequestTimes = /* @__PURE__ */ new Map();
@@ -86243,6 +86631,10 @@ function adminOnly2(req, res) {
 function reportError(res, error40, message) {
   if (error40 instanceof FootballServiceError) {
     res.status(error40.statusCode).json({ error: error40.message, code: error40.code });
+    return;
+  }
+  if (error40 instanceof FootballStreamError) {
+    res.status(error40.statusCode).json({ error: error40.message });
     return;
   }
   logger.error({ error: error40 }, message);
@@ -86316,6 +86708,18 @@ router12.get("/football/matches/:fixtureId/lineups", requireAuth, userRateLimit,
     res.json(await getFootballLineups(fixtureId));
   } catch (error40) {
     reportError(res, error40, "Failed to load football lineups");
+  }
+});
+router12.get("/football/matches/:fixtureId/broadcast", requireAuth, userRateLimit, async (req, res) => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    res.json({ broadcast: await getFootballStreamForUser(fixtureId) });
+  } catch (error40) {
+    reportError(res, error40, "Failed to load authorized football broadcast");
   }
 });
 router12.get("/football/leagues", requireAuth, userRateLimit, async (_req, res) => {
@@ -86419,6 +86823,106 @@ router12.get("/admin/football/leagues", requireAuth, async (req, res) => {
     res.json(await getFootballLeagues(true));
   } catch (error40) {
     reportError(res, error40, "Failed to load available football leagues");
+  }
+});
+router12.get("/admin/football/broadcast-fixtures", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  const parsed = GetAdminFootballBroadcastFixturesQueryParams.safeParse({
+    view: req.query.view,
+    date: req.query.date
+  });
+  if (!parsed.success) {
+    res.status(400).json({ error: "La p\xE9riode de recherche des matchs est invalide." });
+    return;
+  }
+  if (parsed.data.date && !/^\d{4}-\d{2}-\d{2}$/.test(parsed.data.date)) {
+    res.status(400).json({ error: "La date doit \xEAtre au format AAAA-MM-JJ." });
+    return;
+  }
+  try {
+    res.json(await searchFootballFixturesForBroadcasts(parsed.data.view, parsed.data.date));
+  } catch (error40) {
+    reportError(res, error40, "Failed to search football fixtures for broadcasts");
+  }
+});
+router12.get("/admin/football/broadcasts", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    res.json(await listFootballStreams());
+  } catch (error40) {
+    reportError(res, error40, "Failed to list football broadcasts");
+  }
+});
+router12.put("/admin/football/broadcasts/:fixtureId", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  const parsed = SaveAdminFootballBroadcastBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "La configuration de diffusion est invalide." });
+    return;
+  }
+  try {
+    const stream = await saveFootballStream(fixtureId, req.userId, {
+      ...parsed.data,
+      embedUrl: parsed.data.embedUrl ?? null,
+      startTime: parsed.data.startTime.toISOString(),
+      endTime: parsed.data.endTime.toISOString()
+    });
+    res.json(stream);
+  } catch (error40) {
+    reportError(res, error40, "Failed to save football broadcast");
+  }
+});
+router12.delete("/admin/football/broadcasts/:fixtureId", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    const deleted = await deleteFootballStream(fixtureId);
+    res.json({ success: deleted, message: deleted ? "Diffusion supprim\xE9e." : "Aucune diffusion \xE0 supprimer." });
+  } catch (error40) {
+    reportError(res, error40, "Failed to delete football broadcast");
+  }
+});
+router12.get("/admin/football/broadcast-domains", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    res.json(await listFootballStreamDomains());
+  } catch (error40) {
+    reportError(res, error40, "Failed to list approved broadcast domains");
+  }
+});
+router12.post("/admin/football/broadcast-domains", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  const parsed = AddAdminFootballBroadcastDomainBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Le domaine ou la confirmation d\u2019autorisation est invalide." });
+    return;
+  }
+  try {
+    res.json(await addFootballStreamDomain(
+      parsed.data.hostname,
+      req.userId,
+      parsed.data.confirmedAuthorized
+    ));
+  } catch (error40) {
+    reportError(res, error40, "Failed to approve broadcast domain");
+  }
+});
+router12.delete("/admin/football/broadcast-domains/:hostname", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    const deleted = await deleteFootballStreamDomain(req.params.hostname);
+    res.json({ success: deleted, message: deleted ? "Domaine retir\xE9." : "Domaine introuvable." });
+  } catch (error40) {
+    reportError(res, error40, "Failed to remove approved broadcast domain");
   }
 });
 var football_default = router12;
@@ -88443,15 +88947,21 @@ async function syncFootball() {
   try {
     let settings = await getFootballLiveSyncSettings();
     if (!settings.enabled) return;
-    if (!providerStatusCheckedThisProcess) {
+    const wasQuotaPaused = settings.providerQuotaBlockedUntil !== null;
+    const quotaPauseStillActive = settings.providerQuotaBlockedUntil !== null && settings.providerQuotaBlockedUntil.getTime() > Date.now();
+    if (quotaPauseStillActive) return;
+    const resumedAfterQuotaPause = wasQuotaPaused;
+    if (resumedAfterQuotaPause) providerStatusCheckedThisProcess = true;
+    if (!resumedAfterQuotaPause && !providerStatusCheckedThisProcess) {
       providerStatusCheckedThisProcess = true;
       await checkFootballProviderIfDue(true);
-    } else {
+    } else if (!resumedAfterQuotaPause) {
       await checkFootballProviderIfDue();
     }
     settings = await getFootballLiveSyncSettings();
     const now = Date.now();
-    if (now - lastRunAt < settings.intervalSeconds * 1e3) return;
+    if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil.getTime() > now) return;
+    if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1e3) return;
     lastRunAt = now;
     const [liveResult, todayResult] = await Promise.allSettled([
       getFootballMatches("live"),

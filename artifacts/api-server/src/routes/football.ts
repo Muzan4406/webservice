@@ -4,9 +4,23 @@ import {
   SaveFootballFavoriteBody,
   UpdateFootballNotificationPreferenceBody,
   UpdateAdminFootballConfigBody,
+  GetAdminFootballBroadcastFixturesQueryParams,
+  SaveAdminFootballBroadcastBody,
+  AddAdminFootballBroadcastDomainBody,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { logger } from "../lib/logger";
+import {
+  FootballStreamError,
+  addFootballStreamDomain,
+  deleteFootballStream,
+  deleteFootballStreamDomain,
+  getFootballStreamForUser,
+  listFootballStreamDomains,
+  listFootballStreams,
+  saveFootballStream,
+  searchFootballFixturesForBroadcasts,
+} from "../lib/football-stream-service";
 import {
   FootballServiceError,
   checkFootballProvider,
@@ -56,6 +70,10 @@ function adminOnly(req: AuthRequest, res: Response): boolean {
 function reportError(res: Response, error: unknown, message: string) {
   if (error instanceof FootballServiceError) {
     res.status(error.statusCode).json({ error: error.message, code: error.code });
+    return;
+  }
+  if (error instanceof FootballStreamError) {
+    res.status(error.statusCode).json({ error: error.message });
     return;
   }
   logger.error({ error }, message);
@@ -112,6 +130,16 @@ router.get("/football/matches/:fixtureId/lineups", requireAuth, userRateLimit, a
   if (!fixtureId) { res.status(400).json({ error: "Identifiant de match invalide." }); return; }
   try { res.json(await getFootballLineups(fixtureId)); }
   catch (error) { reportError(res, error, "Failed to load football lineups"); }
+});
+
+router.get("/football/matches/:fixtureId/broadcast", requireAuth, userRateLimit, async (req: AuthRequest, res): Promise<void> => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) { res.status(400).json({ error: "Identifiant de match invalide." }); return; }
+  try {
+    res.json({ broadcast: await getFootballStreamForUser(fixtureId) });
+  } catch (error) {
+    reportError(res, error, "Failed to load authorized football broadcast");
+  }
 });
 
 router.get("/football/leagues", requireAuth, userRateLimit, async (_req, res): Promise<void> => {
@@ -201,6 +229,101 @@ router.get("/admin/football/leagues", requireAuth, async (req: AuthRequest, res)
   if (!adminOnly(req, res)) return;
   try { res.json(await getFootballLeagues(true)); }
   catch (error) { reportError(res, error, "Failed to load available football leagues"); }
+});
+
+router.get("/admin/football/broadcast-fixtures", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  const parsed = GetAdminFootballBroadcastFixturesQueryParams.safeParse({
+    view: req.query.view,
+    date: req.query.date,
+  });
+  if (!parsed.success) {
+    res.status(400).json({ error: "La période de recherche des matchs est invalide." });
+    return;
+  }
+  if (parsed.data.date && !/^\d{4}-\d{2}-\d{2}$/.test(parsed.data.date)) {
+    res.status(400).json({ error: "La date doit être au format AAAA-MM-JJ." });
+    return;
+  }
+  try {
+    res.json(await searchFootballFixturesForBroadcasts(parsed.data.view, parsed.data.date));
+  } catch (error) {
+    reportError(res, error, "Failed to search football fixtures for broadcasts");
+  }
+});
+
+router.get("/admin/football/broadcasts", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  try { res.json(await listFootballStreams()); }
+  catch (error) { reportError(res, error, "Failed to list football broadcasts"); }
+});
+
+router.put("/admin/football/broadcasts/:fixtureId", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) { res.status(400).json({ error: "Identifiant de match invalide." }); return; }
+  const parsed = SaveAdminFootballBroadcastBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "La configuration de diffusion est invalide." });
+    return;
+  }
+  try {
+    const stream = await saveFootballStream(fixtureId, req.userId!, {
+      ...parsed.data,
+      embedUrl: parsed.data.embedUrl ?? null,
+      startTime: parsed.data.startTime.toISOString(),
+      endTime: parsed.data.endTime.toISOString(),
+    });
+    res.json(stream);
+  } catch (error) {
+    reportError(res, error, "Failed to save football broadcast");
+  }
+});
+
+router.delete("/admin/football/broadcasts/:fixtureId", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) { res.status(400).json({ error: "Identifiant de match invalide." }); return; }
+  try {
+    const deleted = await deleteFootballStream(fixtureId);
+    res.json({ success: deleted, message: deleted ? "Diffusion supprimée." : "Aucune diffusion à supprimer." });
+  } catch (error) {
+    reportError(res, error, "Failed to delete football broadcast");
+  }
+});
+
+router.get("/admin/football/broadcast-domains", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  try { res.json(await listFootballStreamDomains()); }
+  catch (error) { reportError(res, error, "Failed to list approved broadcast domains"); }
+});
+
+router.post("/admin/football/broadcast-domains", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  const parsed = AddAdminFootballBroadcastDomainBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Le domaine ou la confirmation d’autorisation est invalide." });
+    return;
+  }
+  try {
+    res.json(await addFootballStreamDomain(
+      parsed.data.hostname,
+      req.userId!,
+      parsed.data.confirmedAuthorized,
+    ));
+  } catch (error) {
+    reportError(res, error, "Failed to approve broadcast domain");
+  }
+});
+
+router.delete("/admin/football/broadcast-domains/:hostname", requireAuth, async (req: AuthRequest, res): Promise<void> => {
+  if (!adminOnly(req, res)) return;
+  try {
+    const deleted = await deleteFootballStreamDomain(req.params.hostname);
+    res.json({ success: deleted, message: deleted ? "Domaine retiré." : "Domaine introuvable." });
+  } catch (error) {
+    reportError(res, error, "Failed to remove approved broadcast domain");
+  }
 });
 
 export default router;

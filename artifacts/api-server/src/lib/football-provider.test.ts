@@ -51,7 +51,13 @@ test("stops before network access when the key is missing and classifies rate li
   let requestCount = 0;
   const fetchMock: typeof fetch = async () => {
     requestCount += 1;
-    return new Response(JSON.stringify({ errors: { requests: "Rate limit reached" } }), { status: 429 });
+    return new Response(JSON.stringify({ errors: { requests: "Rate limit reached" } }), {
+      status: 429,
+      headers: {
+        "x-ratelimit-requests-current": "100",
+        "x-ratelimit-requests-limit": "100",
+      },
+    });
   };
 
   await assert.rejects(
@@ -62,9 +68,26 @@ test("stops before network access when the key is missing and classifies rate li
     requestApiFootballWithKey("test-key-not-real", "/fixtures", {}, settings, fetchMock),
     (error: unknown) => error instanceof FootballProviderError &&
       error.code === "provider_rate_limit" &&
-      error.statusCode === 429,
+      error.statusCode === 429 &&
+      error.quotaCurrent === 100 &&
+      error.quotaLimit === 100,
   );
   assert.equal(requestCount, 1);
+});
+
+test("preserves daily quota values returned in a rate-limit error body", async () => {
+  const fetchMock: typeof fetch = async () => new Response(JSON.stringify({
+    errors: { requests: "Daily request limit reached" },
+    requests: { current: 80, limit_day: 80 },
+  }), { status: 429 });
+
+  await assert.rejects(
+    requestApiFootballWithKey("test-key-not-real", "/fixtures", {}, settings, fetchMock),
+    (error: unknown) => error instanceof FootballProviderError &&
+      error.code === "provider_rate_limit" &&
+      error.quotaCurrent === 80 &&
+      error.quotaLimit === 80,
+  );
 });
 
 test("rejects alternate hosts and URLs containing credentials before sending a request", async () => {

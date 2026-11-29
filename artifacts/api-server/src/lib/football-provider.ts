@@ -30,6 +30,11 @@ function readHeaderInt(headers: Headers, name: string): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
+function readPayloadInt(value: unknown): number | null {
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number.parseInt(value, 10) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
 function summarizeProviderError(value: unknown): string {
   if (typeof value === "string") return value.slice(0, 400);
   if (Array.isArray(value)) return value.map(String).join("; ").slice(0, 400);
@@ -109,22 +114,30 @@ export async function requestApiFootballWithKey<T>(
     throw new FootballProviderError(message, 502, "provider_unreachable");
   }
 
-  const quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
-  const quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
+  let quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
+  let quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
   let body: unknown;
   try {
     body = await response.json();
   } catch {
+    const rateLimited = response.status === 429;
     throw new FootballProviderError(
       "Le fournisseur a renvoyé une réponse illisible.",
       response.status || 502,
-      "invalid_provider_response",
+      rateLimited ? "provider_rate_limit" : "invalid_provider_response",
+      quotaCurrent,
+      quotaLimit,
     );
   }
 
   const envelope = body && typeof body === "object"
-    ? body as { errors?: unknown; response?: unknown }
+    ? body as { errors?: unknown; response?: unknown; requests?: unknown }
     : {};
+  const requests = envelope.requests && typeof envelope.requests === "object"
+    ? envelope.requests as Record<string, unknown>
+    : {};
+  quotaCurrent = quotaCurrent ?? readPayloadInt(requests.current);
+  quotaLimit = quotaLimit ?? readPayloadInt(requests.limit_day);
   const providerErrors = envelope.errors;
   const hasProviderErrors = providerErrors && (
     (Array.isArray(providerErrors) && providerErrors.length > 0) ||
@@ -142,7 +155,9 @@ export async function requestApiFootballWithKey<T>(
     const rateLimited = response.status === 429 ||
       normalizedError.includes("rate limit") ||
       normalizedError.includes("too many request") ||
-      normalizedError.includes("requests limit");
+      normalizedError.includes("request limit") ||
+      normalizedError.includes("quota") ||
+      normalizedError.includes("limit reached");
     const code = invalidKey
       ? "invalid_api_key_or_access"
       : rateLimited

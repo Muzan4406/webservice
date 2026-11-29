@@ -19,8 +19,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AddFootballBroadcastDomainInput,
   AdjustReferralPointsRequest,
   AdminDepositListResponse,
+  AdminFootballBroadcast,
   AdminFootballConfig,
   AdminPointDepositRequest,
   AdminPointDepositRequestDetail,
@@ -51,6 +53,8 @@ import type {
   Deposit,
   DepositListResponse,
   ErrorResponse,
+  FootballBroadcastDomain,
+  FootballBroadcastResponse,
   FootballEventListResponse,
   FootballFavoriteInput,
   FootballFavoriteResponse,
@@ -65,6 +69,7 @@ import type {
   FootballStandingsResponse,
   FootballStatisticsResponse,
   GetAdminDepositsParams,
+  GetAdminFootballBroadcastFixturesParams,
   GetAdminPointDepositRequestsParams,
   GetAdminReferralPointsParams,
   GetAdminUsersParams,
@@ -90,6 +95,7 @@ import type {
   RegisterRequest,
   RejectRequest,
   ResetCounters200,
+  SaveFootballBroadcastInput,
   SuccessResponse,
   TransactionListResponse,
   UpdateFootballConfig,
@@ -4606,6 +4612,606 @@ export function useGetAdminFootballLeagues<TData = Awaited<ReturnType<typeof get
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetAdminFootballLeaguesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminFootballBroadcastFixturesUrl = (params: GetAdminFootballBroadcastFixturesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/football/broadcast-fixtures?${stringifiedParams}` : `/api/admin/football/broadcast-fixtures`
+}
+
+/**
+ * @summary Find existing fixtures for broadcast configuration
+ */
+export const getAdminFootballBroadcastFixtures = async (params: GetAdminFootballBroadcastFixturesParams, options?: RequestInit): Promise<FootballMatchListResponse> => {
+
+  return customFetch<FootballMatchListResponse>(getGetAdminFootballBroadcastFixturesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminFootballBroadcastFixturesQueryKey = (params?: GetAdminFootballBroadcastFixturesParams,) => {
+    return [
+    `/api/admin/football/broadcast-fixtures`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminFootballBroadcastFixturesQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>, TError = ErrorType<unknown>>(params: GetAdminFootballBroadcastFixturesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFootballBroadcastFixturesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>> = ({ signal }) => getAdminFootballBroadcastFixtures(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminFootballBroadcastFixturesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>>
+export type GetAdminFootballBroadcastFixturesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Find existing fixtures for broadcast configuration
+ */
+
+export function useGetAdminFootballBroadcastFixtures<TData = Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>, TError = ErrorType<unknown>>(
+ params: GetAdminFootballBroadcastFixturesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastFixtures>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminFootballBroadcastFixturesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminFootballBroadcastsUrl = () => {
+
+
+
+
+  return `/api/admin/football/broadcasts`
+}
+
+/**
+ * @summary List configured broadcasts
+ */
+export const getAdminFootballBroadcasts = async ( options?: RequestInit): Promise<AdminFootballBroadcast[]> => {
+
+  return customFetch<AdminFootballBroadcast[]>(getGetAdminFootballBroadcastsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminFootballBroadcastsQueryKey = () => {
+    return [
+    `/api/admin/football/broadcasts`
+    ] as const;
+    }
+
+
+export const getGetAdminFootballBroadcastsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFootballBroadcasts>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcasts>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFootballBroadcastsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFootballBroadcasts>>> = ({ signal }) => getAdminFootballBroadcasts({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcasts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminFootballBroadcastsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFootballBroadcasts>>>
+export type GetAdminFootballBroadcastsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List configured broadcasts
+ */
+
+export function useGetAdminFootballBroadcasts<TData = Awaited<ReturnType<typeof getAdminFootballBroadcasts>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcasts>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminFootballBroadcastsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveAdminFootballBroadcastUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/admin/football/broadcasts/${fixtureId}`
+}
+
+/**
+ * @summary Add or update the broadcast for an existing fixture
+ */
+export const saveAdminFootballBroadcast = async (fixtureId: number,
+    saveFootballBroadcastInput: SaveFootballBroadcastInput, options?: RequestInit): Promise<AdminFootballBroadcast> => {
+
+  return customFetch<AdminFootballBroadcast>(getSaveAdminFootballBroadcastUrl(fixtureId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(saveFootballBroadcastInput)
+  }
+);}
+
+
+
+
+
+export const getSaveAdminFootballBroadcastMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdminFootballBroadcast>>, TError,{fixtureId: number;data: BodyType<SaveFootballBroadcastInput>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof saveAdminFootballBroadcast>>, TError,{fixtureId: number;data: BodyType<SaveFootballBroadcastInput>}, TContext> => {
+
+const mutationKey = ['saveAdminFootballBroadcast'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveAdminFootballBroadcast>>, {fixtureId: number;data: BodyType<SaveFootballBroadcastInput>}> = (props) => {
+          const {fixtureId,data} = props ?? {};
+
+          return  saveAdminFootballBroadcast(fixtureId,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveAdminFootballBroadcastMutationResult = NonNullable<Awaited<ReturnType<typeof saveAdminFootballBroadcast>>>
+    export type SaveAdminFootballBroadcastMutationBody = BodyType<SaveFootballBroadcastInput>
+    export type SaveAdminFootballBroadcastMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add or update the broadcast for an existing fixture
+ */
+export const useSaveAdminFootballBroadcast = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveAdminFootballBroadcast>>, TError,{fixtureId: number;data: BodyType<SaveFootballBroadcastInput>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveAdminFootballBroadcast>>,
+        TError,
+        {fixtureId: number;data: BodyType<SaveFootballBroadcastInput>},
+        TContext
+      > => {
+      return useMutation(getSaveAdminFootballBroadcastMutationOptions(options));
+    }
+
+export const getDeleteAdminFootballBroadcastUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/admin/football/broadcasts/${fixtureId}`
+}
+
+/**
+ * @summary Delete a broadcast configuration
+ */
+export const deleteAdminFootballBroadcast = async (fixtureId: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getDeleteAdminFootballBroadcastUrl(fixtureId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminFootballBroadcastMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>, TError,{fixtureId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>, TError,{fixtureId: number}, TContext> => {
+
+const mutationKey = ['deleteAdminFootballBroadcast'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>, {fixtureId: number}> = (props) => {
+          const {fixtureId} = props ?? {};
+
+          return  deleteAdminFootballBroadcast(fixtureId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminFootballBroadcastMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>>
+
+    export type DeleteAdminFootballBroadcastMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a broadcast configuration
+ */
+export const useDeleteAdminFootballBroadcast = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>, TError,{fixtureId: number}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminFootballBroadcast>>,
+        TError,
+        {fixtureId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminFootballBroadcastMutationOptions(options));
+    }
+
+export const getGetAdminFootballBroadcastDomainsUrl = () => {
+
+
+
+
+  return `/api/admin/football/broadcast-domains`
+}
+
+/**
+ * @summary List approved broadcasting domains
+ */
+export const getAdminFootballBroadcastDomains = async ( options?: RequestInit): Promise<FootballBroadcastDomain[]> => {
+
+  return customFetch<FootballBroadcastDomain[]>(getGetAdminFootballBroadcastDomainsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminFootballBroadcastDomainsQueryKey = () => {
+    return [
+    `/api/admin/football/broadcast-domains`
+    ] as const;
+    }
+
+
+export const getGetAdminFootballBroadcastDomainsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFootballBroadcastDomainsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>> = ({ signal }) => getAdminFootballBroadcastDomains({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminFootballBroadcastDomainsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>>
+export type GetAdminFootballBroadcastDomainsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List approved broadcasting domains
+ */
+
+export function useGetAdminFootballBroadcastDomains<TData = Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballBroadcastDomains>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminFootballBroadcastDomainsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAddAdminFootballBroadcastDomainUrl = () => {
+
+
+
+
+  return `/api/admin/football/broadcast-domains`
+}
+
+/**
+ * @summary Approve a domain for authorized broadcast destinations
+ */
+export const addAdminFootballBroadcastDomain = async (addFootballBroadcastDomainInput: AddFootballBroadcastDomainInput, options?: RequestInit): Promise<FootballBroadcastDomain> => {
+
+  return customFetch<FootballBroadcastDomain>(getAddAdminFootballBroadcastDomainUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(addFootballBroadcastDomainInput)
+  }
+);}
+
+
+
+
+
+export const getAddAdminFootballBroadcastDomainMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>, TError,{data: BodyType<AddFootballBroadcastDomainInput>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>, TError,{data: BodyType<AddFootballBroadcastDomainInput>}, TContext> => {
+
+const mutationKey = ['addAdminFootballBroadcastDomain'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>, {data: BodyType<AddFootballBroadcastDomainInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  addAdminFootballBroadcastDomain(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddAdminFootballBroadcastDomainMutationResult = NonNullable<Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>>
+    export type AddAdminFootballBroadcastDomainMutationBody = BodyType<AddFootballBroadcastDomainInput>
+    export type AddAdminFootballBroadcastDomainMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Approve a domain for authorized broadcast destinations
+ */
+export const useAddAdminFootballBroadcastDomain = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>, TError,{data: BodyType<AddFootballBroadcastDomainInput>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addAdminFootballBroadcastDomain>>,
+        TError,
+        {data: BodyType<AddFootballBroadcastDomainInput>},
+        TContext
+      > => {
+      return useMutation(getAddAdminFootballBroadcastDomainMutationOptions(options));
+    }
+
+export const getDeleteAdminFootballBroadcastDomainUrl = (hostname: string,) => {
+
+
+
+
+  return `/api/admin/football/broadcast-domains/${hostname}`
+}
+
+/**
+ * @summary Remove an approved broadcast domain
+ */
+export const deleteAdminFootballBroadcastDomain = async (hostname: string, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getDeleteAdminFootballBroadcastDomainUrl(hostname),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminFootballBroadcastDomainMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>, TError,{hostname: string}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>, TError,{hostname: string}, TContext> => {
+
+const mutationKey = ['deleteAdminFootballBroadcastDomain'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>, {hostname: string}> = (props) => {
+          const {hostname} = props ?? {};
+
+          return  deleteAdminFootballBroadcastDomain(hostname,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminFootballBroadcastDomainMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>>
+
+    export type DeleteAdminFootballBroadcastDomainMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Remove an approved broadcast domain
+ */
+export const useDeleteAdminFootballBroadcastDomain = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>, TError,{hostname: string}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminFootballBroadcastDomain>>,
+        TError,
+        {hostname: string},
+        TContext
+      > => {
+      return useMutation(getDeleteAdminFootballBroadcastDomainMutationOptions(options));
+    }
+
+export const getGetFootballMatchBroadcastUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/football/matches/${fixtureId}/broadcast`
+}
+
+/**
+ * @summary Get an authorized broadcast active for this fixture
+ */
+export const getFootballMatchBroadcast = async (fixtureId: number, options?: RequestInit): Promise<FootballBroadcastResponse> => {
+
+  return customFetch<FootballBroadcastResponse>(getGetFootballMatchBroadcastUrl(fixtureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballMatchBroadcastQueryKey = (fixtureId: number,) => {
+    return [
+    `/api/football/matches/${fixtureId}/broadcast`
+    ] as const;
+    }
+
+
+export const getGetFootballMatchBroadcastQueryOptions = <TData = Awaited<ReturnType<typeof getFootballMatchBroadcast>>, TError = ErrorType<unknown>>(fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatchBroadcast>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballMatchBroadcastQueryKey(fixtureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballMatchBroadcast>>> = ({ signal }) => getFootballMatchBroadcast(fixtureId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fixtureId !== null && fixtureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballMatchBroadcast>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballMatchBroadcastQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballMatchBroadcast>>>
+export type GetFootballMatchBroadcastQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get an authorized broadcast active for this fixture
+ */
+
+export function useGetFootballMatchBroadcast<TData = Awaited<ReturnType<typeof getFootballMatchBroadcast>>, TError = ErrorType<unknown>>(
+ fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatchBroadcast>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballMatchBroadcastQueryOptions(fixtureId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

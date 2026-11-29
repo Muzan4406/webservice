@@ -123,15 +123,22 @@ async function syncFootball() {
   try {
     let settings = await getFootballLiveSyncSettings();
     if (!settings.enabled) return;
-    if (!providerStatusCheckedThisProcess) {
+    const wasQuotaPaused = settings.providerQuotaBlockedUntil !== null;
+    const quotaPauseStillActive = settings.providerQuotaBlockedUntil !== null &&
+      settings.providerQuotaBlockedUntil.getTime() > Date.now();
+    if (quotaPauseStillActive) return;
+    const resumedAfterQuotaPause = wasQuotaPaused;
+    if (resumedAfterQuotaPause) providerStatusCheckedThisProcess = true;
+    if (!resumedAfterQuotaPause && !providerStatusCheckedThisProcess) {
       providerStatusCheckedThisProcess = true;
       await checkFootballProviderIfDue(true);
-    } else {
+    } else if (!resumedAfterQuotaPause) {
       await checkFootballProviderIfDue();
     }
     settings = await getFootballLiveSyncSettings();
     const now = Date.now();
-    if (now - lastRunAt < settings.intervalSeconds * 1000) return;
+    if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil.getTime() > now) return;
+    if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1000) return;
     lastRunAt = now;
 
     const [liveResult, todayResult] = await Promise.allSettled([

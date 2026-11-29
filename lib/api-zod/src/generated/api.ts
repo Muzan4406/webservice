@@ -1491,6 +1491,7 @@ export const GetAdminFootballConfigResponse = zod.object({
   "lastProviderStatus": zod.string().nullable(),
   "providerQuotaCurrent": zod.number().nullable(),
   "providerQuotaLimit": zod.number().nullable(),
+  "providerQuotaBlockedUntil": zod.coerce.date().nullable(),
   "lastSuccessAt": zod.coerce.date().nullable(),
   "lastError": zod.string().nullable(),
   "lastErrorAt": zod.coerce.date().nullable(),
@@ -1563,6 +1564,7 @@ export const UpdateAdminFootballConfigResponse = zod.object({
   "lastProviderStatus": zod.string().nullable(),
   "providerQuotaCurrent": zod.number().nullable(),
   "providerQuotaLimit": zod.number().nullable(),
+  "providerQuotaBlockedUntil": zod.coerce.date().nullable(),
   "lastSuccessAt": zod.coerce.date().nullable(),
   "lastError": zod.string().nullable(),
   "lastErrorAt": zod.coerce.date().nullable(),
@@ -1622,6 +1624,229 @@ export const GetAdminFootballLeaguesResponse = zod.object({
 })),
   "updatedAt": zod.coerce.date(),
   "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Find existing fixtures for broadcast configuration
+ */
+export const GetAdminFootballBroadcastFixturesQueryParams = zod.object({
+  "view": zod.enum(['live', 'today', 'yesterday', 'tomorrow']),
+  "date": zod.coerce.string().optional()
+})
+
+export const GetAdminFootballBroadcastFixturesResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "date": zod.string().nullable(),
+  "timestamp": zod.number().nullable(),
+  "timezone": zod.string().nullable(),
+  "status": zod.object({
+  "code": zod.string(),
+  "label": zod.string(),
+  "category": zod.enum(['upcoming', 'live', 'halftime', 'finished', 'delayed', 'cancelled', 'unknown']),
+  "elapsed": zod.number().nullable(),
+  "extra": zod.number().nullable()
+}),
+  "venue": zod.string().nullable(),
+  "city": zod.string().nullable(),
+  "referee": zod.string().nullable(),
+  "league": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "country": zod.string().nullable(),
+  "flag": zod.string().nullable(),
+  "logo": zod.string().nullable(),
+  "season": zod.number().nullable(),
+  "round": zod.string().nullable()
+}),
+  "home": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "away": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "goals": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "score": zod.object({
+  "halftime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "fulltime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "extratime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "penalty": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+})
+})
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary List configured broadcasts
+ */
+export const GetAdminFootballBroadcastsResponseItem = zod.object({
+  "id": zod.number(),
+  "fixtureId": zod.number(),
+  "competitionId": zod.number(),
+  "sourceName": zod.string(),
+  "pageUrl": zod.string(),
+  "embedUrl": zod.string().nullish(),
+  "integrationType": zod.enum(['embed', 'external']),
+  "status": zod.enum(['active', 'disabled']),
+  "startTime": zod.coerce.date(),
+  "endTime": zod.coerce.date(),
+  "createdBy": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetAdminFootballBroadcastsResponse = zod.array(GetAdminFootballBroadcastsResponseItem)
+
+
+/**
+ * @summary Add or update the broadcast for an existing fixture
+ */
+
+
+
+export const SaveAdminFootballBroadcastParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+
+export const saveAdminFootballBroadcastBodySourceNameMax = 100;
+
+export const saveAdminFootballBroadcastBodyPageUrlMax = 2048;
+
+export const saveAdminFootballBroadcastBodyEmbedUrlMax = 2048;
+
+
+
+export const SaveAdminFootballBroadcastBody = zod.object({
+  "competitionId": zod.number().min(1),
+  "sourceName": zod.string().min(1).max(saveAdminFootballBroadcastBodySourceNameMax),
+  "pageUrl": zod.string().max(saveAdminFootballBroadcastBodyPageUrlMax),
+  "embedUrl": zod.string().max(saveAdminFootballBroadcastBodyEmbedUrlMax).nullish(),
+  "integrationType": zod.enum(['embed', 'external']),
+  "status": zod.enum(['active', 'disabled']),
+  "startTime": zod.coerce.date(),
+  "endTime": zod.coerce.date()
+})
+
+export const SaveAdminFootballBroadcastResponse = zod.object({
+  "id": zod.number(),
+  "fixtureId": zod.number(),
+  "competitionId": zod.number(),
+  "sourceName": zod.string(),
+  "pageUrl": zod.string(),
+  "embedUrl": zod.string().nullish(),
+  "integrationType": zod.enum(['embed', 'external']),
+  "status": zod.enum(['active', 'disabled']),
+  "startTime": zod.coerce.date(),
+  "endTime": zod.coerce.date(),
+  "createdBy": zod.number().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a broadcast configuration
+ */
+
+
+
+export const DeleteAdminFootballBroadcastParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const DeleteAdminFootballBroadcastResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary List approved broadcasting domains
+ */
+export const GetAdminFootballBroadcastDomainsResponseItem = zod.object({
+  "hostname": zod.string(),
+  "approvedBy": zod.number().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const GetAdminFootballBroadcastDomainsResponse = zod.array(GetAdminFootballBroadcastDomainsResponseItem)
+
+
+/**
+ * @summary Approve a domain for authorized broadcast destinations
+ */
+export const addAdminFootballBroadcastDomainBodyHostnameMin = 3;
+export const addAdminFootballBroadcastDomainBodyHostnameMax = 253;
+
+
+
+export const AddAdminFootballBroadcastDomainBody = zod.object({
+  "hostname": zod.string().min(addAdminFootballBroadcastDomainBodyHostnameMin).max(addAdminFootballBroadcastDomainBodyHostnameMax),
+  "confirmedAuthorized": zod.boolean()
+})
+
+export const AddAdminFootballBroadcastDomainResponse = zod.object({
+  "hostname": zod.string(),
+  "approvedBy": zod.number().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Remove an approved broadcast domain
+ */
+export const DeleteAdminFootballBroadcastDomainParams = zod.object({
+  "hostname": zod.coerce.string()
+})
+
+export const DeleteAdminFootballBroadcastDomainResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get an authorized broadcast active for this fixture
+ */
+
+
+
+export const GetFootballMatchBroadcastParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const GetFootballMatchBroadcastResponse = zod.object({
+  "broadcast": zod.object({
+  "fixtureId": zod.number(),
+  "sourceName": zod.string(),
+  "pageUrl": zod.string(),
+  "embedUrl": zod.string().nullish(),
+  "integrationType": zod.enum(['embed', 'external']),
+  "endTime": zod.coerce.date()
+}).nullable()
 })
 
 

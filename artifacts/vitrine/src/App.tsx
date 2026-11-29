@@ -43,6 +43,7 @@ import AdminPointDepositRequestsPage from '@/pages/admin/point-deposit-requests'
 import AdminConfigPage from '@/pages/admin/config';
 import AdminDepositDetailPage from '@/pages/admin/deposit-detail';
 import AdminFootballSettingsPage from '@/pages/football/admin-settings';
+import AdminFootballBroadcastsPage from '@/pages/football/admin-broadcasts';
 
 // Configure API client
 setBaseUrl(null);
@@ -149,6 +150,9 @@ function Router() {
       </Route>
       <Route path="/admin/football">
         <AdminRoute><AdminFootballSettingsPage /></AdminRoute>
+      </Route>
+      <Route path="/admin/football/broadcasts">
+        <AdminRoute><AdminFootballBroadcastsPage /></AdminRoute>
       </Route>
 
       <Route component={NotFound} />

@@ -90,6 +90,10 @@ function nextUtcDayStart(now = new Date()): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
 }
 
+function nextProviderQuotaWindow(now = new Date()): Date {
+  return new Date(now.getTime() + 24 * 60 * 60 * 1000);
+}
+
 function dateInTimezone(timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -318,13 +322,16 @@ async function makeProviderRequest(
           providerQuotaLimit: error instanceof FootballProviderError && error.quotaLimit !== null
             ? error.quotaLimit
             : settings.providerQuotaLimit,
+          // An ambiguous provider 429 is treated as daily exhaustion. This avoids rapid retries
+          // while the provider's response omits the quota bucket or its reset timestamp.
           providerQuotaBlockedUntil: error instanceof FootballProviderError &&
             error.quotaCurrent !== null &&
             error.quotaLimit !== null &&
             error.quotaCurrent >= error.quotaLimit
-            ? nextUtcDayStart()
-            : /daily|per day|limit_day/i.test(mapped.message)
-              ? nextUtcDayStart()
+          ? nextProviderQuotaWindow()
+            : /daily|per day|for the day|limit_day/i.test(mapped.message) ||
+              !/per minute|per-minute|minute limit|requests per minute|60 seconds/i.test(mapped.message)
+              ? nextProviderQuotaWindow()
               : new Date(Date.now() + 60_000),
         } : {}),
         updatedAt: new Date(),
@@ -539,7 +546,7 @@ export async function checkFootballProvider() {
       lastProviderStatus: "connected",
       providerQuotaCurrent: quotaCurrent,
       providerQuotaLimit: quotaLimit,
-      providerQuotaBlockedUntil: quotaBlocked ? nextUtcDayStart() : null,
+      providerQuotaBlockedUntil: quotaBlocked ? nextProviderQuotaWindow() : null,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -804,6 +811,7 @@ export async function getFootballLiveSyncSettings() {
     enabled: settings.enabled,
     intervalSeconds: liveTtlSeconds(settings),
     maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
+    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
   };
 }
 

@@ -29,6 +29,8 @@ export interface AdminFootballConfig {
   /** @nullable */
   providerQuotaLimit: number | null;
   /** @nullable */
+  providerQuotaBlockedUntil: Date | null;
+  /** @nullable */
   lastSuccessAt: Date | null;
   /** @nullable */
   lastError: string | null;

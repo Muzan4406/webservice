@@ -5,8 +5,12 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './addFootballBroadcastDomainInput';
 export * from './adjustReferralPointsRequest';
 export * from './adminDepositListResponse';
+export * from './adminFootballBroadcast';
+export * from './adminFootballBroadcastIntegrationType';
+export * from './adminFootballBroadcastStatus';
 export * from './adminFootballConfig';
 export * from './adminFootballConfigErrorsItem';
 export * from './adminPointDepositRequest';
@@ -49,6 +53,10 @@ export * from './depositStatus';
 export * from './depositType';
 export * from './errorResponse';
 export * from './errorResponseDetails';
+export * from './footballBroadcast';
+export * from './footballBroadcastDomain';
+export * from './footballBroadcastIntegrationType';
+export * from './footballBroadcastResponse';
 export * from './footballEvent';
 export * from './footballEventAssist';
 export * from './footballEventListResponse';
@@ -88,6 +96,8 @@ export * from './footballStatisticValue';
 export * from './footballTeam';
 export * from './getAdminDepositsParams';
 export * from './getAdminDepositsStatus';
+export * from './getAdminFootballBroadcastFixturesParams';
+export * from './getAdminFootballBroadcastFixturesView';
 export * from './getAdminPointDepositRequestsParams';
 export * from './getAdminReferralPointsParams';
 export * from './getAdminUsersParams';
@@ -127,6 +137,9 @@ export * from './referralResponse';
 export * from './registerRequest';
 export * from './rejectRequest';
 export * from './resetCounters200';
+export * from './saveFootballBroadcastInput';
+export * from './saveFootballBroadcastInputIntegrationType';
+export * from './saveFootballBroadcastInputStatus';
 export * from './successResponse';
 export * from './transaction';
 export * from './transactionKind';
