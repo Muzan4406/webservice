@@ -119,7 +119,8 @@ export default function AdminFootballSettingsPage() {
               <StatusRow label="État fournisseur" value={config.lastProviderStatus || 'Inconnu'} positive={config.lastProviderStatus?.toLowerCase().includes('ok') || config.lastProviderStatus?.toLowerCase().includes('connected')} />
             </div>
           </Panel>
-          <Panel title="Compétitions mises en avant" icon={Activity} detail="Sélectionnez celles qui apparaissent en priorité.">
+          <Panel title="Championnats affichés" icon={Activity} detail="Seuls les championnats cochés et leurs divisions connues apparaissent aux membres.">
+            <p className="mb-3 rounded-lg border border-[#dce9fa] bg-[#f3f8ff] px-3 py-2 text-[10px] leading-4 text-[#627b98]">Une sélection recommandée des grands championnats est déjà cochée. Vous pouvez la modifier puis enregistrer.</p>
             {leaguesQuery.isLoading ? <div className="space-y-2"><div className="h-9 animate-pulse rounded-lg bg-[#eef3fa]" /><div className="h-9 animate-pulse rounded-lg bg-[#eef3fa]" /></div> : leaguesQuery.isError ? <Notice tone="error">Impossible de charger les compétitions.</Notice> : leagues.length === 0 ? <Notice>Aucune compétition disponible.</Notice> :
               <div className="max-h-[390px] space-y-1 overflow-y-auto pr-1">{leagues.map(league => {
                 const checked = form.featuredLeagueIds.includes(league.id);

@@ -10,7 +10,7 @@ import {
 import type { GetFootballStandingsParams } from '@workspace/api-client-react';
 import { ArrowLeft, CalendarDays, MapPin, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { Link } from 'wouter';
-import { FootballShell, Freshness, Notice, SectionHeading, SkeletonRows, TeamMark, cx } from './_shared';
+import { FootballShell, Freshness, Notice, SectionHeading, SkeletonRows, TeamMark, cx, useLiveElapsed } from './_shared';
 
 type Tab = 'overview' | 'events' | 'statistics' | 'lineups' | 'standings';
 const tabs: { id: Tab; label: string }[] = [
@@ -27,21 +27,23 @@ export default function MatchDetailPage() {
   const [tab, setTab] = useState<Tab>('overview');
   const matchQuery = useGetFootballMatch(fixtureId, { query: {
     queryKey: getGetFootballMatchQueryKey(fixtureId), enabled: validId,
-    refetchInterval: query => ['live', 'halftime'].includes(query.state.data?.data?.status.category ?? '') ? 60_000 : false,
+    refetchInterval: query => ['live', 'halftime'].includes(query.state.data?.data?.status.category ?? '') ? 15_000 : false,
+    refetchOnWindowFocus: true,
   } });
   const activeMatch = ['live', 'halftime'].includes(matchQuery.data?.data?.status.category ?? '');
   const eventsQuery = useGetFootballEvents(fixtureId, { query: {
     queryKey: getGetFootballEventsQueryKey(fixtureId), enabled: validId && (tab === 'overview' || tab === 'events'),
-    refetchInterval: activeMatch && (tab === 'overview' || tab === 'events') ? 60_000 : false,
+    refetchInterval: activeMatch && (tab === 'overview' || tab === 'events') ? 15_000 : false,
   } });
   const statisticsQuery = useGetFootballStatistics(fixtureId, { query: {
     queryKey: getGetFootballStatisticsQueryKey(fixtureId), enabled: validId && tab === 'statistics',
-    refetchInterval: activeMatch && tab === 'statistics' ? 60_000 : false,
+    refetchInterval: activeMatch && tab === 'statistics' ? 15_000 : false,
   } });
   const lineupsQuery = useGetFootballLineups(fixtureId, { query: {
     queryKey: getGetFootballLineupsQueryKey(fixtureId), enabled: validId && tab === 'lineups',
   } });
   const match = matchQuery.data?.data;
+  const elapsedMinute = useLiveElapsed(match?.status.elapsed, matchQuery.data?.updatedAt, match?.status.category === 'live');
   const tableParams: GetFootballStandingsParams = { leagueId: match?.league.id ?? 1, season: match?.league.season ?? new Date().getFullYear() };
   const standingsQuery = useGetFootballStandings(tableParams, { query: {
     queryKey: getGetFootballStandingsQueryKey(tableParams),
@@ -101,7 +103,7 @@ export default function MatchDetailPage() {
           </div>
           <div className="min-w-[95px] text-center">
             {match.goals.home !== null && match.goals.away !== null ? <p className="text-3xl font-black tabular-nums tracking-[-.06em] text-[#132e50] sm:text-4xl">{match.goals.home}<span className="px-2 text-[#b3c1d0]">:</span>{match.goals.away}</p> : <p className="text-lg font-bold text-[#8193a9]">VS</p>}
-            <span className={cx('mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold', ['live', 'halftime'].includes(match.status.category) ? 'bg-[#e7f2ff] text-[#1977dc]' : 'bg-[#f0f4f8] text-[#6f839b]')}>{match.status.category === 'live' && match.status.elapsed !== null ? `${match.status.elapsed}' · ${match.status.label}` : match.status.label}</span>
+            <span className={cx('mt-2 inline-flex rounded-full px-2.5 py-1 text-[10px] font-extrabold', ['live', 'halftime'].includes(match.status.category) ? 'bg-[#e7f2ff] text-[#1977dc]' : 'bg-[#f0f4f8] text-[#6f839b]')}>{match.status.category === 'live' && elapsedMinute !== null ? `${elapsedMinute}' · ${match.status.label}` : match.status.label}</span>
           </div>
           <div className="flex flex-col items-center gap-2 text-center">
             <TeamMark src={match.away.logo} name={match.away.name} size="lg" />

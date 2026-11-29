@@ -85529,6 +85529,40 @@ function normalizeLeagues(payload) {
 var inFlight = /* @__PURE__ */ new Map();
 var recentRequests = [];
 var lastCacheCleanupAt = 0;
+var DEFAULT_FEATURED_LEAGUE_IDS = [
+  1,
+  2,
+  3,
+  4,
+  6,
+  11,
+  12,
+  13,
+  20,
+  39,
+  40,
+  61,
+  62,
+  71,
+  72,
+  78,
+  79,
+  88,
+  89,
+  94,
+  95,
+  135,
+  136,
+  140,
+  141,
+  144,
+  145,
+  253,
+  848
+];
+function getFeaturedLeagueIds(settings) {
+  return new Set(settings.featuredLeagueIds.length ? settings.featuredLeagueIds : DEFAULT_FEATURED_LEAGUE_IDS);
+}
 var FootballServiceError = class extends Error {
   constructor(message, statusCode, code) {
     super(message);
@@ -85791,8 +85825,8 @@ async function getFootballMatches(view, date6) {
   const params = view === "live" ? { live: "all", timezone: settings.timezone } : { date: matchDate, timezone: settings.timezone };
   const ttl = view === "live" || view === "today" ? liveTtlSeconds(settings) : settings.upcomingCacheSeconds;
   const result = await fetchCached(path, params, "fixtures", ttl);
-  const featured = new Set(settings.featuredLeagueIds);
-  const matches = normalizeMatches(result.data).sort((a, b) => {
+  const featured = getFeaturedLeagueIds(settings);
+  const matches = normalizeMatches(result.data).filter((match) => featured.has(match.league.id)).sort((a, b) => {
     const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
     const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
     return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
@@ -85875,9 +85909,10 @@ async function getFootballLeagues(allowWhenDisabled = false) {
     allowWhenDisabled
   );
   const leagues = normalizeLeagues(cached2.data);
-  const featured = new Set(settings.featuredLeagueIds);
-  leagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
-  return { data: leagues, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+  const featured = getFeaturedLeagueIds(settings);
+  const visibleLeagues = allowWhenDisabled ? leagues : leagues.filter((league) => featured.has(league.id));
+  visibleLeagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
+  return { data: visibleLeagues, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
 }
 async function checkFootballProvider() {
   const settings = await ensureSettings();
@@ -85956,7 +85991,7 @@ async function getFootballAdminSnapshot() {
     requestLimitPerMinute: settings.requestLimitPerMinute,
     requestLimitPerDay: settings.requestLimitPerDay,
     maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
-    featuredLeagueIds: settings.featuredLeagueIds,
+    featuredLeagueIds: [...getFeaturedLeagueIds(settings)],
     keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
     lastProviderCheckAt: settings.lastProviderCheckAt,
     lastProviderStatus: settings.lastProviderStatus,

@@ -29,7 +29,8 @@ export default function FootballMatchesPage() {
   const params: GetFootballMatchesParams = view === 'calendar' ? { view, date } : { view };
   const matchesQuery = useGetFootballMatches(params, { query: {
     queryKey: getGetFootballMatchesQueryKey(params),
-    refetchInterval: view === 'live' || view === 'today' ? 60_000 : false,
+    refetchInterval: view === 'live' ? 5_000 : view === 'today' ? 30_000 : false,
+    refetchOnWindowFocus: view === 'live' || view === 'today',
   } });
   const matchLoadError = (matchesQuery.error as { data?: { error?: string }; message?: string } | null)?.data?.error
     ?? (matchesQuery.error as { message?: string } | null)?.message
@@ -76,7 +77,7 @@ export default function FootballMatchesPage() {
     return groups;
   }, new Map<number, { league: (typeof visibleMatches)[number]['league']; matches: (typeof visibleMatches)[number][] }>());
 
-  return <FootballShell title="Le football, sans détour." subtitle="Les rencontres du moment, les données fiables et vos compétitions préférées — réunies au même endroit.">
+  return <FootballShell title="Le football, sans détour." subtitle="L’écran vérifie régulièrement le dernier état disponible. La fréquence des nouveaux scores dépend aussi du quota de l’API fournisseur.">
     <section className="-mt-1 rounded-2xl border border-[#dce7f4] bg-white p-3 shadow-[0_8px_30px_rgba(27,65,111,.05)] sm:p-4">
       <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
         {views.map(item => <button key={item.id} type="button" onClick={() => setView(item.id)} className={cx('shrink-0 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition', view === item.id ? 'bg-[#102849] text-white shadow-sm' : 'bg-[#f2f6fb] text-[#617792] hover:bg-[#e8f1fc]')}>
@@ -114,7 +115,7 @@ export default function FootballMatchesPage() {
               <h3 className="min-w-0 flex-1 truncate text-xs font-extrabold text-[#3e5b7c]">{group.league.name}</h3>
               <span className="text-[10px] font-semibold text-[#8a9bb0]">{group.matches.length} match{group.matches.length === 1 ? '' : 's'}</span>
             </div>
-            {group.matches.map(match => <MatchCard key={match.id} match={match} showCompetition={false} favorite={favoriteSet.has(`fixture:${match.id}`)} onFavorite={() => favoriteItem('fixture', match.id, `${match.home.name} – ${match.away.name}`, match.league.country)} />)}
+            {group.matches.map(match => <MatchCard key={match.id} match={match} updatedAt={matchesQuery.data?.updatedAt} showCompetition={false} favorite={favoriteSet.has(`fixture:${match.id}`)} onFavorite={() => favoriteItem('fixture', match.id, `${match.home.name} – ${match.away.name}`, match.league.country)} />)}
           </section>)}
           {visibleMatches.length === 0 && <div className="rounded-2xl border border-dashed border-[#cddbeb] bg-white px-5 py-11 text-center">
             <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-[#edf5ff] text-[#4288d2]"><CalendarDays size={19} /></div>

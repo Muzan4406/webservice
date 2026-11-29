@@ -7,13 +7,16 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/lib/toast";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 function BrandMark() {
   return (
     <div className="flex items-center gap-3">
-      <div className="relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-[#1748C8] shadow-[0_8px_18px_rgba(23,72,200,0.2)]">
-        <span className="text-[19px] font-extrabold tracking-[-0.08em] text-white">M</span>
-        <span className="absolute right-2 top-2 h-[5px] w-[5px] rounded-full bg-[#F6B947]" />
-      </div>
+      <img
+        src={`${BASE_URL}logo.png`}
+        alt="Logo Muzan Service"
+        className="h-11 w-11 rounded-[14px] object-cover shadow-[0_8px_18px_rgba(23,72,200,0.18)]"
+      />
       <div className="leading-tight">
         <div className="text-[13px] font-extrabold tracking-[0.14em] text-[#14264A]">MUZAN</div>
         <div className="mt-1 text-[9px] font-bold tracking-[0.22em] text-[#7A89A4]">SERVICE</div>

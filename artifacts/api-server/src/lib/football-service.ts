@@ -42,6 +42,18 @@ const recentRequests: number[] = [];
 const statusCacheKey = "football-provider-status";
 let lastCacheCleanupAt = 0;
 
+// Curated fallback for a fresh installation. Admin-selected competitions
+// replace this list once configured.
+export const DEFAULT_FEATURED_LEAGUE_IDS = [
+  1, 2, 3, 4, 6, 11, 12, 13, 20,
+  39, 40, 61, 62, 71, 72, 78, 79, 88, 89,
+  94, 95, 135, 136, 140, 141, 144, 145, 253, 848,
+] as const;
+
+function getFeaturedLeagueIds(settings: Settings): Set<number> {
+  return new Set(settings.featuredLeagueIds.length ? settings.featuredLeagueIds : DEFAULT_FEATURED_LEAGUE_IDS);
+}
+
 export class FootballServiceError extends Error {
   constructor(
     message: string,
@@ -369,8 +381,10 @@ export async function getFootballMatches(view: FootballView, date?: string) {
     ? liveTtlSeconds(settings)
     : settings.upcomingCacheSeconds;
   const result = await fetchCached<ProviderEnvelope>(path, params, "fixtures", ttl);
-  const featured = new Set(settings.featuredLeagueIds);
-  const matches = normalizeMatches(result.data).sort((a, b) => {
+  const featured = getFeaturedLeagueIds(settings);
+  const matches = normalizeMatches(result.data)
+    .filter((match) => featured.has(match.league.id))
+    .sort((a, b) => {
     const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
     const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
     return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
@@ -461,9 +475,10 @@ export async function getFootballLeagues(allowWhenDisabled = false) {
     allowWhenDisabled,
   );
   const leagues = normalizeLeagues(cached.data);
-  const featured = new Set(settings.featuredLeagueIds);
-  leagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
-  return { data: leagues, updatedAt: cached.updatedAt, isStale: cached.isStale };
+  const featured = getFeaturedLeagueIds(settings);
+  const visibleLeagues = allowWhenDisabled ? leagues : leagues.filter((league) => featured.has(league.id));
+  visibleLeagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
+  return { data: visibleLeagues, updatedAt: cached.updatedAt, isStale: cached.isStale };
 }
 
 export async function checkFootballProvider() {
@@ -544,7 +559,7 @@ export async function getFootballAdminSnapshot() {
     requestLimitPerMinute: settings.requestLimitPerMinute,
     requestLimitPerDay: settings.requestLimitPerDay,
     maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
-    featuredLeagueIds: settings.featuredLeagueIds,
+    featuredLeagueIds: [...getFeaturedLeagueIds(settings)],
     keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
     lastProviderCheckAt: settings.lastProviderCheckAt,
     lastProviderStatus: settings.lastProviderStatus,
