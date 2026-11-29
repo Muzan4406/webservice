@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/lib/toast';
 import {
-  ArrowLeft, Check, Star, Loader2, CircleCheck, TriangleAlert, XCircle,
+  ArrowLeft, Check, Star, Loader2, TriangleAlert, XCircle,
 } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { createPaymentRequestId } from '@/lib/payment-request-id';
+import { savePaymentConfirmation } from '@/lib/payment-confirmation';
 import { normalizeNationalPhoneInput } from '@/lib/national-phone';
 import { sanitizeDialableUssdCode } from '@/lib/ussd';
 import { UssdDialButton } from '@/components/UssdDialButton';
@@ -61,7 +62,7 @@ const VIP_BENEFITS = [
   { icon: '🎧', text: 'Priorité sur le service client' },
 ];
 
-type Step = 'form' | 'otp' | 'wave' | 'waiting' | 'confirmRetry' | 'done' | 'failed';
+type Step = 'form' | 'otp' | 'wave' | 'waiting' | 'confirmRetry' | 'failed';
 
 export default function VipPurchasePage() {
   const [, setLocation] = useLocation();
@@ -86,8 +87,8 @@ export default function VipPurchasePage() {
   const [submitting, setSubmitting] = useState(false);
   const [paymentStartError, setPaymentStartError] = useState<string | null>(null);
   const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
-  const [confirmedVipExpiresAt, setConfirmedVipExpiresAt] = useState<string | null>(user?.vipExpiresAt ?? null);
   const requestId = useRef('');
+  const paymentDetails = useRef({ amount: vipPrice, currency: 'XOF' });
   const activeCountry = countries.find(country => country.code === selectedCountry);
   const activeOperator = activeCountry?.operators.find(operator => operator.code === selectedOperator);
 
@@ -95,24 +96,40 @@ export default function VipPurchasePage() {
 
   const savePendingPayment = (id: string) => {
     if (!pendingPaymentStorageKey || !user?.id) return;
+    paymentDetails.current = {
+      amount: vipPrice,
+      currency: activeCountry?.currency ?? 'XOF',
+    };
     try {
       localStorage.setItem(pendingPaymentStorageKey, JSON.stringify({
         requestId: id,
         reference: vipOrderReference(id),
+        ...paymentDetails.current,
       }));
     } catch {
       // Payment status is still tracked server-side if browser storage is unavailable.
     }
   };
 
-  const clearPendingPayment = () => {
+  const clearPendingPayment = useCallback(() => {
     if (!pendingPaymentStorageKey) return;
     try {
       localStorage.removeItem(pendingPaymentStorageKey);
     } catch {
       // Ignore storage errors; they must not hide a confirmed payment.
     }
-  };
+  }, [pendingPaymentStorageKey]);
+
+  const showVipConfirmation = useCallback((expiresAt?: string | null) => {
+    savePaymentConfirmation({
+      kind: 'vip',
+      ...paymentDetails.current,
+      expiresAt: expiresAt ?? null,
+    });
+    clearPendingPayment();
+    requestId.current = '';
+    setLocation('/payment-confirmation');
+  }, [clearPendingPayment, setLocation]);
 
   // The app may return from Mobile Money after the server has already activated VIP.
   // Refresh the profile so a dropped payment response does not leave the page in an error state.
@@ -122,24 +139,23 @@ export default function VipPurchasePage() {
     apiFetch('/api/profile')
       .then((fresh) => {
         if (!active || !fresh.isVip) return;
-        setConfirmedVipExpiresAt(fresh.vipExpiresAt ?? null);
         updateUser?.({ isVip: true, vipExpiresAt: fresh.vipExpiresAt ?? null });
-        clearPendingPayment();
         setPaymentStartError(null);
         setRecoveryMessage(null);
-        setStep('done');
+        showVipConfirmation(fresh.vipExpiresAt ?? null);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [user?.id, user?.isVip, updateUser, pendingPaymentStorageKey]);
+  }, [user?.id, user?.isVip, updateUser, pendingPaymentStorageKey, showVipConfirmation]);
 
   const refreshVipProfile = useCallback(async () => {
     try {
       const fresh = await apiFetch('/api/profile');
-      setConfirmedVipExpiresAt(fresh.vipExpiresAt ?? null);
       updateUser?.({ isVip: fresh.isVip, vipExpiresAt: fresh.vipExpiresAt ?? null });
+      return fresh;
     } catch {
       updateUser?.({ isVip: true });
+      return null;
     }
   }, [updateUser]);
 
@@ -149,7 +165,12 @@ export default function VipPurchasePage() {
     try {
       const raw = localStorage.getItem(pendingPaymentStorageKey);
       if (!raw) return;
-      const pending = JSON.parse(raw) as { requestId?: unknown; reference?: unknown };
+      const pending = JSON.parse(raw) as {
+        requestId?: unknown;
+        reference?: unknown;
+        amount?: unknown;
+        currency?: unknown;
+      };
       if (
         typeof pending.requestId !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.requestId) ||
@@ -157,6 +178,12 @@ export default function VipPurchasePage() {
       ) {
         localStorage.removeItem(pendingPaymentStorageKey);
         return;
+      }
+      if (typeof pending.amount === 'number' && Number.isFinite(pending.amount)) {
+        paymentDetails.current = {
+          amount: pending.amount,
+          currency: typeof pending.currency === 'string' ? pending.currency : 'XOF',
+        };
       }
       requestId.current = pending.requestId;
       setTransactionId(pending.reference);
@@ -184,10 +211,9 @@ export default function VipPurchasePage() {
         const data = await apiFetch(`/api/ashtechpay/status/${encodeURIComponent(transactionId)}`);
         if (typeof data.requestId === 'string') requestId.current = data.requestId;
         if (data.status === 'success') {
-          clearPendingPayment();
           setRecoveryMessage(null);
-          await refreshVipProfile();
-          setStep('done');
+          const fresh = await refreshVipProfile();
+          showVipConfirmation(fresh?.vipExpiresAt ?? null);
         } else if (data.status === 'otp_required') {
           setOtpUssdCode(sanitizeDialableUssdCode(data.ussdCode));
           setRecoveryMessage(null);
@@ -243,11 +269,9 @@ export default function VipPurchasePage() {
         setOtpCode('');
         setStep('otp');
       } else if (res.status === 'success') {
-        clearPendingPayment();
         setRecoveryMessage(null);
-        requestId.current = '';
-        await refreshVipProfile();
-        setStep('done');
+        const fresh = await refreshVipProfile();
+        showVipConfirmation(fresh?.vipExpiresAt ?? null);
       } else if (res.type === 'wave') {
         setTransactionId(res.transactionId);
         setPaymentDiagnosticId('');
@@ -562,27 +586,6 @@ export default function VipPurchasePage() {
                   {submitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Vérification…</> : 'Je confirme qu’aucun débit n’a eu lieu'}
                 </Button>
                 <Button variant="outline" onClick={returnToPaymentForm} className="w-full">Annuler</Button>
-              </CardContent>
-            </Card>
-          </motion.div>
-        )}
-
-        {step === 'done' && (
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-            <Card className="border-green-200 bg-green-50">
-              <CardContent className="space-y-4 py-12 text-center">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-                  <CircleCheck className="h-10 w-10 text-green-600" />
-                </div>
-                <p className="text-2xl font-bold text-green-800">Félicitations !</p>
-                <p className="text-sm text-green-700">
-                  Votre accès VIP est actif pour 30 jours
-                  {confirmedVipExpiresAt ? `, jusqu’au ${new Date(confirmedVipExpiresAt).toLocaleDateString('fr-FR')}` : ''}.
-                  Vous pourrez le renouveler avant son expiration.
-                </p>
-                <Button className="w-full bg-green-600 hover:bg-green-700" onClick={() => setLocation('/')}>
-                  Retour à l'accueil
-                </Button>
               </CardContent>
             </Card>
           </motion.div>

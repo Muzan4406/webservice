@@ -23,6 +23,7 @@ import NotificationsPage from '@/pages/notifications';
 import ProfilePage from '@/pages/profile';
 import ContestPage from '@/pages/contest';
 import VipPurchasePage from '@/pages/vip-purchase';
+import PaymentConfirmationPage from '@/pages/payment-confirmation';
 import ChatPage from '@/pages/chat';
 import NotFound from '@/pages/not-found';
 
@@ -94,6 +95,9 @@ function Router() {
       </Route>
       <Route path="/vip-purchase">
         <ProtectedRoute><VipPurchasePage /></ProtectedRoute>
+      </Route>
+      <Route path="/payment-confirmation">
+        <ProtectedRoute><PaymentConfirmationPage /></ProtectedRoute>
       </Route>
       <Route path="/chat">
         <ProtectedRoute><ChatPage /></ProtectedRoute>

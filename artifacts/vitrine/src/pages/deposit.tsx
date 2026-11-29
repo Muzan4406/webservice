@@ -10,6 +10,7 @@ import { ArrowLeft, Globe, Smartphone, Info, Wrench, ImagePlus, X, Check, Loader
 import { useLocation } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { createPaymentRequestId } from '@/lib/payment-request-id';
+import { savePaymentConfirmation } from '@/lib/payment-confirmation';
 import { normalizeNationalPhoneInput } from '@/lib/national-phone';
 import { buildDialableUssdCode, sanitizeDialableUssdCode } from '@/lib/ussd';
 import { UssdDialButton } from '@/components/UssdDialButton';
@@ -75,7 +76,7 @@ type AshtechPayCountry = {
   nationalNumberLength: number;
   operators: AshtechPayOperator[];
 };
-type IntlStep = 'form' | 'otp' | 'wave' | 'waiting' | 'confirmRetry' | 'done' | 'failed';
+type IntlStep = 'form' | 'otp' | 'wave' | 'waiting' | 'confirmRetry' | 'failed';
 
 const TMONEY_USSD = '*145*5*MONTANT*1181879*CODE SECRET#';
 
@@ -142,6 +143,12 @@ export default function DepositPage() {
   const [intlRecoveryMessage, setIntlRecoveryMessage] = useState<string | null>(null);
   const intlRequestId = useRef('');
   const intlNotFoundCount = useRef(0);
+  const intlPaymentDetails = useRef({
+    amount: 0,
+    currency: 'XOF',
+    country: '',
+    operator: '',
+  });
   const selectedIntlCountry = intlCountries.find(country => country.code === intlCountry);
   const selectedIntlOperator = selectedIntlCountry?.operators.find(operator => operator.code === intlOperator);
 
@@ -149,14 +156,33 @@ export default function DepositPage() {
 
   const savePendingIntlPayment = (id: string) => {
     if (!pendingIntlStorageKey || !user?.id) return;
+    intlPaymentDetails.current = {
+      amount: Number(intlAmount),
+      currency: selectedIntlCountry?.currency ?? 'XOF',
+      country: selectedIntlCountry?.name ?? '',
+      operator: selectedIntlOperator?.label ?? intlOperator,
+    };
     try {
       localStorage.setItem(pendingIntlStorageKey, JSON.stringify({
         requestId: id,
         reference: intlOrderReference(id),
+        ...intlPaymentDetails.current,
       }));
     } catch {
       // The server still tracks the payment if browser storage is unavailable.
     }
+  };
+
+  const showInternationalConfirmation = () => {
+    const { amount, ...paymentDetails } = intlPaymentDetails.current;
+    savePaymentConfirmation({
+      kind: 'international_deposit',
+      ...paymentDetails,
+      ...(amount > 0 ? { amount } : {}),
+    });
+    clearPendingIntlPayment();
+    intlRequestId.current = '';
+    setLocation('/payment-confirmation');
   };
 
   const clearPendingIntlPayment = () => {
@@ -176,7 +202,14 @@ export default function DepositPage() {
     try {
       const raw = localStorage.getItem(pendingIntlStorageKey);
       if (!raw) return;
-      const pending = JSON.parse(raw) as { requestId?: unknown; reference?: unknown };
+      const pending = JSON.parse(raw) as {
+        requestId?: unknown;
+        reference?: unknown;
+        amount?: unknown;
+        currency?: unknown;
+        country?: unknown;
+        operator?: unknown;
+      };
       if (
         typeof pending.requestId !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.requestId) ||
@@ -184,6 +217,14 @@ export default function DepositPage() {
       ) {
         localStorage.removeItem(pendingIntlStorageKey);
         return;
+      }
+      if (typeof pending.amount === 'number' && Number.isFinite(pending.amount)) {
+        intlPaymentDetails.current = {
+          amount: pending.amount,
+          currency: typeof pending.currency === 'string' ? pending.currency : 'XOF',
+          country: typeof pending.country === 'string' ? pending.country : '',
+          operator: typeof pending.operator === 'string' ? pending.operator : '',
+        };
       }
       intlRequestId.current = pending.requestId;
       setIntlTransactionId(pending.reference);
@@ -212,9 +253,8 @@ export default function DepositPage() {
         if (typeof data.requestId === 'string') intlRequestId.current = data.requestId;
         intlNotFoundCount.current = 0;
         if (data.status === 'success') {
-          clearPendingIntlPayment();
           setIntlRecoveryMessage(null);
-          setIntlStep('done');
+          showInternationalConfirmation();
         }
         else if (data.status === 'otp_required') {
           setIntlOtpUssdCode(sanitizeDialableUssdCode(data.ussdCode));
@@ -328,10 +368,9 @@ export default function DepositPage() {
         setIntlOtpCode('');
         setIntlStep('otp');
       } else if (res.status === 'success') {
-        clearPendingIntlPayment();
         setIntlRecoveryMessage(null);
         intlRequestId.current = '';
-        setIntlStep('done');
+        showInternationalConfirmation();
       } else if (res.type === 'wave') {
         setIntlTransactionId(res.transactionId);
         setIntlDiagnosticId('');
@@ -919,20 +958,6 @@ export default function DepositPage() {
                   <Button type="button" variant="outline" onClick={returnToInternationalForm} className="w-full">
                     Annuler
                   </Button>
-                </div>
-              </div>
-            )}
-
-            {/* Step: done */}
-            {intlStep === 'done' && (
-              <div className="bg-white rounded-2xl p-5 shadow-sm border border-green-200 bg-green-50">
-                <div className="py-10 text-center space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto">
-                    <Check className="w-8 h-8 text-green-600" />
-                  </div>
-                  <p className="text-xl font-bold text-green-800">Paiement reçu ! 🎉</p>
-                  <p className="text-sm text-green-700">Votre dépôt est en cours de traitement.</p>
-                  <Button onClick={() => setLocation('/transactions')} className="bg-green-600 hover:bg-green-700 w-full">Voir mes transactions</Button>
                 </div>
               </div>
             )}
