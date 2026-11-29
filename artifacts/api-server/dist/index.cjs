@@ -85575,6 +85575,13 @@ function minuteBudgetAvailable(limit) {
   return true;
 }
 async function ensureSettings() {
+  if (!process.env.PG_URL?.trim()) {
+    throw new FootballServiceError(
+      "La base de donn\xE9es du service football n\u2019est pas configur\xE9e sur ce serveur.",
+      503,
+      "database_not_configured"
+    );
+  }
   const [current] = await db.select().from(footballProviderSettingsTable).where(eq(footballProviderSettingsTable.id, 1)).limit(1);
   if (current) return current;
   const [created] = await db.insert(footballProviderSettingsTable).values({ id: 1 }).returning();
@@ -85721,7 +85728,11 @@ async function makeProviderRequest(tx, path, params, settings) {
 async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled = false) {
   const settings = await ensureSettings();
   if (!allowWhenDisabled && !settings.enabled) {
-    throw new FootballServiceError("Les scores en direct ne sont pas encore activ\xE9s.", 503, "service_disabled");
+    throw new FootballServiceError(
+      "Les scores en direct ne sont pas activ\xE9s. Activez-les dans Administration > Configuration football.",
+      503,
+      "service_disabled"
+    );
   }
   const key = buildCacheKey(path, params);
   const [existing] = await db.select().from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, key)).limit(1);

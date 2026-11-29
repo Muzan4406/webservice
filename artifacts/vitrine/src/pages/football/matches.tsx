@@ -18,7 +18,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 
 export default function FootballMatchesPage() {
   const client = useQueryClient();
-  const [view, setView] = useState<View>('today');
+  const [view, setView] = useState<View>('live');
   const [date, setDate] = useState(today);
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('all');
@@ -31,6 +31,9 @@ export default function FootballMatchesPage() {
     queryKey: getGetFootballMatchesQueryKey(params),
     refetchInterval: view === 'live' || view === 'today' ? 60_000 : false,
   } });
+  const matchLoadError = (matchesQuery.error as { data?: { error?: string }; message?: string } | null)?.data?.error
+    ?? (matchesQuery.error as { message?: string } | null)?.message
+    ?? 'Les rencontres ne sont pas disponibles pour le moment.';
   const leaguesQuery = useGetFootballLeagues({ query: { queryKey: getGetFootballLeaguesQueryKey() } });
   const favoritesQuery = useGetFootballFavorites({ query: { queryKey: getGetFootballFavoritesQueryKey() } });
   const saveFavorite = useSaveFootballFavorite();
@@ -102,7 +105,7 @@ export default function FootballMatchesPage() {
     <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_290px]">
       <section className="min-w-0">
         <SectionHeading title={view === 'live' ? 'En direct' : view === 'today' ? "Aujourd'hui" : view === 'yesterday' ? 'Hier' : view === 'tomorrow' ? 'Demain' : new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })} detail={`${visibleMatches.length} rencontre${visibleMatches.length === 1 ? '' : 's'}`} right={<Freshness updatedAt={matchesQuery.data?.updatedAt} stale={matchesQuery.data?.isStale} />} />
-        {matchesQuery.isLoading ? <SkeletonRows /> : matchesQuery.isError ? <div className="space-y-3"><Notice tone="error">Les rencontres ne sont pas disponibles pour le moment.</Notice><button type="button" onClick={() => matchesQuery.refetch()} className="rounded-xl bg-[#112b4d] px-4 py-2.5 text-xs font-bold text-white">Réessayer</button></div> : matchesQuery.data?.isStale ? <div className="mb-3"><Notice tone="warning">Affichage du dernier instantané disponible. Les informations peuvent ne pas être à jour.</Notice></div> : null}
+        {matchesQuery.isLoading ? <SkeletonRows /> : matchesQuery.isError ? <div className="space-y-3"><Notice tone="error">{matchLoadError}</Notice><button type="button" onClick={() => matchesQuery.refetch()} className="rounded-xl bg-[#112b4d] px-4 py-2.5 text-xs font-bold text-white">Réessayer</button></div> : matchesQuery.data?.isStale ? <div className="mb-3"><Notice tone="warning">Affichage du dernier instantané disponible. Les informations peuvent ne pas être à jour.</Notice></div> : null}
         {!matchesQuery.isLoading && !matchesQuery.isError && <div className="space-y-5">
           {[...groupedMatches.values()].map(group => <section key={group.league.id} className="space-y-2.5">
             <div className="flex items-center gap-2 border-b border-[#dce7f4] px-1 pb-2">
@@ -115,8 +118,8 @@ export default function FootballMatchesPage() {
           </section>)}
           {visibleMatches.length === 0 && <div className="rounded-2xl border border-dashed border-[#cddbeb] bg-white px-5 py-11 text-center">
             <div className="mx-auto grid h-11 w-11 place-items-center rounded-2xl bg-[#edf5ff] text-[#4288d2]"><CalendarDays size={19} /></div>
-            <h3 className="mt-3 text-sm font-extrabold text-[#294666]">{matches.length ? 'Aucune rencontre avec ces filtres' : 'Aucune rencontre disponible'}</h3>
-            <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#8293a8]">{matches.length ? 'Modifiez le pays, le statut ou la recherche.' : 'Aucun match n’a été fourni pour cette période.'}</p>
+            <h3 className="mt-3 text-sm font-extrabold text-[#294666]">{matches.length ? 'Aucune rencontre avec ces filtres' : view === 'live' ? 'Aucun match en cours' : 'Aucune rencontre disponible'}</h3>
+            <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#8293a8]">{matches.length ? 'Modifiez le pays, le statut ou la recherche.' : view === 'live' ? 'Les matchs apparaîtront ici dès leur coup d’envoi.' : 'Aucun match n’a été fourni pour cette période.'}</p>
             {matches.length > 0 && <button type="button" onClick={() => { setSearch(''); setCountry('all'); setLeagueId('all'); setStatus('all'); setFavoritesOnly(false); }} className="mt-3 text-xs font-extrabold text-[#2879d1]">Effacer les filtres</button>}
           </div>}
         </div>}
