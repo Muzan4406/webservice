@@ -32,17 +32,6 @@ export interface GoogleAuthRequest {
   referralCode?: string;
 }
 
-export interface AppleAuthRequest {
-  /** Apple identity token verified by the API */
-  identityToken: string;
-  /** Optional name returned during the first Apple sign-in */
-  userName?: string;
-  /** Unique device identifier for one-account-per-device enforcement */
-  deviceId?: string;
-  country?: string;
-  referralCode?: string;
-}
-
 export interface AdminResetPasswordRequest {
   /** @minLength 6 */
   newPassword: string;

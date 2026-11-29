@@ -1,7 +1,7 @@
 import "./_group.css";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Apple as AppleIcon, ArrowRight, Eye, EyeOff, LockKeyhole, Phone, ShieldCheck } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Phone, ShieldCheck } from "lucide-react";
 
 function BrandMark() {
   return (
@@ -15,19 +15,6 @@ function BrandMark() {
         <div className="mt-1 text-[9px] font-bold tracking-[0.22em] text-[#7A89A4]">SERVICE</div>
       </div>
     </div>
-  );
-}
-
-function SocialButton({ provider }: { provider: "Google" | "Apple" }) {
-  return (
-    <button type="button" className="flex h-[48px] flex-1 items-center justify-center gap-2.5 rounded-[14px] border border-[#DCE4F0] bg-white text-[13px] font-semibold text-[#263753] transition hover:bg-[#F7F9FC] active:scale-[0.99]">
-      {provider === "Google" ? (
-        <span className="text-[17px] font-extrabold text-[#4285F4]">G</span>
-      ) : (
-        <AppleIcon size={16} fill="currentColor" strokeWidth={1.5} />
-      )}
-      <span>{provider}</span>
-    </button>
   );
 }
 
@@ -102,10 +89,10 @@ export function LoginPreview() {
             <span className="text-[10px] font-medium text-[#98A4B7]">ou continuer avec</span>
             <span className="h-px flex-1 bg-[#E9EDF4]" />
           </div>
-          <div className="flex gap-3">
-            <SocialButton provider="Google" />
-            <SocialButton provider="Apple" />
-          </div>
+          <button type="button" className="flex h-[48px] w-full items-center justify-center gap-2.5 rounded-[14px] border border-[#DCE4F0] bg-white text-[13px] font-semibold text-[#263753] transition hover:bg-[#F7F9FC] active:scale-[0.99]">
+            <span className="text-[17px] font-extrabold text-[#4285F4]">G</span>
+            <span>Continuer avec Google</span>
+          </button>
         </section>
 
         <div className="mt-5 text-center text-[12px] text-[#70809A]">

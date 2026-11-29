@@ -109,35 +109,6 @@ export const GoogleAuthResponse = zod.object({
 
 
 /**
- * @summary Sign in or register with Apple
- */
-export const AppleAuthBody = zod.object({
-  "identityToken": zod.string().describe('Apple identity token verified by the API'),
-  "userName": zod.string().optional().describe('Optional name returned during the first Apple sign-in'),
-  "deviceId": zod.string().optional().describe('Unique device identifier for one-account-per-device enforcement'),
-  "country": zod.string().optional(),
-  "referralCode": zod.string().optional()
-})
-
-export const AppleAuthResponse = zod.object({
-  "user": zod.object({
-  "id": zod.number(),
-  "username": zod.string(),
-  "phone": zod.string().nullish(),
-  "userId": zod.string().describe('Display user ID (e.g. MS-00123)'),
-  "referralCode": zod.string(),
-  "referralCount": zod.number(),
-  "isVip": zod.boolean(),
-  "vipExpiresAt": zod.coerce.date().nullable(),
-  "isAdmin": zod.boolean(),
-  "photoUrl": zod.string().nullish(),
-  "createdAt": zod.coerce.date()
-}),
-  "token": zod.string()
-})
-
-
-/**
  * @summary Get current user profile
  */
 export const GetProfileResponse = zod.object({

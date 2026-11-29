@@ -61080,29 +61080,6 @@ var GoogleAuthResponse = objectType({
   }),
   "token": stringType()
 });
-var AppleAuthBody = objectType({
-  "identityToken": stringType().describe("Apple identity token verified by the API"),
-  "userName": stringType().optional().describe("Optional name returned during the first Apple sign-in"),
-  "deviceId": stringType().optional().describe("Unique device identifier for one-account-per-device enforcement"),
-  "country": stringType().optional(),
-  "referralCode": stringType().optional()
-});
-var AppleAuthResponse = objectType({
-  "user": objectType({
-    "id": numberType(),
-    "username": stringType(),
-    "phone": stringType().nullish(),
-    "userId": stringType().describe("Display user ID (e.g. MS-00123)"),
-    "referralCode": stringType(),
-    "referralCount": numberType(),
-    "isVip": booleanType(),
-    "vipExpiresAt": coerce.date().nullable(),
-    "isAdmin": booleanType(),
-    "photoUrl": stringType().nullish(),
-    "createdAt": coerce.date()
-  }),
-  "token": stringType()
-});
 var GetProfileResponse = objectType({
   "id": numberType(),
   "username": stringType(),
@@ -81006,7 +80983,7 @@ var usersTable = pgTable("users", {
   googleId: text("google_id").unique(),
   // Google OAuth sub
   appleId: text("apple_id").unique(),
-  // Sign in with Apple sub
+  // Retained for compatibility; Apple sign-in is disabled
   deviceId: text("device_id").unique(),
   // one account per device
   pushToken: text("push_token"),
@@ -83549,95 +83526,6 @@ async function broadcastPushNotification(allTokens, message) {
 
 // src/routes/auth.ts
 var import_google_auth_library = __toESM(require_src6(), 1);
-
-// src/lib/apple-signin.ts
-var import_node_crypto = require("node:crypto");
-var APPLE_ISSUER = "https://appleid.apple.com";
-var APPLE_KEYS_URL = "https://appleid.apple.com/auth/keys";
-var KEY_CACHE_TTL_MS = 60 * 60 * 1e3;
-var appleKeysCache = null;
-async function loadAppleKeys(fetcher) {
-  const response = await fetcher(APPLE_KEYS_URL, {
-    signal: AbortSignal.timeout(5e3)
-  });
-  if (!response.ok) {
-    throw new Error(`Apple signing keys request failed (${response.status})`);
-  }
-  const body = await response.json();
-  if (!Array.isArray(body.keys) || body.keys.length === 0) {
-    throw new Error("Apple signing keys response was empty");
-  }
-  appleKeysCache = {
-    keys: body.keys,
-    expiresAt: Date.now() + KEY_CACHE_TTL_MS
-  };
-  return body.keys;
-}
-async function getAppleSigningKey(kid, fetcher) {
-  let keys = appleKeysCache && appleKeysCache.expiresAt > Date.now() ? appleKeysCache.keys : await loadAppleKeys(fetcher);
-  let key = keys.find((candidate) => candidate.kid === kid);
-  if (!key) {
-    keys = await loadAppleKeys(fetcher);
-    key = keys.find((candidate) => candidate.kid === kid);
-  }
-  if (!key || key.kty !== "EC" || key.crv !== "P-256" || key.alg && key.alg !== "ES256") {
-    throw new Error("Apple signing key is not valid for ES256");
-  }
-  return key;
-}
-function decodeJsonSegment(segment) {
-  try {
-    return JSON.parse(Buffer.from(segment, "base64url").toString("utf8"));
-  } catch {
-    throw new Error("Apple identity token is malformed");
-  }
-}
-async function verifyAppleIdentityToken(identityToken, audience, fetcher = fetch, nowSeconds = Math.floor(Date.now() / 1e3)) {
-  if (!audience.trim()) {
-    throw new Error("Apple Services ID is not configured");
-  }
-  const segments = identityToken.split(".");
-  if (segments.length !== 3 || segments.some((segment) => !segment)) {
-    throw new Error("Apple identity token is malformed");
-  }
-  const header = decodeJsonSegment(segments[0]);
-  if (header.alg !== "ES256" || !header.kid) {
-    throw new Error("Apple identity token uses an unsupported signing key");
-  }
-  const jwk = await getAppleSigningKey(header.kid, fetcher);
-  const publicKey = (0, import_node_crypto.createPublicKey)({ key: jwk, format: "jwk" });
-  const signedContent = Buffer.from(`${segments[0]}.${segments[1]}`);
-  const signature = Buffer.from(segments[2], "base64url");
-  const validSignature = (0, import_node_crypto.verify)(
-    "sha256",
-    signedContent,
-    { key: publicKey, dsaEncoding: "ieee-p1363" },
-    signature
-  );
-  if (!validSignature) {
-    throw new Error("Apple identity token signature is invalid");
-  }
-  const claims = decodeJsonSegment(segments[1]);
-  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (claims.iss !== APPLE_ISSUER) {
-    throw new Error("Apple identity token issuer is invalid");
-  }
-  if (!audiences.includes(audience)) {
-    throw new Error("Apple identity token audience is invalid");
-  }
-  if (!Number.isFinite(claims.exp) || claims.exp <= nowSeconds) {
-    throw new Error("Apple identity token has expired");
-  }
-  if (claims.iat !== void 0 && (!Number.isFinite(claims.iat) || claims.iat > nowSeconds + 300)) {
-    throw new Error("Apple identity token issue time is invalid");
-  }
-  if (typeof claims.sub !== "string" || claims.sub.length < 1 || claims.sub.length > 255) {
-    throw new Error("Apple identity token subject is invalid");
-  }
-  return claims;
-}
-
-// src/routes/auth.ts
 var router2 = (0, import_express2.Router)();
 async function createSession(userId) {
   const token = generateToken();
@@ -83739,7 +83627,7 @@ router2.post("/auth/login", async (req, res) => {
     return;
   }
   if (!user.passwordHash) {
-    res.status(401).json({ error: "Ce compte utilise une connexion Google ou Apple. Choisissez le fournisseur utilis\xE9 lors de l'inscription." });
+    res.status(401).json({ error: "Ce compte utilise la connexion Google. Veuillez vous connecter avec Google." });
     return;
   }
   const passwordMatch = await bcryptjs_default.compare(password, user.passwordHash);
@@ -83851,96 +83739,6 @@ router2.post("/auth/google", async (req, res) => {
   }).returning();
   const realUserId = generateUserId(newUser.id);
   const [user] = await db.update(usersTable).set({ userId: realUserId }).where(eq(usersTable.id, newUser.id)).returning();
-  let referredByUsername = null;
-  let referredByPushToken = null;
-  if (referredById) {
-    const [referrer] = await db.select({ username: usersTable.username, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, referredById));
-    referredByUsername = referrer?.username ?? null;
-    referredByPushToken = referrer?.pushToken ?? null;
-  }
-  tg.newUser({ username: user.username, userId: user.userId, country: user.country, referredBy: referredByUsername });
-  if (referredById) {
-    void sendPushNotification([referredByPushToken], {
-      title: "\u{1F389} Nouveau filleul",
-      body: `${user.username} vient de s'inscrire avec votre lien de parrainage.`,
-      data: { type: "new_referral", userId: String(user.id), url: "/profile" }
-    }).catch(() => {
-    });
-  }
-  const { token } = await createSession(user.id);
-  res.status(201).json({ user: buildUserResponse(user, 0), token });
-});
-router2.post("/auth/apple", async (req, res) => {
-  const { identityToken, deviceId, country, referralCode, userName } = req.body;
-  const serviceId = process.env.VITE_APPLE_CLIENT_ID?.trim();
-  if (!serviceId) {
-    res.status(503).json({ error: "La connexion Apple n'est pas configur\xE9e sur le serveur." });
-    return;
-  }
-  if (typeof identityToken !== "string" || identityToken.length > 12e3) {
-    res.status(400).json({ error: "Le jeton Apple est manquant ou invalide." });
-    return;
-  }
-  let appleUser;
-  try {
-    appleUser = await verifyAppleIdentityToken(identityToken, serviceId);
-  } catch (error40) {
-    const message = error40 instanceof Error ? error40.message : "";
-    if (message.includes("keys request failed") || message.includes("keys response")) {
-      res.status(503).json({ error: "Impossible de v\xE9rifier Apple pour le moment. R\xE9essayez." });
-    } else {
-      res.status(401).json({ error: "Le jeton Apple est invalide ou expir\xE9." });
-    }
-    return;
-  }
-  let existingUser = (await db.select().from(usersTable).where(eq(usersTable.appleId, appleUser.sub)))[0];
-  if (existingUser) {
-    if (existingUser.isBanned) {
-      res.status(401).json({ error: "Account is banned" });
-      return;
-    }
-    const { token: token2 } = await createSession(existingUser.id);
-    const referralCount = await db.$count(usersTable, eq(usersTable.referredById, existingUser.id));
-    res.json({ user: buildUserResponse(existingUser, referralCount), token: token2 });
-    return;
-  }
-  if (deviceId) {
-    const [deviceUser] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.deviceId, deviceId));
-    if (deviceUser) {
-      res.status(400).json({ error: "Un compte existe d\xE9j\xE0 sur cet appareil." });
-      return;
-    }
-  }
-  const nameSeed = typeof userName === "string" ? userName : "";
-  const emailSeed = appleUser.email?.split("@")[0] ?? "";
-  const baseUsername = (nameSeed || emailSeed || `apple_${appleUser.sub.slice(-8)}`).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || `apple_${appleUser.sub.slice(-8)}`;
-  let username = baseUsername;
-  let suffix = 1;
-  while (true) {
-    const [taken] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.username, username));
-    if (!taken) break;
-    const suffixText = String(suffix++);
-    username = `${baseUsername.slice(0, 20 - suffixText.length)}${suffixText}`;
-  }
-  let referredById = null;
-  const normalizedReferralCode = typeof referralCode === "string" ? referralCode.trim().toUpperCase() : "";
-  if (normalizedReferralCode) {
-    const [referrer] = await db.select().from(usersTable).where(eq(usersTable.referralCode, normalizedReferralCode));
-    if (referrer) referredById = referrer.id;
-  }
-  const tempCode = generateReferralCode(username);
-  const [newUser] = await db.insert(usersTable).values({
-    username,
-    phone: null,
-    passwordHash: null,
-    userId: "MS-TEMP",
-    referralCode: tempCode,
-    referredById,
-    country: typeof country === "string" ? country : null,
-    appleId: appleUser.sub,
-    deviceId: deviceId ?? null
-  }).returning();
-  const [user] = await db.update(usersTable).set({ userId: generateUserId(newUser.id) }).where(eq(usersTable.id, newUser.id)).returning();
   let referredByUsername = null;
   let referredByPushToken = null;
   if (referredById) {
@@ -84829,7 +84627,7 @@ router9.get("/referrals", requireAuth, async (req, res) => {
 var referrals_default = router9;
 
 // src/routes/referral-point-requests.ts
-var import_node_crypto2 = require("node:crypto");
+var import_node_crypto = require("node:crypto");
 var import_express10 = __toESM(require_express2(), 1);
 var router10 = (0, import_express10.Router)();
 var publicRequest = (request) => ({
@@ -84888,7 +84686,7 @@ router10.post("/referral-deposit-requests", requireAuth, async (req, res) => {
         return { request: afterLock, duplicate: true, adminIds: [] };
       }
       if (balance.available < points) throw new Error("INSUFFICIENT_POINTS");
-      const reference = `PTS-${Date.now().toString(36).toUpperCase()}-${(0, import_node_crypto2.randomUUID)().slice(0, 8).toUpperCase()}`;
+      const reference = `PTS-${Date.now().toString(36).toUpperCase()}-${(0, import_node_crypto.randomUUID)().slice(0, 8).toUpperCase()}`;
       const [request] = await tx.insert(pointDepositRequestsTable).values({
         reference,
         clientRequestId,
@@ -87114,7 +86912,7 @@ var admin_default = router14;
 
 // src/routes/upload.ts
 var import_express15 = __toESM(require_express2(), 1);
-var import_node_crypto3 = require("node:crypto");
+var import_node_crypto2 = require("node:crypto");
 var import_promises = require("node:fs/promises");
 var import_node_path3 = require("node:path");
 
@@ -87136,7 +86934,7 @@ router15.post("/upload", requireAuth, async (req, res) => {
       return;
     }
     const ext = mimeType.includes("png") ? "png" : mimeType.includes("webm") ? "webm" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") && mimeType.startsWith("audio") ? "m4a" : "jpg";
-    const filename = `${(0, import_node_crypto3.randomBytes)(16).toString("hex")}.${ext}`;
+    const filename = `${(0, import_node_crypto2.randomBytes)(16).toString("hex")}.${ext}`;
     const filepath = (0, import_node_path3.join)(UPLOADS_DIR, filename);
     await (0, import_promises.mkdir)(UPLOADS_DIR, { recursive: true });
     const buffer = Buffer.from(base643, "base64");
@@ -87231,7 +87029,7 @@ var transactions_default = router17;
 
 // src/routes/ashtechpay.ts
 var import_express18 = __toESM(require_express2(), 1);
-var import_node_crypto4 = require("node:crypto");
+var import_node_crypto3 = require("node:crypto");
 
 // src/lib/ashtechpay.ts
 var ASHTECHPAY_API_BASE = "https://www.ashtechpay.com";
@@ -87550,7 +87348,7 @@ function safePaymentErrorMetadata(error40) {
   };
 }
 function sendPaymentError(res, error40, flow) {
-  const diagnosticId = (0, import_node_crypto4.randomUUID)();
+  const diagnosticId = (0, import_node_crypto3.randomUUID)();
   logger.error({ diagnosticId, flow, ...safePaymentErrorMetadata(error40) }, "Ashtechpay payment request failed");
   if (error40 instanceof AshtechPayError) {
     const status = error40.statusCode === 401 || error40.statusCode === 403 ? 503 : error40.statusCode;
@@ -87973,7 +87771,7 @@ async function collectPayment(req, res, flow) {
       )).catch(() => void 0);
     }
     if (outcomeUnknown) {
-      const diagnosticId = (0, import_node_crypto4.randomUUID)();
+      const diagnosticId = (0, import_node_crypto3.randomUUID)();
       logger.error(
         { diagnosticId, flow, ...safePaymentErrorMetadata(error40) },
         "Ashtechpay payment outcome is unknown; waiting for user confirmation before retry"

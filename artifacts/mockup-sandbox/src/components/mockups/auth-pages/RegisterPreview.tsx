@@ -2,7 +2,7 @@ import "./_group.css";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Apple as AppleIcon, ArrowRight, Check, ChevronDown, Eye, EyeOff, Gift, LockKeyhole, Phone, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Eye, EyeOff, Gift, LockKeyhole, Phone, UserRound } from "lucide-react";
 
 const countries = ["Togo", "Bénin", "Côte d'Ivoire", "Burkina Faso", "Cameroun", "Congo démocratique", "Congo Brazzaville"];
 
@@ -18,15 +18,6 @@ function BrandMark() {
         <div className="mt-1 text-[8px] font-bold tracking-[0.22em] text-[#7A89A4]">SERVICE</div>
       </div>
     </div>
-  );
-}
-
-function SocialButton({ provider }: { provider: "Google" | "Apple" }) {
-  return (
-    <button type="button" className="flex h-[45px] flex-1 items-center justify-center gap-2 rounded-[13px] border border-[#DCE4F0] bg-white text-[12px] font-semibold text-[#263753] transition hover:bg-[#F7F9FC]">
-      {provider === "Google" ? <span className="text-[16px] font-extrabold text-[#4285F4]">G</span> : <AppleIcon size={15} fill="currentColor" strokeWidth={1.5} />}
-      {provider}
-    </button>
   );
 }
 
@@ -133,10 +124,10 @@ export function RegisterPreview() {
             <span className="text-[9px] font-medium text-[#98A4B7]">ou avec votre compte</span>
             <span className="h-px flex-1 bg-[#E9EDF4]" />
           </div>
-          <div className="flex gap-2.5">
-            <SocialButton provider="Google" />
-            <SocialButton provider="Apple" />
-          </div>
+          <button type="button" className="flex h-[45px] w-full items-center justify-center gap-2 rounded-[13px] border border-[#DCE4F0] bg-white text-[12px] font-semibold text-[#263753] transition hover:bg-[#F7F9FC]">
+            <span className="text-[16px] font-extrabold text-[#4285F4]">G</span>
+            Continuer avec Google
+          </button>
         </section>
 
         <div className="mt-4 text-center text-[11px] text-[#70809A]">

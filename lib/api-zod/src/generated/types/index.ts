@@ -21,7 +21,6 @@ export * from './adminUpdateUserRequest';
 export * from './adminUser';
 export * from './adminUsersResponse';
 export * from './adminWithdrawalListResponse';
-export * from './appleAuthRequest';
 export * from './appSettings';
 export * from './ashtechPayCollectRequest';
 export * from './ashtechPayCollectResponse';
