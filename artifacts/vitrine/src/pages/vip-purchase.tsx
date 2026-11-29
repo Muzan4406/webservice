@@ -68,6 +68,9 @@ export default function VipPurchasePage() {
   const { user, updateUser } = useAuth() as any;
   const { data: appSettings } = useGetAppSettings();
   const vipPrice = appSettings?.vipPriceFcfa ? Number(appSettings.vipPriceFcfa) : 5000;
+  const pendingPaymentStorageKey = user?.id
+    ? `muzan_vip_pending_payment:${user.id}`
+    : null;
 
   const [step, setStep] = useState<Step>('form');
   const [selectedCountry, setSelectedCountry] = useState('');
@@ -82,10 +85,53 @@ export default function VipPurchasePage() {
   const [waveUrl, setWaveUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentStartError, setPaymentStartError] = useState<string | null>(null);
+  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
   const [confirmedVipExpiresAt, setConfirmedVipExpiresAt] = useState<string | null>(user?.vipExpiresAt ?? null);
   const requestId = useRef('');
   const activeCountry = countries.find(country => country.code === selectedCountry);
   const activeOperator = activeCountry?.operators.find(operator => operator.code === selectedOperator);
+
+  const vipOrderReference = (id: string) => `vip_${user.id}_${id}`;
+
+  const savePendingPayment = (id: string) => {
+    if (!pendingPaymentStorageKey || !user?.id) return;
+    try {
+      localStorage.setItem(pendingPaymentStorageKey, JSON.stringify({
+        requestId: id,
+        reference: vipOrderReference(id),
+      }));
+    } catch {
+      // Payment status is still tracked server-side if browser storage is unavailable.
+    }
+  };
+
+  const clearPendingPayment = () => {
+    if (!pendingPaymentStorageKey) return;
+    try {
+      localStorage.removeItem(pendingPaymentStorageKey);
+    } catch {
+      // Ignore storage errors; they must not hide a confirmed payment.
+    }
+  };
+
+  // The app may return from Mobile Money after the server has already activated VIP.
+  // Refresh the profile so a dropped payment response does not leave the page in an error state.
+  useEffect(() => {
+    if (!user?.id || user.isVip) return;
+    let active = true;
+    apiFetch('/api/profile')
+      .then((fresh) => {
+        if (!active || !fresh.isVip) return;
+        setConfirmedVipExpiresAt(fresh.vipExpiresAt ?? null);
+        updateUser?.({ isVip: true, vipExpiresAt: fresh.vipExpiresAt ?? null });
+        clearPendingPayment();
+        setPaymentStartError(null);
+        setRecoveryMessage(null);
+        setStep('done');
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [user?.id, user?.isVip, updateUser, pendingPaymentStorageKey]);
 
   const refreshVipProfile = useCallback(async () => {
     try {
@@ -96,6 +142,31 @@ export default function VipPurchasePage() {
       updateUser?.({ isVip: true });
     }
   }, [updateUser]);
+
+  // Restore an in-flight payment after Safari/PWA reloads or returns from Mobile Money.
+  useEffect(() => {
+    if (!pendingPaymentStorageKey || !user?.id) return;
+    try {
+      const raw = localStorage.getItem(pendingPaymentStorageKey);
+      if (!raw) return;
+      const pending = JSON.parse(raw) as { requestId?: unknown; reference?: unknown };
+      if (
+        typeof pending.requestId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.requestId) ||
+        pending.reference !== vipOrderReference(pending.requestId)
+      ) {
+        localStorage.removeItem(pendingPaymentStorageKey);
+        return;
+      }
+      requestId.current = pending.requestId;
+      setTransactionId(pending.reference);
+      setRecoveryMessage('Nous reprenons la vérification du paiement. Ne relancez pas le paiement.');
+      setStep('waiting');
+    } catch {
+      // A malformed local record must not prevent the payment form from loading.
+      try { localStorage.removeItem(pendingPaymentStorageKey); } catch { /* ignore */ }
+    }
+  }, [pendingPaymentStorageKey, user?.id]);
 
   // Le serveur lit le catalogue actif publié par Ashtechpay.
   useEffect(() => {
@@ -113,13 +184,22 @@ export default function VipPurchasePage() {
         const data = await apiFetch(`/api/ashtechpay/status/${encodeURIComponent(transactionId)}`);
         if (typeof data.requestId === 'string') requestId.current = data.requestId;
         if (data.status === 'success') {
+          clearPendingPayment();
+          setRecoveryMessage(null);
           await refreshVipProfile();
           setStep('done');
         } else if (data.status === 'otp_required') {
           setOtpUssdCode(sanitizeDialableUssdCode(data.ussdCode));
+          setRecoveryMessage(null);
           setStep('otp');
         } else if (data.status === 'failed') {
+          clearPendingPayment();
+          setRecoveryMessage(null);
           setStep('failed');
+        } else if (data.status === 'confirmation_required') {
+          setRecoveryMessage('La réponse du paiement est encore incertaine. Nous continuons à vérifier. Si votre portefeuille est débité, ne recommencez pas le paiement.');
+        } else {
+          setRecoveryMessage(null);
         }
       } catch { /* ignorer */ }
     }, 5000);
@@ -140,6 +220,7 @@ export default function VipPurchasePage() {
     setPaymentDiagnosticId('');
     try {
       if (!requestId.current) requestId.current = createPaymentRequestId();
+      savePendingPayment(requestId.current);
       const res = await apiFetch('/api/ashtechpay/collect-vip', {
         method: 'POST',
         body: {
@@ -162,23 +243,36 @@ export default function VipPurchasePage() {
         setOtpCode('');
         setStep('otp');
       } else if (res.status === 'success') {
+        clearPendingPayment();
+        setRecoveryMessage(null);
         requestId.current = '';
         await refreshVipProfile();
         setStep('done');
       } else if (res.type === 'wave') {
-        requestId.current = '';
         setTransactionId(res.transactionId);
         setPaymentDiagnosticId('');
         setWaveUrl(res.paymentUrl);
         setStep('wave');
       } else {
-        requestId.current = '';
         setTransactionId(res.transactionId);
         setPaymentDiagnosticId(res.diagnosticId ?? '');
         setStep('waiting');
       }
     } catch (e: any) {
-      if (step !== 'otp' && e?.status && e.status < 500) requestId.current = '';
+      if (step !== 'otp' && e?.status && e.status < 500) {
+        requestId.current = '';
+        if (e.status !== 409) clearPendingPayment();
+      }
+      if (e instanceof TypeError || e?.message === 'Load failed' || e?.message === 'Failed to fetch') {
+        if (user?.id && requestId.current) {
+          const reference = vipOrderReference(requestId.current);
+          setTransactionId(reference);
+          setRecoveryMessage('La connexion a coupé la réponse. Nous vérifions si le paiement a été confirmé. Ne payez pas une deuxième fois.');
+          setPaymentStartError(null);
+          setStep('waiting');
+          return;
+        }
+      }
       const message = e?.diagnosticId
         ? `${e.message} (référence ${e.diagnosticId})`
         : e?.message ?? 'Erreur lors du paiement.';
@@ -199,8 +293,10 @@ export default function VipPurchasePage() {
   };
 
   function reset() {
+    clearPendingPayment();
     setStep('form');
     setPaymentStartError(null);
+    setRecoveryMessage(null);
     setSelectedOperator('');
     setPayerPhone('');
     setOtpCode('');
@@ -432,6 +528,11 @@ export default function VipPurchasePage() {
                 <p className="text-lg font-bold">Vérification en cours…</p>
                 <p className="text-sm text-muted-foreground">Nous attendons la confirmation de votre paiement. Cette page se met à jour automatiquement.</p>
                 <p className="text-sm font-medium text-amber-700">La confirmation du service mobile peut arriver avec un délai. Ne relancez pas le paiement pendant cette vérification.</p>
+                {recoveryMessage && (
+                  <p role="status" className="rounded-xl bg-amber-50 p-3 text-left text-sm text-amber-900">
+                    {recoveryMessage}
+                  </p>
+                )}
                 {paymentDiagnosticId && (
                   <p className="break-all text-left text-xs text-muted-foreground">
                     Référence à transmettre au support : <strong>{paymentDiagnosticId}</strong>
