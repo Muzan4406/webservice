@@ -34,6 +34,7 @@ export const footballProviderSettingsTable = pgTable(
     lastProviderStatus: text("last_provider_status"),
     providerQuotaCurrent: integer("provider_quota_current"),
     providerQuotaLimit: integer("provider_quota_limit"),
+    providerQuotaBlockedUntil: timestamp("provider_quota_blocked_until"),
     lastSuccessAt: timestamp("last_success_at"),
     lastError: text("last_error"),
     lastErrorAt: timestamp("last_error_at"),
@@ -60,6 +61,40 @@ export const footballDataCacheTable = pgTable(
     expiresAt: timestamp("expires_at").notNull(),
   },
   (table) => [index("football_data_cache_expiry_idx").on(table.expiresAt)],
+);
+
+export const footballStreamDomainsTable = pgTable(
+  "football_stream_domains",
+  {
+    hostname: text("hostname").primaryKey(),
+    approvedBy: integer("approved_by").references(() => usersTable.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+);
+
+export const footballStreamsTable = pgTable(
+  "football_streams",
+  {
+    id: serial("id").primaryKey(),
+    fixtureId: integer("fixture_id").notNull().unique(),
+    competitionId: integer("competition_id").notNull(),
+    sourceName: text("source_name").notNull(),
+    pageUrl: text("page_url").notNull(),
+    embedUrl: text("embed_url"),
+    integrationType: text("integration_type").notNull().default("external"),
+    status: text("status").notNull().default("disabled"),
+    startTime: timestamp("start_time").notNull(),
+    endTime: timestamp("end_time").notNull(),
+    createdBy: integer("created_by").references(() => usersTable.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [
+    check("football_streams_integration_type_check", sql`${table.integrationType} IN ('embed', 'external')`),
+    check("football_streams_status_check", sql`${table.status} IN ('active', 'disabled')`),
+    check("football_streams_time_range_check", sql`${table.endTime} > ${table.startTime}`),
+    index("football_streams_status_time_idx").on(table.status, table.startTime, table.endTime),
+  ],
 );
 
 export const footballFavoritesTable = pgTable(

@@ -15,6 +15,8 @@ export class FootballProviderError extends Error {
     message: string,
     public readonly statusCode: number,
     public readonly code: string,
+    public readonly quotaCurrent: number | null = null,
+    public readonly quotaLimit: number | null = null,
   ) {
     super(message);
     this.name = "FootballProviderError";
@@ -147,7 +149,7 @@ export async function requestApiFootballWithKey<T>(
         ? "provider_rate_limit"
         : "provider_error";
     const statusCode = invalidKey ? 401 : rateLimited ? 429 : response.status || 502;
-    throw new FootballProviderError(message, statusCode, code);
+    throw new FootballProviderError(message, statusCode, code, quotaCurrent, quotaLimit);
   }
 
   return {

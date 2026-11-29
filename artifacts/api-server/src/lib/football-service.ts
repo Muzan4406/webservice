@@ -86,6 +86,10 @@ function utcDay(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function nextUtcDayStart(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+}
+
 function dateInTimezone(timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -186,12 +190,26 @@ async function reserveRequestSlot(
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
   const [usage] = await tx.select({
     requests: sql<number>`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
+    providerQuotaCurrent: sql<number | null>`max(${footballApiUsageTable.providerQuotaCurrent})`,
   }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
   const localRequests = Number(usage?.requests ?? 0);
-  const providerUsage = settings.providerQuotaCurrent ?? 0;
+  const providerUsage = Number(usage?.providerQuotaCurrent ?? 0);
+  if (settings.providerQuotaLimit && providerUsage >= settings.providerQuotaLimit) {
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaBlockedUntil: nextUtcDayStart(),
+      updatedAt: new Date(),
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return false;
+  }
   const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
   const localBudget = Math.max(0, configuredDailyBudget(settings) - providerRequestsUsedOutsideApp);
-  if (localRequests >= localBudget) return false;
+  if (localRequests >= localBudget) {
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaBlockedUntil: nextUtcDayStart(),
+      updatedAt: new Date(),
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return false;
+  }
   await recordUsage(tx, route, 0, null, null, false);
   return true;
 }
@@ -220,6 +238,13 @@ async function makeProviderRequest(
   params: Record<string, string | number | undefined>,
   settings: Settings,
 ): Promise<{ payload: unknown; quotaLimit: number | null } | { error: FootballServiceError }> {
+  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > new Date()) {
+    return { error: new FootballServiceError(
+      "Le quota football est en pause jusqu’à son prochain renouvellement.",
+      429,
+      "provider_quota_paused",
+    ) };
+  }
   if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
     return { error: new FootballServiceError(
       "La limite de requêtes par minute est atteinte. Réessayez après quelques instants.",
@@ -258,6 +283,7 @@ async function makeProviderRequest(
     await tx.update(footballProviderSettingsTable).set({
       providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
       providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
+      providerQuotaBlockedUntil: null,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -285,6 +311,22 @@ async function makeProviderRequest(
         lastError: mapped.message.slice(0, 400),
         lastErrorAt: new Date(),
         lastProviderStatus: mapped.code,
+        ...(mapped.code === "provider_rate_limit" ? {
+          providerQuotaCurrent: error instanceof FootballProviderError && error.quotaCurrent !== null
+            ? error.quotaCurrent
+            : settings.providerQuotaCurrent,
+          providerQuotaLimit: error instanceof FootballProviderError && error.quotaLimit !== null
+            ? error.quotaLimit
+            : settings.providerQuotaLimit,
+          providerQuotaBlockedUntil: error instanceof FootballProviderError &&
+            error.quotaCurrent !== null &&
+            error.quotaLimit !== null &&
+            error.quotaCurrent >= error.quotaLimit
+            ? nextUtcDayStart()
+            : /daily|per day|limit_day/i.test(mapped.message)
+              ? nextUtcDayStart()
+              : new Date(Date.now() + 60_000),
+        } : {}),
         updatedAt: new Date(),
       }).where(eq(footballProviderSettingsTable.id, 1));
       logger.warn({ route: path, statusCode: mapped.statusCode, code: mapped.code }, "Football provider request failed");
@@ -363,7 +405,7 @@ async function fetchCached<T>(
   return request;
 }
 
-export async function getFootballMatches(view: FootballView, date?: string) {
+export async function getFootballMatches(view: FootballView, date?: string, includeAllLeagues = false) {
   const settings = await ensureSettings();
   const today = dateInTimezone(settings.timezone);
   const matchDate = view === "yesterday"
@@ -386,7 +428,7 @@ export async function getFootballMatches(view: FootballView, date?: string) {
   const result = await fetchCached<ProviderEnvelope>(path, params, "fixtures", ttl);
   const featured = getFeaturedLeagueIds(settings);
   const matches = normalizeMatches(result.data)
-    .filter((match) => featured.has(match.league.id))
+    .filter((match) => includeAllLeagues || featured.has(match.league.id))
     .sort((a, b) => {
     const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
     const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
@@ -489,11 +531,15 @@ export async function checkFootballProvider() {
   try {
     const result = await fetchCached<ProviderEnvelope>("/status", {}, "provider-status", 0, true);
     const status = providerStatus(result.data);
+    const quotaCurrent = status.quotaCurrent ?? settings.providerQuotaCurrent;
+    const quotaLimit = status.quotaLimit ?? settings.providerQuotaLimit;
+    const quotaBlocked = quotaCurrent !== null && quotaLimit !== null && quotaCurrent >= quotaLimit;
     await db.update(footballProviderSettingsTable).set({
       lastProviderCheckAt: new Date(),
       lastProviderStatus: "connected",
-      providerQuotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
-      providerQuotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
+      providerQuotaCurrent: quotaCurrent,
+      providerQuotaLimit: quotaLimit,
+      providerQuotaBlockedUntil: quotaBlocked ? nextUtcDayStart() : null,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -508,8 +554,8 @@ export async function checkFootballProvider() {
       keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
       baseUrl: settings.baseUrl,
       plan: status.plan,
-      quotaCurrent: status.quotaCurrent ?? settings.providerQuotaCurrent,
-      quotaLimit: status.quotaLimit ?? settings.providerQuotaLimit,
+      quotaCurrent,
+      quotaLimit,
       lastCheckedAt: new Date().toISOString(),
     };
   } catch (error) {
@@ -539,8 +585,11 @@ export async function checkFootballProvider() {
 export async function checkFootballProviderIfDue(force = false) {
   const settings = await ensureSettings();
   if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
+  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > new Date()) return null;
   const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
-  if (!force && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
+  const resetPassed = settings.providerQuotaBlockedUntil !== null &&
+    settings.providerQuotaBlockedUntil.getTime() <= Date.now();
+  if (!force && !resetPassed && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
   return checkFootballProvider();
 }
 
@@ -579,6 +628,7 @@ export async function getFootballAdminSnapshot() {
     lastProviderStatus: settings.lastProviderStatus,
     providerQuotaCurrent: settings.providerQuotaCurrent,
     providerQuotaLimit: settings.providerQuotaLimit,
+    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
     lastSuccessAt: settings.lastSuccessAt,
     lastError: settings.lastError,
     lastErrorAt: settings.lastErrorAt,
