@@ -41,7 +41,7 @@ export default function DashboardPage() {
     { name: 'Coupon VIP',    path: isVip ? '/coupons' : '/vip-purchase',   icon: 'vip.png', vip: true },
     { name: 'Promotions',    path: '/promotions',                           icon: 'promo.png'     },
     { name: 'Parrainage',    path: '/referral',                             icon: 'referral.png'  },
-    { name: 'Matchs en direct', path: '/matches',                            icon: 'coupon.png'     },
+    { name: 'Matchs en direct', path: '/matches',                            icon: 'live-score.png' },
     { name: 'Profil',        path: '/profile',                              icon: 'profile.png'   },
   ];
 
