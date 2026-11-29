@@ -4,10 +4,17 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
-import type { ReferralResponseReferralsItem } from './referralResponseReferralsItem';
+import type { ReferralBalance } from './referralBalance';
+import type { ReferralPointsHistoryItem } from './referralPointsHistoryItem';
+import type { ReferralRecord } from './referralRecord';
 
 export interface ReferralResponse {
   referralCode: string;
   referralCount: number;
-  referrals: ReferralResponseReferralsItem[];
+  activeReferralCount: number;
+  approvedDepositTotal: number;
+  totalPointsEarned: number;
+  balance: ReferralBalance;
+  referrals: ReferralRecord[];
+  history: ReferralPointsHistoryItem[];
 }

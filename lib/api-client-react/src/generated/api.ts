@@ -19,7 +19,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdjustReferralPointsRequest,
   AdminDepositListResponse,
+  AdminPointDepositRequest,
+  AdminPointDepositRequestDetail,
+  AdminPointDepositRequestList,
+  AdminReferralPointDetail,
+  AdminReferralPointList,
   AdminResetPasswordRequest,
   AdminStats,
   AdminUpdateUserRequest,
@@ -34,18 +40,19 @@ import type {
   AuthResponse,
   BroadcastRequest,
   ConfirmVipPurchaseRequest,
-  Contest,
   Coupon,
   CouponListResponse,
-  CreateContestRequest,
   CreateCouponRequest,
   CreateDepositRequest,
+  CreatePointDepositRequest,
   CreatePromotionRequest,
   CreateWithdrawalRequest,
   Deposit,
   DepositListResponse,
   ErrorResponse,
   GetAdminDepositsParams,
+  GetAdminPointDepositRequestsParams,
+  GetAdminReferralPointsParams,
   GetAdminUsersParams,
   GetAdminWithdrawalsParams,
   GetAllCouponsParams,
@@ -55,18 +62,21 @@ import type {
   GoogleAuthRequest,
   HealthCheck503,
   HealthStatus,
-  LeaderboardResponse,
   LoginRequest,
   NotificationListResponse,
   PaymentConfig,
+  PointDepositRequest,
+  PointDepositRequestList,
   Promotion,
   PromotionListResponse,
+  ReferralBalance,
   ReferralResponse,
   RegisterRequest,
   RejectRequest,
   ResetCounters200,
   SuccessResponse,
   TransactionListResponse,
+  UpdatePointDepositRequest,
   UpdateProfileRequest,
   UserProfile,
   VipPurchaseResponse,
@@ -2836,20 +2846,20 @@ export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>
 
 
 
-export const getGetCurrentContestUrl = () => {
+export const getGetPointDepositRequestsUrl = () => {
 
 
 
 
-  return `/api/contest/current`
+  return `/api/referral-deposit-requests`
 }
 
 /**
- * @summary Get current active contest (null if none is active)
+ * @summary Get current user's point deposit requests
  */
-export const getCurrentContest = async ( options?: RequestInit): Promise<Contest | null> => {
+export const getPointDepositRequests = async ( options?: RequestInit): Promise<PointDepositRequestList> => {
 
-  return customFetch<Contest | null>(getGetCurrentContestUrl(),
+  return customFetch<PointDepositRequestList>(getGetPointDepositRequestsUrl(),
   {
     ...options,
     method: 'GET'
@@ -2862,45 +2872,45 @@ export const getCurrentContest = async ( options?: RequestInit): Promise<Contest
 
 
 
-export const getGetCurrentContestQueryKey = () => {
+export const getGetPointDepositRequestsQueryKey = () => {
     return [
-    `/api/contest/current`
+    `/api/referral-deposit-requests`
     ] as const;
     }
 
 
-export const getGetCurrentContestQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentContest>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentContest>>, TError, TData>, }
+export const getGetPointDepositRequestsQueryOptions = <TData = Awaited<ReturnType<typeof getPointDepositRequests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPointDepositRequests>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetCurrentContestQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetPointDepositRequestsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentContest>>> = ({ signal }) => getCurrentContest({ signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPointDepositRequests>>> = ({ signal }) => getPointDepositRequests({ signal });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentContest>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPointDepositRequests>>, TError, TData> & { queryKey: QueryKey }
 }
 
-export type GetCurrentContestQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentContest>>>
-export type GetCurrentContestQueryError = ErrorType<unknown>
+export type GetPointDepositRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof getPointDepositRequests>>>
+export type GetPointDepositRequestsQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get current active contest (null if none is active)
+ * @summary Get current user's point deposit requests
  */
 
-export function useGetCurrentContest<TData = Awaited<ReturnType<typeof getCurrentContest>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentContest>>, TError, TData>, }
+export function useGetPointDepositRequests<TData = Awaited<ReturnType<typeof getPointDepositRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPointDepositRequests>>, TError, TData>, }
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetCurrentContestQueryOptions(options)
+  const queryOptions = getGetPointDepositRequestsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -2913,102 +2923,25 @@ export function useGetCurrentContest<TData = Awaited<ReturnType<typeof getCurren
 
 
 
-export const getGetContestLeaderboardUrl = () => {
+export const getCreatePointDepositRequestUrl = () => {
 
 
 
 
-  return `/api/contest/leaderboard`
+  return `/api/referral-deposit-requests`
 }
 
 /**
- * @summary Get top 10 referrers
+ * @summary Request a 1xBet deposit using referral points
  */
-export const getContestLeaderboard = async ( options?: RequestInit): Promise<LeaderboardResponse> => {
+export const createPointDepositRequest = async (createPointDepositRequest: CreatePointDepositRequest, options?: RequestInit): Promise<PointDepositRequest> => {
 
-  return customFetch<LeaderboardResponse>(getGetContestLeaderboardUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetContestLeaderboardQueryKey = () => {
-    return [
-    `/api/contest/leaderboard`
-    ] as const;
-    }
-
-
-export const getGetContestLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getContestLeaderboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContestLeaderboard>>, TError, TData>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetContestLeaderboardQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getContestLeaderboard>>> = ({ signal }) => getContestLeaderboard({ signal });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getContestLeaderboard>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetContestLeaderboardQueryResult = NonNullable<Awaited<ReturnType<typeof getContestLeaderboard>>>
-export type GetContestLeaderboardQueryError = ErrorType<unknown>
-
-
-/**
- * @summary Get top 10 referrers
- */
-
-export function useGetContestLeaderboard<TData = Awaited<ReturnType<typeof getContestLeaderboard>>, TError = ErrorType<unknown>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getContestLeaderboard>>, TError, TData>, }
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetContestLeaderboardQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-export const getCreateContestUrl = () => {
-
-
-
-
-  return `/api/contest`
-}
-
-/**
- * @summary Admin - create a contest
- */
-export const createContest = async (createContestRequest: CreateContestRequest, options?: RequestInit): Promise<Contest> => {
-
-  return customFetch<Contest>(getCreateContestUrl(),
+  return customFetch<PointDepositRequest>(getCreatePointDepositRequestUrl(),
   {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(createContestRequest)
+    body: JSON.stringify(createPointDepositRequest)
   }
 );}
 
@@ -3016,11 +2949,11 @@ export const createContest = async (createContestRequest: CreateContestRequest, 
 
 
 
-export const getCreateContestMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContest>>, TError,{data: BodyType<CreateContestRequest>}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof createContest>>, TError,{data: BodyType<CreateContestRequest>}, TContext> => {
+export const getCreatePointDepositRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPointDepositRequest>>, TError,{data: BodyType<CreatePointDepositRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createPointDepositRequest>>, TError,{data: BodyType<CreatePointDepositRequest>}, TContext> => {
 
-const mutationKey = ['createContest'];
+const mutationKey = ['createPointDepositRequest'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -3030,10 +2963,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createContest>>, {data: BodyType<CreateContestRequest>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPointDepositRequest>>, {data: BodyType<CreatePointDepositRequest>}> = (props) => {
           const {data} = props ?? {};
 
-          return  createContest(data,)
+          return  createPointDepositRequest(data,)
         }
 
 
@@ -3043,44 +2976,50 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type CreateContestMutationResult = NonNullable<Awaited<ReturnType<typeof createContest>>>
-    export type CreateContestMutationBody = BodyType<CreateContestRequest>
-    export type CreateContestMutationError = ErrorType<unknown>
+    export type CreatePointDepositRequestMutationResult = NonNullable<Awaited<ReturnType<typeof createPointDepositRequest>>>
+    export type CreatePointDepositRequestMutationBody = BodyType<CreatePointDepositRequest>
+    export type CreatePointDepositRequestMutationError = ErrorType<unknown>
 
     /**
- * @summary Admin - create a contest
+ * @summary Request a 1xBet deposit using referral points
  */
-export const useCreateContest = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createContest>>, TError,{data: BodyType<CreateContestRequest>}, TContext>, }
+export const useCreatePointDepositRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPointDepositRequest>>, TError,{data: BodyType<CreatePointDepositRequest>}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof createContest>>,
+        Awaited<ReturnType<typeof createPointDepositRequest>>,
         TError,
-        {data: BodyType<CreateContestRequest>},
+        {data: BodyType<CreatePointDepositRequest>},
         TContext
       > => {
-      return useMutation(getCreateContestMutationOptions(options));
+      return useMutation(getCreatePointDepositRequestMutationOptions(options));
     }
 
-export const getUpdateContestUrl = (id: number,) => {
+export const getGetAdminReferralPointsUrl = (params?: GetAdminReferralPointsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/contest/${id}`
+  return stringifiedParams.length > 0 ? `/api/admin/referral-points?${stringifiedParams}` : `/api/admin/referral-points`
 }
 
 /**
- * @summary Admin - update a contest
+ * @summary Admin - search referral points and balances
  */
-export const updateContest = async (id: number,
-    createContestRequest: CreateContestRequest, options?: RequestInit): Promise<Contest> => {
+export const getAdminReferralPoints = async (params?: GetAdminReferralPointsParams, options?: RequestInit): Promise<AdminReferralPointList> => {
 
-  return customFetch<Contest>(getUpdateContestUrl(id),
+  return customFetch<AdminReferralPointList>(getGetAdminReferralPointsUrl(params),
   {
     ...options,
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(createContestRequest)
+    method: 'GET'
+
+
   }
 );}
 
@@ -3088,11 +3027,166 @@ export const updateContest = async (id: number,
 
 
 
-export const getUpdateContestMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateContest>>, TError,{id: number;data: BodyType<CreateContestRequest>}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof updateContest>>, TError,{id: number;data: BodyType<CreateContestRequest>}, TContext> => {
+export const getGetAdminReferralPointsQueryKey = (params?: GetAdminReferralPointsParams,) => {
+    return [
+    `/api/admin/referral-points`, ...(params ? [params] : [])
+    ] as const;
+    }
 
-const mutationKey = ['updateContest'];
+
+export const getGetAdminReferralPointsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminReferralPoints>>, TError = ErrorType<unknown>>(params?: GetAdminReferralPointsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPoints>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminReferralPointsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminReferralPoints>>> = ({ signal }) => getAdminReferralPoints(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPoints>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminReferralPointsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminReferralPoints>>>
+export type GetAdminReferralPointsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - search referral points and balances
+ */
+
+export function useGetAdminReferralPoints<TData = Awaited<ReturnType<typeof getAdminReferralPoints>>, TError = ErrorType<unknown>>(
+ params?: GetAdminReferralPointsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPoints>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminReferralPointsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminReferralPointDetailsUrl = (userId: number,) => {
+
+
+
+
+  return `/api/admin/referral-points/${userId}`
+}
+
+/**
+ * @summary Admin - view a referral account and ledger
+ */
+export const getAdminReferralPointDetails = async (userId: number, options?: RequestInit): Promise<AdminReferralPointDetail> => {
+
+  return customFetch<AdminReferralPointDetail>(getGetAdminReferralPointDetailsUrl(userId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminReferralPointDetailsQueryKey = (userId: number,) => {
+    return [
+    `/api/admin/referral-points/${userId}`
+    ] as const;
+    }
+
+
+export const getGetAdminReferralPointDetailsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminReferralPointDetails>>, TError = ErrorType<unknown>>(userId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPointDetails>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminReferralPointDetailsQueryKey(userId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminReferralPointDetails>>> = ({ signal }) => getAdminReferralPointDetails(userId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userId !== null && userId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPointDetails>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminReferralPointDetailsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminReferralPointDetails>>>
+export type GetAdminReferralPointDetailsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - view a referral account and ledger
+ */
+
+export function useGetAdminReferralPointDetails<TData = Awaited<ReturnType<typeof getAdminReferralPointDetails>>, TError = ErrorType<unknown>>(
+ userId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminReferralPointDetails>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminReferralPointDetailsQueryOptions(userId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAdjustAdminReferralPointsUrl = (userId: number,) => {
+
+
+
+
+  return `/api/admin/referral-points/${userId}/adjust`
+}
+
+/**
+ * @summary Admin - make an audited point adjustment
+ */
+export const adjustAdminReferralPoints = async (userId: number,
+    adjustReferralPointsRequest: AdjustReferralPointsRequest, options?: RequestInit): Promise<ReferralBalance> => {
+
+  return customFetch<ReferralBalance>(getAdjustAdminReferralPointsUrl(userId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(adjustReferralPointsRequest)
+  }
+);}
+
+
+
+
+
+export const getAdjustAdminReferralPointsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adjustAdminReferralPoints>>, TError,{userId: number;data: BodyType<AdjustReferralPointsRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adjustAdminReferralPoints>>, TError,{userId: number;data: BodyType<AdjustReferralPointsRequest>}, TContext> => {
+
+const mutationKey = ['adjustAdminReferralPoints'];
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -3102,10 +3196,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateContest>>, {id: number;data: BodyType<CreateContestRequest>}> = (props) => {
-          const {id,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adjustAdminReferralPoints>>, {userId: number;data: BodyType<AdjustReferralPointsRequest>}> = (props) => {
+          const {userId,data} = props ?? {};
 
-          return  updateContest(id,data,)
+          return  adjustAdminReferralPoints(userId,data,)
         }
 
 
@@ -3115,22 +3209,255 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type UpdateContestMutationResult = NonNullable<Awaited<ReturnType<typeof updateContest>>>
-    export type UpdateContestMutationBody = BodyType<CreateContestRequest>
-    export type UpdateContestMutationError = ErrorType<unknown>
+    export type AdjustAdminReferralPointsMutationResult = NonNullable<Awaited<ReturnType<typeof adjustAdminReferralPoints>>>
+    export type AdjustAdminReferralPointsMutationBody = BodyType<AdjustReferralPointsRequest>
+    export type AdjustAdminReferralPointsMutationError = ErrorType<unknown>
 
     /**
- * @summary Admin - update a contest
+ * @summary Admin - make an audited point adjustment
  */
-export const useUpdateContest = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateContest>>, TError,{id: number;data: BodyType<CreateContestRequest>}, TContext>, }
+export const useAdjustAdminReferralPoints = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adjustAdminReferralPoints>>, TError,{userId: number;data: BodyType<AdjustReferralPointsRequest>}, TContext>, }
  ): UseMutationResult<
-        Awaited<ReturnType<typeof updateContest>>,
+        Awaited<ReturnType<typeof adjustAdminReferralPoints>>,
         TError,
-        {id: number;data: BodyType<CreateContestRequest>},
+        {userId: number;data: BodyType<AdjustReferralPointsRequest>},
         TContext
       > => {
-      return useMutation(getUpdateContestMutationOptions(options));
+      return useMutation(getAdjustAdminReferralPointsMutationOptions(options));
+    }
+
+export const getGetAdminPointDepositRequestsUrl = (params?: GetAdminPointDepositRequestsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/point-deposit-requests?${stringifiedParams}` : `/api/admin/point-deposit-requests`
+}
+
+/**
+ * @summary Admin - list point deposit requests
+ */
+export const getAdminPointDepositRequests = async (params?: GetAdminPointDepositRequestsParams, options?: RequestInit): Promise<AdminPointDepositRequestList> => {
+
+  return customFetch<AdminPointDepositRequestList>(getGetAdminPointDepositRequestsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminPointDepositRequestsQueryKey = (params?: GetAdminPointDepositRequestsParams,) => {
+    return [
+    `/api/admin/point-deposit-requests`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdminPointDepositRequestsQueryOptions = <TData = Awaited<ReturnType<typeof getAdminPointDepositRequests>>, TError = ErrorType<unknown>>(params?: GetAdminPointDepositRequestsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequests>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminPointDepositRequestsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminPointDepositRequests>>> = ({ signal }) => getAdminPointDepositRequests(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminPointDepositRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminPointDepositRequests>>>
+export type GetAdminPointDepositRequestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - list point deposit requests
+ */
+
+export function useGetAdminPointDepositRequests<TData = Awaited<ReturnType<typeof getAdminPointDepositRequests>>, TError = ErrorType<unknown>>(
+ params?: GetAdminPointDepositRequestsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequests>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminPointDepositRequestsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminPointDepositRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/point-deposit-requests/${id}`
+}
+
+/**
+ * @summary Admin - view request and status history
+ */
+export const getAdminPointDepositRequest = async (id: number, options?: RequestInit): Promise<AdminPointDepositRequestDetail> => {
+
+  return customFetch<AdminPointDepositRequestDetail>(getGetAdminPointDepositRequestUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminPointDepositRequestQueryKey = (id: number,) => {
+    return [
+    `/api/admin/point-deposit-requests/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdminPointDepositRequestQueryOptions = <TData = Awaited<ReturnType<typeof getAdminPointDepositRequest>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequest>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminPointDepositRequestQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminPointDepositRequest>>> = ({ signal }) => getAdminPointDepositRequest(id, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequest>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminPointDepositRequestQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminPointDepositRequest>>>
+export type GetAdminPointDepositRequestQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Admin - view request and status history
+ */
+
+export function useGetAdminPointDepositRequest<TData = Awaited<ReturnType<typeof getAdminPointDepositRequest>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminPointDepositRequest>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminPointDepositRequestQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminPointDepositRequestUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/point-deposit-requests/${id}`
+}
+
+/**
+ * @summary Admin - change or complete a point deposit request
+ */
+export const updateAdminPointDepositRequest = async (id: number,
+    updatePointDepositRequest: UpdatePointDepositRequest, options?: RequestInit): Promise<AdminPointDepositRequest> => {
+
+  return customFetch<AdminPointDepositRequest>(getUpdateAdminPointDepositRequestUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updatePointDepositRequest)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminPointDepositRequestMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminPointDepositRequest>>, TError,{id: number;data: BodyType<UpdatePointDepositRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminPointDepositRequest>>, TError,{id: number;data: BodyType<UpdatePointDepositRequest>}, TContext> => {
+
+const mutationKey = ['updateAdminPointDepositRequest'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminPointDepositRequest>>, {id: number;data: BodyType<UpdatePointDepositRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminPointDepositRequest(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminPointDepositRequestMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminPointDepositRequest>>>
+    export type UpdateAdminPointDepositRequestMutationBody = BodyType<UpdatePointDepositRequest>
+    export type UpdateAdminPointDepositRequestMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Admin - change or complete a point deposit request
+ */
+export const useUpdateAdminPointDepositRequest = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminPointDepositRequest>>, TError,{id: number;data: BodyType<UpdatePointDepositRequest>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminPointDepositRequest>>,
+        TError,
+        {id: number;data: BodyType<UpdatePointDepositRequest>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminPointDepositRequestMutationOptions(options));
     }
 
 export const getGetNotificationsUrl = () => {

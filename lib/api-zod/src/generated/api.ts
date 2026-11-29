@@ -772,93 +772,297 @@ export const DeletePromotionResponse = zod.object({
 export const GetReferralsResponse = zod.object({
   "referralCode": zod.string(),
   "referralCount": zod.number(),
+  "activeReferralCount": zod.number(),
+  "approvedDepositTotal": zod.number(),
+  "totalPointsEarned": zod.number(),
+  "balance": zod.object({
+  "available": zod.number(),
+  "reserved": zod.number(),
+  "used": zod.number()
+}),
   "referrals": zod.array(zod.object({
+  "id": zod.number(),
   "username": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "isActive": zod.boolean(),
+  "approvedDepositTotal": zod.number(),
+  "pointsEarned": zod.number()
+})),
+  "history": zod.array(zod.object({
+  "id": zod.number(),
+  "eventType": zod.string(),
+  "points": zod.number(),
+  "availableDelta": zod.number(),
+  "reservedDelta": zod.number(),
+  "usedDelta": zod.number(),
+  "childUsername": zod.string().nullish(),
+  "childUserId": zod.number().nullish(),
+  "depositAmount": zod.number().nullish(),
+  "reference": zod.string().nullish(),
+  "reason": zod.string().nullish(),
   "createdAt": zod.coerce.date()
 }))
 })
 
 
 /**
- * @summary Get current active contest (null if none is active)
+ * @summary Get current user's point deposit requests
  */
-export const GetCurrentContestResponse = zod.object({
+export const GetPointDepositRequestsResponse = zod.object({
+  "requests": zod.array(zod.object({
   "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string(),
-  "reward": zod.string(),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
-  "isActive": zod.boolean()
-}).nullable()
+  "reference": zod.string(),
+  "oneXbetAccountId": zod.string(),
+  "points": zod.number(),
+  "amount": zod.number(),
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "rejectionReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullish()
+}))
+})
 
 
 /**
- * @summary Get top 10 referrers
+ * @summary Request a 1xBet deposit using referral points
  */
-export const GetContestLeaderboardResponse = zod.object({
-  "entries": zod.array(zod.object({
-  "rank": zod.number(),
+export const createPointDepositRequestBodyClientRequestIdMin = 8;
+export const createPointDepositRequestBodyClientRequestIdMax = 100;
+
+export const createPointDepositRequestBodyOneXbetAccountIdMax = 100;
+
+export const createPointDepositRequestBodyPointsMin = 500;
+export const createPointDepositRequestBodyPointsMultipleOf = 500;
+
+
+
+export const CreatePointDepositRequestBody = zod.object({
+  "clientRequestId": zod.string().min(createPointDepositRequestBodyClientRequestIdMin).max(createPointDepositRequestBodyClientRequestIdMax),
+  "oneXbetAccountId": zod.string().min(1).max(createPointDepositRequestBodyOneXbetAccountIdMax),
+  "points": zod.number().min(createPointDepositRequestBodyPointsMin).multipleOf(createPointDepositRequestBodyPointsMultipleOf)
+})
+
+export const CreatePointDepositRequestResponse = zod.object({
+  "id": zod.number(),
+  "reference": zod.string(),
+  "oneXbetAccountId": zod.string(),
+  "points": zod.number(),
+  "amount": zod.number(),
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "rejectionReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Admin - search referral points and balances
+ */
+export const getAdminReferralPointsQueryPageDefault = 1;
+
+
+
+export const GetAdminReferralPointsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "page": zod.coerce.number().min(1).default(getAdminReferralPointsQueryPageDefault)
+})
+
+export const GetAdminReferralPointsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.string(),
   "username": zod.string(),
   "referralCount": zod.number(),
-  "userId": zod.string().optional()
+  "activeReferralCount": zod.number(),
+  "approvedDepositTotal": zod.number(),
+  "totalPointsEarned": zod.number(),
+  "balance": zod.object({
+  "available": zod.number(),
+  "reserved": zod.number(),
+  "used": zod.number()
+})
 })),
-  "contestEndsAt": zod.coerce.date().nullable()
+  "total": zod.number(),
+  "page": zod.number()
 })
 
 
 /**
- * @summary Admin - create a contest
+ * @summary Admin - view a referral account and ledger
  */
-export const createContestBodyIsActiveDefault = true;
-
-export const CreateContestBody = zod.object({
-  "title": zod.string(),
-  "description": zod.string(),
-  "reward": zod.string(),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
-  "isActive": zod.boolean().default(createContestBodyIsActiveDefault)
+export const GetAdminReferralPointDetailsParams = zod.object({
+  "userId": zod.coerce.number()
 })
 
-export const CreateContestResponse = zod.object({
+export const GetAdminReferralPointDetailsResponse = zod.object({
+  "summary": zod.object({
   "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string(),
-  "reward": zod.string(),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
-  "isActive": zod.boolean()
+  "userId": zod.string(),
+  "username": zod.string(),
+  "referralCount": zod.number(),
+  "activeReferralCount": zod.number(),
+  "approvedDepositTotal": zod.number(),
+  "totalPointsEarned": zod.number(),
+  "balance": zod.object({
+  "available": zod.number(),
+  "reserved": zod.number(),
+  "used": zod.number()
+})
+}),
+  "referrals": zod.array(zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "isActive": zod.boolean(),
+  "approvedDepositTotal": zod.number(),
+  "pointsEarned": zod.number()
+})),
+  "history": zod.array(zod.object({
+  "id": zod.number(),
+  "eventType": zod.string(),
+  "points": zod.number(),
+  "availableDelta": zod.number(),
+  "reservedDelta": zod.number(),
+  "usedDelta": zod.number(),
+  "childUsername": zod.string().nullish(),
+  "childUserId": zod.number().nullish(),
+  "depositAmount": zod.number().nullish(),
+  "reference": zod.string().nullish(),
+  "reason": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}))
 })
 
 
 /**
- * @summary Admin - update a contest
+ * @summary Admin - make an audited point adjustment
  */
-export const UpdateContestParams = zod.object({
+export const AdjustAdminReferralPointsParams = zod.object({
+  "userId": zod.coerce.number()
+})
+
+export const adjustAdminReferralPointsBodyReasonMin = 5;
+export const adjustAdminReferralPointsBodyReasonMax = 500;
+
+
+
+export const AdjustAdminReferralPointsBody = zod.object({
+  "points": zod.number(),
+  "reason": zod.string().min(adjustAdminReferralPointsBodyReasonMin).max(adjustAdminReferralPointsBodyReasonMax)
+})
+
+export const AdjustAdminReferralPointsResponse = zod.object({
+  "available": zod.number(),
+  "reserved": zod.number(),
+  "used": zod.number()
+})
+
+
+/**
+ * @summary Admin - list point deposit requests
+ */
+export const getAdminPointDepositRequestsQueryPageDefault = 1;
+
+
+
+export const GetAdminPointDepositRequestsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']).optional(),
+  "search": zod.coerce.string().optional(),
+  "page": zod.coerce.number().min(1).default(getAdminPointDepositRequestsQueryPageDefault)
+})
+
+export const GetAdminPointDepositRequestsResponse = zod.object({
+  "requests": zod.array(zod.object({
+  "id": zod.number(),
+  "reference": zod.string(),
+  "oneXbetAccountId": zod.string(),
+  "points": zod.number(),
+  "amount": zod.number(),
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "rejectionReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullish()
+}).and(zod.object({
+  "userId": zod.number(),
+  "userDisplayId": zod.string(),
+  "username": zod.string()
+}))),
+  "total": zod.number(),
+  "page": zod.number()
+})
+
+
+/**
+ * @summary Admin - view request and status history
+ */
+export const GetAdminPointDepositRequestParams = zod.object({
   "id": zod.coerce.number()
 })
 
-export const updateContestBodyIsActiveDefault = true;
-
-export const UpdateContestBody = zod.object({
-  "title": zod.string(),
-  "description": zod.string(),
-  "reward": zod.string(),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
-  "isActive": zod.boolean().default(updateContestBodyIsActiveDefault)
-})
-
-export const UpdateContestResponse = zod.object({
+export const GetAdminPointDepositRequestResponse = zod.object({
+  "request": zod.object({
   "id": zod.number(),
-  "title": zod.string(),
-  "description": zod.string(),
-  "reward": zod.string(),
-  "startDate": zod.coerce.date(),
-  "endDate": zod.coerce.date(),
-  "isActive": zod.boolean()
+  "reference": zod.string(),
+  "oneXbetAccountId": zod.string(),
+  "points": zod.number(),
+  "amount": zod.number(),
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "rejectionReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullish()
+}).and(zod.object({
+  "userId": zod.number(),
+  "userDisplayId": zod.string(),
+  "username": zod.string()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.number(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "actorUsername": zod.string().nullish(),
+  "note": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}))
 })
+
+
+/**
+ * @summary Admin - change or complete a point deposit request
+ */
+export const UpdateAdminPointDepositRequestParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const updateAdminPointDepositRequestBodyReasonMax = 500;
+
+
+
+export const UpdateAdminPointDepositRequestBody = zod.object({
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "reason": zod.string().max(updateAdminPointDepositRequestBodyReasonMax).optional(),
+  "confirmActualCredit": zod.boolean().optional().describe('Must be true before marking a request completed.')
+})
+
+export const UpdateAdminPointDepositRequestResponse = zod.object({
+  "id": zod.number(),
+  "reference": zod.string(),
+  "oneXbetAccountId": zod.string(),
+  "points": zod.number(),
+  "amount": zod.number(),
+  "status": zod.enum(['pending', 'processing', 'approved', 'completed', 'rejected']),
+  "rejectionReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "completedAt": zod.coerce.date().nullish()
+}).and(zod.object({
+  "userId": zod.number(),
+  "userDisplayId": zod.string(),
+  "username": zod.string()
+}))
 
 
 /**

@@ -5,12 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface Contest {
+export interface ReferralRecord {
   id: number;
-  title: string;
-  description: string;
-  reward: string;
-  startDate: Date;
-  endDate: Date;
+  username: string;
+  createdAt: Date;
   isActive: boolean;
+  approvedDepositTotal: number;
+  pointsEarned: number;
 }

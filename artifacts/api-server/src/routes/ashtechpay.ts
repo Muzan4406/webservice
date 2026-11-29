@@ -333,7 +333,7 @@ async function collectPayment(
           amount: String(input.amount),
           currency: input.country.currency,
           payerCountry: input.country.code,
-          oneXbetAccountId: input.oneXbetAccountId,
+          oneXbetAccountId: input.oneXbetAccountId!,
         }).returning();
       }
       if (!pendingDeposit) {

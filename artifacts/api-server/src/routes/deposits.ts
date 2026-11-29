@@ -1,10 +1,16 @@
 import { Router, type IRouter } from "express";
-import { db, depositsTable, usersTable, notificationsTable } from "@workspace/db";
+import { db, depositsTable, usersTable, referralPointsLedgerTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { CreateDepositBody, GetDepositsQueryParams, RejectDepositBody, ValidateDepositParams, RejectDepositParams } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { tg } from "../lib/telegram";
 import { sendPushNotification, notifyAdmins } from "../lib/pushNotifications";
+import {
+  addInAppNotification,
+  calculateCommissionPoints,
+  changeReferralBalance,
+} from "../lib/referralPoints";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
@@ -129,36 +135,148 @@ router.put("/deposits/:id/validate", requireAuth, async (req: AuthRequest, res):
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const id = parseInt(rawId, 10);
 
-  const [deposit] = await db
-    .update(depositsTable)
-    .set({ status: "validated", updatedAt: new Date() })
-    .where(eq(depositsTable.id, id))
-    .returning();
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [lockedDeposit] = await tx
+        .select()
+        .from(depositsTable)
+        .where(eq(depositsTable.id, id))
+        .for("update");
+      if (!lockedDeposit) throw new Error("DEPOSIT_NOT_FOUND");
+      if (lockedDeposit.status === "validated") {
+        return { deposit: lockedDeposit, changed: false, commission: 0, referrerId: null as number | null };
+      }
+      if (lockedDeposit.status !== "pending" && lockedDeposit.status !== "rejected") {
+        throw new Error("DEPOSIT_STATUS_NOT_APPROVABLE");
+      }
 
-  if (!deposit) {
-    res.status(404).json({ error: "Deposit not found" });
-    return;
+      const [deposit] = await tx
+        .update(depositsTable)
+        .set({ status: "validated", rejectionReason: null, updatedAt: new Date() })
+        .where(eq(depositsTable.id, id))
+        .returning();
+
+      const [owner] = await tx
+        .select({ referredById: usersTable.referredById })
+        .from(usersTable)
+        .where(eq(usersTable.id, deposit.userId));
+      let commission = 0;
+      let referrerId: number | null = null;
+
+      const [referrer] = owner?.referredById != null
+        ? await tx
+            .select({ id: usersTable.id })
+            .from(usersTable)
+            .where(eq(usersTable.id, owner.referredById))
+        : [];
+
+      if (owner?.referredById != null && referrer) {
+        const points = calculateCommissionPoints(deposit.amount);
+        if (points > 0) {
+          const [ledgerEntry] = await tx
+            .insert(referralPointsLedgerTable)
+            .values({
+              referrerId: owner.referredById,
+              referredUserId: deposit.userId,
+              depositId: deposit.id,
+              eventType: "commission",
+              availableDelta: points,
+              depositAmount: deposit.amount,
+              reference: deposit.referenceId ?? deposit.providerReference ?? `deposit-${deposit.id}`,
+            })
+            .onConflictDoNothing()
+            .returning();
+
+          if (ledgerEntry) {
+            await changeReferralBalance(tx, owner.referredById, { available: points });
+            await addInAppNotification(
+              tx,
+              owner.referredById,
+              "Nouveaux points de parrainage",
+              `Votre filleul a validé un dépôt de ${Number(deposit.amount).toLocaleString()} XOF. Vous gagnez ${points.toLocaleString()} points.`,
+            );
+            commission = points;
+            referrerId = owner.referredById;
+          }
+        }
+      }
+
+      await addInAppNotification(
+        tx,
+        deposit.userId,
+        "✅ Dépôt validé",
+        `Votre dépôt de ${Number(deposit.amount).toLocaleString()} XOF a été validé.`,
+      );
+      return { deposit, changed: true, commission, referrerId };
+    });
+
+    if (!result.changed) {
+      const [user] = await db
+        .select({ username: usersTable.username })
+        .from(usersTable)
+        .where(eq(usersTable.id, result.deposit.userId));
+      res.json({
+        ...result.deposit,
+        amount: parseFloat(result.deposit.amount),
+        username: user?.username,
+        commissionPoints: 0,
+      });
+      return;
+    }
+
+    const [user] = await db
+      .select({ username: usersTable.username, userId: usersTable.userId, pushToken: usersTable.pushToken })
+      .from(usersTable)
+      .where(eq(usersTable.id, result.deposit.userId));
+
+    tg.depositValidated({
+      username: user?.username ?? String(result.deposit.userId),
+      userId: user?.userId ?? String(result.deposit.userId),
+      amount: parseFloat(result.deposit.amount),
+      depositId: result.deposit.id,
+    });
+    void sendPushNotification([user?.pushToken], {
+      title: "✅ Dépôt validé",
+      body: `Votre dépôt de ${parseFloat(result.deposit.amount).toLocaleString()} XOF a été validé.`,
+      data: { type: "deposit_validated", depositId: result.deposit.id },
+    });
+
+    if (result.commission > 0 && result.referrerId != null) {
+      const [referrer] = await db
+        .select({ pushToken: usersTable.pushToken })
+        .from(usersTable)
+        .where(eq(usersTable.id, result.referrerId));
+      void sendPushNotification([referrer?.pushToken], {
+        title: "Nouveaux points de parrainage",
+        body: `Vous avez gagné ${result.commission.toLocaleString()} points après le dépôt validé de votre filleul.`,
+        data: { type: "referral_points_earned", depositId: result.deposit.id },
+      });
+    }
+
+    res.json({
+      ...result.deposit,
+      amount: parseFloat(result.deposit.amount),
+      username: user?.username,
+      commissionPoints: result.commission,
+      rejectionReason: null,
+      referenceId: result.deposit.referenceId ?? null,
+      screenshotUrl: result.deposit.screenshotUrl ?? null,
+      country: result.deposit.country ?? null,
+      internationalOperator: result.deposit.internationalOperator ?? null,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "DEPOSIT_NOT_FOUND") {
+      res.status(404).json({ error: "Deposit not found" });
+      return;
+    }
+    if (message === "DEPOSIT_STATUS_NOT_APPROVABLE") {
+      res.status(409).json({ error: "Ce dépôt ne peut pas être validé dans son état actuel." });
+      return;
+    }
+    logger.error({ error, depositId: id }, "Failed to validate deposit with referral commission");
+    res.status(500).json({ error: "Impossible de valider le dépôt." });
   }
-
-  const [user] = await db.select({ username: usersTable.username, userId: usersTable.userId, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, deposit.userId));
-
-  tg.depositValidated({
-    username: user?.username ?? String(deposit.userId),
-    userId: user?.userId ?? String(deposit.userId),
-    amount: parseFloat(deposit.amount),
-    depositId: deposit.id,
-  });
-
-  // Push notification
-  sendPushNotification([user?.pushToken], {
-    title: "✅ Dépôt validé",
-    body: `Votre dépôt de ${parseFloat(deposit.amount).toLocaleString()} XOF a été validé.`,
-    data: { type: "deposit_validated", depositId: deposit.id },
-  });
-  // In-app notification
-  db.insert(notificationsTable).values({ userId: deposit.userId, title: "✅ Dépôt validé", message: `Votre dépôt de ${parseFloat(deposit.amount).toLocaleString()} XOF a été validé.`, isRead: false }).catch(() => {});
-
-  res.json({ ...deposit, amount: parseFloat(deposit.amount), username: user?.username, rejectionReason: null, referenceId: deposit.referenceId ?? null, screenshotUrl: deposit.screenshotUrl ?? null, country: deposit.country ?? null, internationalOperator: deposit.internationalOperator ?? null });
 });
 
 router.put("/deposits/:id/reject", requireAuth, async (req: AuthRequest, res): Promise<void> => {
@@ -176,14 +294,60 @@ router.put("/deposits/:id/reject", requireAuth, async (req: AuthRequest, res): P
     return;
   }
 
-  const [deposit] = await db
-    .update(depositsTable)
-    .set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: new Date() })
-    .where(eq(depositsTable.id, id))
-    .returning();
+  let rejectionResult;
+  try {
+    rejectionResult = await db.transaction(async (tx) => {
+      const [locked] = await tx
+        .select()
+        .from(depositsTable)
+        .where(eq(depositsTable.id, id))
+        .for("update");
+      if (!locked) throw new Error("DEPOSIT_NOT_FOUND");
+      if (locked.status === "rejected") return { deposit: locked, changed: false };
+      if (locked.status !== "pending") throw new Error("DEPOSIT_STATUS_NOT_REJECTABLE");
+      const [updated] = await tx
+        .update(depositsTable)
+        .set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: new Date() })
+        .where(eq(depositsTable.id, id))
+        .returning();
+      await addInAppNotification(
+        tx,
+        updated.userId,
+        "❌ Dépôt rejeté",
+        `Votre dépôt de ${Number(updated.amount).toLocaleString()} XOF a été rejeté. Motif : ${parsed.data.reason}`,
+      );
+      return { deposit: updated, changed: true };
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "DEPOSIT_NOT_FOUND") {
+      res.status(404).json({ error: "Deposit not found" });
+      return;
+    }
+    if (message === "DEPOSIT_STATUS_NOT_REJECTABLE") {
+      res.status(409).json({ error: "Seul un dépôt en attente peut être rejeté." });
+      return;
+    }
+    logger.error({ error, depositId: id }, "Failed to reject deposit");
+    res.status(500).json({ error: "Impossible de rejeter le dépôt." });
+    return;
+  }
 
-  if (!deposit) {
-    res.status(404).json({ error: "Deposit not found" });
+  const { deposit, changed } = rejectionResult;
+  if (!changed) {
+    const [alreadyRejectedUser] = await db
+      .select({ username: usersTable.username })
+      .from(usersTable)
+      .where(eq(usersTable.id, deposit.userId));
+    res.json({
+      ...deposit,
+      amount: parseFloat(deposit.amount),
+      username: alreadyRejectedUser?.username,
+      referenceId: deposit.referenceId ?? null,
+      screenshotUrl: deposit.screenshotUrl ?? null,
+      country: deposit.country ?? null,
+      internationalOperator: deposit.internationalOperator ?? null,
+    });
     return;
   }
 
@@ -197,15 +361,12 @@ router.put("/deposits/:id/reject", requireAuth, async (req: AuthRequest, res): P
     reason: deposit.rejectionReason,
   });
 
-  // Push notification
-  sendPushNotification([user?.pushToken], {
+  // In-app notification is written in the same transaction as the status change.
+  void sendPushNotification([user?.pushToken], {
     title: "❌ Dépôt rejeté",
     body: `Votre dépôt de ${parseFloat(deposit.amount).toLocaleString()} XOF a été rejeté. Motif : ${parsed.data.reason}`,
     data: { type: "deposit_rejected", depositId: deposit.id },
   });
-  // In-app notification
-  db.insert(notificationsTable).values({ userId: deposit.userId, title: "❌ Dépôt rejeté", message: `Votre dépôt de ${parseFloat(deposit.amount).toLocaleString()} XOF a été rejeté. Motif : ${parsed.data.reason}`, isRead: false }).catch(() => {});
-
   res.json({ ...deposit, amount: parseFloat(deposit.amount), username: user?.username, referenceId: deposit.referenceId ?? null, screenshotUrl: deposit.screenshotUrl ?? null, country: deposit.country ?? null, internationalOperator: deposit.internationalOperator ?? null });
 });
 
@@ -218,6 +379,11 @@ router.delete("/deposits/:id", requireAuth, async (req: AuthRequest, res): Promi
 
   if (!req.isAdmin) {
     res.status(403).json({ error: "Réservé aux administrateurs" }); return;
+  }
+
+  if (existing.status === "validated") {
+    res.status(409).json({ error: "Un dépôt validé est conservé pour protéger l’historique et les points associés." });
+    return;
   }
 
   await db.delete(depositsTable).where(eq(depositsTable.id, id));

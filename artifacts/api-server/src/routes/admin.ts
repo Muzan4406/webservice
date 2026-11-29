@@ -1,6 +1,17 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { db, usersTable, depositsTable, withdrawalsTable, paymentConfigTable, appSettingsTable } from "@workspace/db";
+import {
+  db,
+  usersTable,
+  depositsTable,
+  withdrawalsTable,
+  paymentConfigTable,
+  appSettingsTable,
+  pointDepositRequestEventsTable,
+  pointDepositRequestsTable,
+  referralBalancesTable,
+  referralPointsLedgerTable,
+} from "@workspace/db";
 import { and, eq, ilike, desc, or, isNotNull, isNull, gt } from "drizzle-orm";
 import {
   GetAdminUsersQueryParams,
@@ -207,6 +218,23 @@ router.delete("/admin/users/:id", requireAuth, async (req: AuthRequest, res): Pr
   if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
   if (id === req.userId) {
     res.status(400).json({ error: "Vous ne pouvez pas supprimer votre propre compte." });
+    return;
+  }
+  const [balance, request, ledger, requestEvent, referredUsers] = await Promise.all([
+    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id)).limit(1),
+    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id)).limit(1),
+    db.select({ id: referralPointsLedgerTable.id }).from(referralPointsLedgerTable).where(or(
+      eq(referralPointsLedgerTable.referrerId, id),
+      eq(referralPointsLedgerTable.referredUserId, id),
+      eq(referralPointsLedgerTable.adminId, id),
+    )).limit(1),
+    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id)).limit(1),
+    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id)).limit(1),
+  ]);
+  if (balance.length || request.length || ledger.length || requestEvent.length || referredUsers.length) {
+    res.status(409).json({
+      error: "Ce compte possède des points, un historique financier ou des filleuls. Il ne peut pas être supprimé afin de préserver les audits.",
+    });
     return;
   }
   const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id)).returning();

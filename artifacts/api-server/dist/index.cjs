@@ -192,18 +192,18 @@ var require_common = __commonJS({
           if (typeof args[0] !== "string") {
             args.unshift("%O");
           }
-          let index = 0;
+          let index2 = 0;
           args[0] = args[0].replace(/%([a-zA-Z%])/g, (match, format) => {
             if (match === "%%") {
               return "%";
             }
-            index++;
+            index2++;
             const formatter = createDebug.formatters[format];
             if (typeof formatter === "function") {
-              const val = args[index];
+              const val = args[index2];
               match = formatter.call(self, val);
-              args.splice(index, 1);
-              index--;
+              args.splice(index2, 1);
+              index2--;
             }
             return match;
           });
@@ -438,15 +438,15 @@ var require_browser = __commonJS({
       }
       const c = "color: " + this.color;
       args.splice(1, 0, c, "color: inherit");
-      let index = 0;
+      let index2 = 0;
       let lastC = 0;
       args[0].replace(/%[a-zA-Z%]/g, (match) => {
         if (match === "%%") {
           return;
         }
-        index++;
+        index2++;
         if (match === "%c") {
-          lastC = index;
+          lastC = index2;
         }
       });
       args.splice(lastC, 0, c);
@@ -747,8 +747,8 @@ var require_depd = __commonJS({
       return deprecate;
     }
     function eehaslisteners(emitter, type) {
-      var count = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
-      return count > 0;
+      var count2 = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
+      return count2 > 0;
     }
     function isignored(namespace) {
       if (process.noDeprecation) {
@@ -5667,12 +5667,12 @@ var require_dist = __commonJS({
     }
     function parse3(header, options) {
       const len = header.length;
-      let index = skipOWS(header, 0, len);
-      const valueStart = index;
-      index = skipValue(header, index, len);
-      const valueEnd = trailingOWS(header, valueStart, index);
+      let index2 = skipOWS(header, 0, len);
+      const valueStart = index2;
+      index2 = skipValue(header, index2, len);
+      const valueEnd = trailingOWS(header, valueStart, index2);
       const type = header.slice(valueStart, valueEnd).toLowerCase();
-      const parameters = options?.parameters === false ? new NullObject() : parseParameters(header, index, len);
+      const parameters = options?.parameters === false ? new NullObject() : parseParameters(header, index2, len);
       return { type, parameters };
     }
     var SP = 32;
@@ -5681,68 +5681,68 @@ var require_dist = __commonJS({
     var EQ = 61;
     var DQUOTE = 34;
     var BSLASH = 92;
-    function parseParameters(header, index, len) {
+    function parseParameters(header, index2, len) {
       const parameters = new NullObject();
-      parameter: while (index < len) {
-        index = skipOWS(header, index + 1, len);
-        const keyStart = index;
-        while (index < len) {
-          const code = header.charCodeAt(index);
+      parameter: while (index2 < len) {
+        index2 = skipOWS(header, index2 + 1, len);
+        const keyStart = index2;
+        while (index2 < len) {
+          const code = header.charCodeAt(index2);
           if (code === SEMI)
             continue parameter;
           if (code === EQ) {
-            const keyEnd = trailingOWS(header, keyStart, index);
+            const keyEnd = trailingOWS(header, keyStart, index2);
             const key = header.slice(keyStart, keyEnd).toLowerCase();
-            index = skipOWS(header, index + 1, len);
-            if (index < len && header.charCodeAt(index) === DQUOTE) {
-              index++;
+            index2 = skipOWS(header, index2 + 1, len);
+            if (index2 < len && header.charCodeAt(index2) === DQUOTE) {
+              index2++;
               let value = "";
-              while (index < len) {
-                const code2 = header.charCodeAt(index++);
+              while (index2 < len) {
+                const code2 = header.charCodeAt(index2++);
                 if (code2 === DQUOTE) {
-                  index = skipValue(header, index, len);
+                  index2 = skipValue(header, index2, len);
                   if (parameters[key] === void 0)
                     parameters[key] = value;
                   break;
                 }
-                if (code2 === BSLASH && index < len) {
-                  value += header[index++];
+                if (code2 === BSLASH && index2 < len) {
+                  value += header[index2++];
                   continue;
                 }
                 value += String.fromCharCode(code2);
               }
               continue parameter;
             }
-            const valueStart = index;
-            index = skipValue(header, index, len);
+            const valueStart = index2;
+            index2 = skipValue(header, index2, len);
             if (parameters[key] === void 0) {
-              const valueEnd = trailingOWS(header, valueStart, index);
+              const valueEnd = trailingOWS(header, valueStart, index2);
               parameters[key] = header.slice(valueStart, valueEnd);
             }
             continue parameter;
           }
-          index++;
+          index2++;
         }
       }
       return parameters;
     }
-    function skipValue(str, index, len) {
-      while (index < len) {
-        const char2 = str.charCodeAt(index);
+    function skipValue(str, index2, len) {
+      while (index2 < len) {
+        const char2 = str.charCodeAt(index2);
         if (char2 === SEMI)
           break;
-        index++;
+        index2++;
       }
-      return index;
+      return index2;
     }
-    function skipOWS(header, index, len) {
-      while (index < len) {
-        const char2 = header.charCodeAt(index);
+    function skipOWS(header, index2, len) {
+      while (index2 < len) {
+        const char2 = header.charCodeAt(index2);
         if (char2 !== SP && char2 !== HTAB)
           break;
-        index++;
+        index2++;
       }
-      return index;
+      return index2;
     }
     function trailingOWS(header, start, end) {
       while (end > start) {
@@ -15166,7 +15166,7 @@ var require_mimeScore = __commonJS({
 var require_mime_types = __commonJS({
   "../../node_modules/.pnpm/mime-types@3.0.2/node_modules/mime-types/index.js"(exports2) {
     "use strict";
-    var db2 = require_mime_db();
+    var db3 = require_mime_db();
     var extname = require("path").extname;
     var mimeScore = require_mimeScore();
     var EXTRACT_TYPE_REGEXP = /^\s*([^;\s]*)(?:;|\s|$)/;
@@ -15185,7 +15185,7 @@ var require_mime_types = __commonJS({
         return false;
       }
       var match = EXTRACT_TYPE_REGEXP.exec(type);
-      var mime = match && db2[match[1].toLowerCase()];
+      var mime = match && db3[match[1].toLowerCase()];
       if (mime && mime.charset) {
         return mime.charset;
       }
@@ -15230,8 +15230,8 @@ var require_mime_types = __commonJS({
       return exports2.types[extension2] || false;
     }
     function populateMaps(extensions, types3) {
-      Object.keys(db2).forEach(function forEachMimeType(type) {
-        var mime = db2[type];
+      Object.keys(db3).forEach(function forEachMimeType(type) {
+        var mime = db3[type];
         var exts = mime.extensions;
         if (!exts || !exts.length) {
           return;
@@ -15252,14 +15252,14 @@ var require_mime_types = __commonJS({
       });
     }
     function _preferredType(ext, type0, type1) {
-      var score0 = type0 ? mimeScore(type0, db2[type0].source) : 0;
-      var score1 = type1 ? mimeScore(type1, db2[type1].source) : 0;
+      var score0 = type0 ? mimeScore(type0, db3[type0].source) : 0;
+      var score1 = type1 ? mimeScore(type1, db3[type1].source) : 0;
       return score0 > score1 ? type0 : type1;
     }
     function _preferredTypeLegacy(ext, type0, type1) {
       var SOURCE_RANK = ["nginx", "apache", void 0, "iana"];
-      var score0 = type0 ? SOURCE_RANK.indexOf(db2[type0].source) : 0;
-      var score1 = type1 ? SOURCE_RANK.indexOf(db2[type1].source) : 0;
+      var score0 = type0 ? SOURCE_RANK.indexOf(db3[type0].source) : 0;
+      var score1 = type1 ? SOURCE_RANK.indexOf(db3[type1].source) : 0;
       if (exports2.types[extension] !== "application/octet-stream" && (score0 > score1 || score0 === score1 && exports2.types[extension]?.slice(0, 12) === "application/")) {
         return type0;
       }
@@ -15317,10 +15317,10 @@ var require_media_typer = __commonJS({
       var type = match[1];
       var subtype = match[2];
       var suffix;
-      var index = subtype.lastIndexOf("+");
-      if (index !== -1) {
-        suffix = subtype.substr(index + 1);
-        subtype = subtype.substr(0, index);
+      var index2 = subtype.lastIndexOf("+");
+      if (index2 !== -1) {
+        suffix = subtype.substr(index2 + 1);
+        subtype = subtype.substr(0, index2);
       }
       return new MediaType(type, subtype, suffix);
     }
@@ -15696,10 +15696,10 @@ var require_json = __commonJS({
       };
     }
     function createStrictSyntaxError(str, char2) {
-      const index = str.indexOf(char2);
+      const index2 = str.indexOf(char2);
       let partial2 = "";
-      if (index !== -1) {
-        partial2 = str.substring(0, index) + JSON_SYNTAX_CHAR.repeat(str.length - index);
+      if (index2 !== -1) {
+        partial2 = str.substring(0, index2) + JSON_SYNTAX_CHAR.repeat(str.length - index2);
       }
       try {
         JSON.parse(partial2);
@@ -15707,7 +15707,7 @@ var require_json = __commonJS({
       } catch (e) {
         return normalizeJsonSyntaxError(e, {
           message: e.message.replace(JSON_SYNTAX_REGEXP, function(placeholder) {
-            return str.substring(index, index + placeholder.length);
+            return str.substring(index2, index2 + placeholder.length);
           }),
           stack: e.stack
         });
@@ -17517,13 +17517,13 @@ var require_utils2 = __commonJS({
       return max;
     };
     var countElements = function countElements2(arr) {
-      var count = 0;
+      var count2 = 0;
       for (var i = 0; i < arr.length; ++i) {
         if (has.call(arr, i)) {
-          count += 1;
+          count2 += 1;
         }
       }
-      return count;
+      return count2;
     };
     var limitedPair = function limitedPair2(first, second, options) {
       var pair = [first, second];
@@ -18366,18 +18366,18 @@ var require_parse = __commonJS({
           obj = options.plainObjects ? { __proto__: null } : {};
           var cleanRoot = stripWrappingBrackets(root);
           var decodedRoot = options.decodeDotInKeys ? cleanRoot.replace(/%2E/gi, ".") : cleanRoot;
-          var index = parseInt(decodedRoot, 10);
-          var isValidArrayIndex = !isNaN(index) && root !== decodedRoot && String(index) === decodedRoot && index >= 0 && options.parseArrays;
+          var index2 = parseInt(decodedRoot, 10);
+          var isValidArrayIndex = !isNaN(index2) && root !== decodedRoot && String(index2) === decodedRoot && index2 >= 0 && options.parseArrays;
           if (!options.parseArrays && decodedRoot === "") {
             obj[0] = leaf;
-          } else if (isValidArrayIndex && index < options.arrayLimit) {
+          } else if (isValidArrayIndex && index2 < options.arrayLimit) {
             obj = [];
-            obj[index] = leaf;
+            obj[index2] = leaf;
           } else if (isValidArrayIndex && options.throwOnLimitExceeded) {
             throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
           } else if (isValidArrayIndex) {
-            obj[index] = leaf;
-            utils.markOverflow(obj, index);
+            obj[index2] = leaf;
+            utils.markOverflow(obj, index2);
           } else if (decodedRoot !== "__proto__") {
             obj[decodedRoot] = leaf;
           }
@@ -18645,14 +18645,14 @@ var require_urlencoded = __commonJS({
       };
     }
     function parameterCount(body, limit) {
-      let count = 0;
-      let index = -1;
+      let count2 = 0;
+      let index2 = -1;
       do {
-        count++;
-        if (count > limit) return void 0;
-        index = body.indexOf("&", index + 1);
-      } while (index !== -1);
-      return count;
+        count2++;
+        if (count2 > limit) return void 0;
+        index2 = body.indexOf("&", index2 + 1);
+      } while (index2 !== -1);
+      return count2;
     }
   }
 });
@@ -18724,10 +18724,10 @@ var require_escape_html = __commonJS({
       }
       var escape2;
       var html = "";
-      var index = 0;
+      var index2 = 0;
       var lastIndex = 0;
-      for (index = match.index; index < str.length; index++) {
-        switch (str.charCodeAt(index)) {
+      for (index2 = match.index; index2 < str.length; index2++) {
+        switch (str.charCodeAt(index2)) {
           case 34:
             escape2 = "&quot;";
             break;
@@ -18746,13 +18746,13 @@ var require_escape_html = __commonJS({
           default:
             continue;
         }
-        if (lastIndex !== index) {
-          html += str.substring(lastIndex, index);
+        if (lastIndex !== index2) {
+          html += str.substring(lastIndex, index2);
         }
-        lastIndex = index + 1;
+        lastIndex = index2 + 1;
         html += escape2;
       }
-      return lastIndex !== index ? html + str.substring(lastIndex, index) : html;
+      return lastIndex !== index2 ? html + str.substring(lastIndex, index2) : html;
     }
   }
 });
@@ -19972,25 +19972,25 @@ var require_utils3 = __commonJS({
     function acceptParams(str) {
       var length = str.length;
       var colonIndex = str.indexOf(";");
-      var index = colonIndex === -1 ? length : colonIndex;
-      var ret = { value: str.slice(0, index).trim(), quality: 1, params: {} };
-      while (index < length) {
-        var splitIndex = str.indexOf("=", index);
+      var index2 = colonIndex === -1 ? length : colonIndex;
+      var ret = { value: str.slice(0, index2).trim(), quality: 1, params: {} };
+      while (index2 < length) {
+        var splitIndex = str.indexOf("=", index2);
         if (splitIndex === -1) break;
-        var colonIndex = str.indexOf(";", index);
+        var colonIndex = str.indexOf(";", index2);
         var endIndex = colonIndex === -1 ? length : colonIndex;
         if (splitIndex > endIndex) {
-          index = str.lastIndexOf(";", splitIndex - 1) + 1;
+          index2 = str.lastIndexOf(";", splitIndex - 1) + 1;
           continue;
         }
-        var key = str.slice(index, splitIndex).trim();
+        var key = str.slice(index2, splitIndex).trim();
         var value = str.slice(splitIndex + 1, endIndex).trim();
         if (key === "q") {
           ret.quality = parseFloat(value);
         } else {
           ret.params[key] = value;
         }
-        index = endIndex + 1;
+        index2 = endIndex + 1;
       }
       return ret;
     }
@@ -20203,7 +20203,7 @@ var require_dist2 = __commonJS({
     function parse3(str, options = {}) {
       const { encodePath = NOOP_VALUE } = options;
       const chars = [...str];
-      let index = 0;
+      let index2 = 0;
       function consumeUntil(end) {
         const output = [];
         let path = "";
@@ -20216,44 +20216,44 @@ var require_dist2 = __commonJS({
           });
           path = "";
         }
-        while (index < chars.length) {
-          const value = chars[index++];
+        while (index2 < chars.length) {
+          const value = chars[index2++];
           if (value === end) {
             writePath();
             return output;
           }
           if (value === "\\") {
-            if (index === chars.length) {
-              throw new PathError(`Unexpected end after \\ at index ${index}`, str);
+            if (index2 === chars.length) {
+              throw new PathError(`Unexpected end after \\ at index ${index2}`, str);
             }
-            path += chars[index++];
+            path += chars[index2++];
             continue;
           }
           if (value === ":" || value === "*") {
             const type = value === ":" ? "param" : "wildcard";
             let name = "";
-            if (ID_START.test(chars[index])) {
+            if (ID_START.test(chars[index2])) {
               do {
-                name += chars[index++];
-              } while (ID_CONTINUE.test(chars[index]));
-            } else if (chars[index] === '"') {
-              let quoteStart = index;
-              while (index < chars.length) {
-                if (chars[++index] === '"') {
-                  index++;
+                name += chars[index2++];
+              } while (ID_CONTINUE.test(chars[index2]));
+            } else if (chars[index2] === '"') {
+              let quoteStart = index2;
+              while (index2 < chars.length) {
+                if (chars[++index2] === '"') {
+                  index2++;
                   quoteStart = 0;
                   break;
                 }
-                if (chars[index] === "\\")
-                  index++;
-                name += chars[index];
+                if (chars[index2] === "\\")
+                  index2++;
+                name += chars[index2];
               }
               if (quoteStart) {
                 throw new PathError(`Unterminated quote at index ${quoteStart}`, str);
               }
             }
             if (!name) {
-              throw new PathError(`Missing parameter name at index ${index}`, str);
+              throw new PathError(`Missing parameter name at index ${index2}`, str);
             }
             writePath();
             output.push({ type, name });
@@ -20268,12 +20268,12 @@ var require_dist2 = __commonJS({
             continue;
           }
           if (value === "}" || value === "(" || value === ")" || value === "[" || value === "]" || value === "+" || value === "?" || value === "!") {
-            throw new PathError(`Unexpected ${value} at index ${index - 1}`, str);
+            throw new PathError(`Unexpected ${value} at index ${index2 - 1}`, str);
           }
           path += value;
         }
         if (end) {
-          throw new PathError(`Unexpected end at index ${index}, expected ${end}`, str);
+          throw new PathError(`Unexpected end at index ${index2}, expected ${end}`, str);
         }
         writePath();
         return output;
@@ -20407,12 +20407,12 @@ var require_dist2 = __commonJS({
       pattern += end ? "$" : "(?=" + escape2(delimiter) + "|$)";
       return { regexp: new RegExp(pattern, sensitive ? "" : "i"), keys };
     }
-    function flatten(tokens, index, result, callback) {
-      while (index < tokens.length) {
-        const token = tokens[index++];
+    function flatten(tokens, index2, result, callback) {
+      while (index2 < tokens.length) {
+        const token = tokens[index2++];
         if (token.type === "group") {
           const len = result.length;
-          flatten(token.tokens, 0, result, (seq) => flatten(tokens, index, seq, callback));
+          flatten(token.tokens, 0, result, (seq) => flatten(tokens, index2, seq, callback));
           result.length = len;
           continue;
         }
@@ -20426,10 +20426,10 @@ var require_dist2 = __commonJS({
       let wildcardBacktrack = "";
       let prevCaptureType = 0;
       let hasSegmentCapture = 0;
-      let index = 0;
-      function hasInSegment(index2, type) {
-        while (index2 < tokens.length) {
-          const token = tokens[index2++];
+      let index2 = 0;
+      function hasInSegment(index3, type) {
+        while (index3 < tokens.length) {
+          const token = tokens[index3++];
           if (token.type === type)
             return true;
           if (token.type === "text") {
@@ -20439,18 +20439,18 @@ var require_dist2 = __commonJS({
         }
         return false;
       }
-      function peekText(index2) {
+      function peekText(index3) {
         let result2 = "";
-        while (index2 < tokens.length) {
-          const token = tokens[index2++];
+        while (index3 < tokens.length) {
+          const token = tokens[index3++];
           if (token.type !== "text")
             break;
           result2 += token.value;
         }
         return result2;
       }
-      while (index < tokens.length) {
-        const token = tokens[index++];
+      while (index2 < tokens.length) {
+        const token = tokens[index2++];
         if (token.type === "text") {
           result += escape2(token.value);
           backtrack += token.value;
@@ -20465,7 +20465,7 @@ var require_dist2 = __commonJS({
             throw new PathError(`Missing text before "${token.name}" ${token.type}`, originalPath);
           }
           if (token.type === "param") {
-            result += hasSegmentCapture & 2 ? `(${negate(delimiter, backtrack)}+)` : hasInSegment(index, "wildcard") ? `(${negate(delimiter, peekText(index))}+)` : hasSegmentCapture & 1 ? `(${negate(delimiter, backtrack)}+|${escape2(backtrack)})` : `(${negate(delimiter, "")}+)`;
+            result += hasSegmentCapture & 2 ? `(${negate(delimiter, backtrack)}+)` : hasInSegment(index2, "wildcard") ? `(${negate(delimiter, peekText(index2))}+)` : hasSegmentCapture & 1 ? `(${negate(delimiter, backtrack)}+|${escape2(backtrack)})` : `(${negate(delimiter, "")}+)`;
             hasSegmentCapture |= prevCaptureType = 1;
           } else {
             result += hasSegmentCapture & 2 ? `(${negate(backtrack, "")}+)` : wildcardBacktrack ? `(${negate(wildcardBacktrack, "")}+|${negate(delimiter, "")}+)` : `([^]+)`;
@@ -20491,10 +20491,10 @@ var require_dist2 = __commonJS({
         return `(?:(?!${escape2(a)})[^${escape2(b)}])`;
       return `[^${escape2(a + b)}]`;
     }
-    function stringifyTokens(tokens, index) {
+    function stringifyTokens(tokens, index2) {
       let value = "";
-      while (index < tokens.length) {
-        const token = tokens[index++];
+      while (index2 < tokens.length) {
+        const token = tokens[index2++];
         if (token.type === "text") {
           value += escapeText(token.value);
           continue;
@@ -20504,11 +20504,11 @@ var require_dist2 = __commonJS({
           continue;
         }
         if (token.type === "param") {
-          value += ":" + stringifyName(token.name, tokens[index]);
+          value += ":" + stringifyName(token.name, tokens[index2]);
           continue;
         }
         if (token.type === "wildcard") {
-          value += "*" + stringifyName(token.name, tokens[index]);
+          value += "*" + stringifyName(token.name, tokens[index2]);
           continue;
         }
         throw new TypeError(`Unknown token type: ${token.type}`);
@@ -20813,27 +20813,27 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module2.exports = Router19;
+    module2.exports = Router20;
     module2.exports.Route = Route;
-    function Router19(options) {
-      if (!(this instanceof Router19)) {
-        return new Router19(options);
+    function Router20(options) {
+      if (!(this instanceof Router20)) {
+        return new Router20(options);
       }
       const opts = options || {};
-      function router19(req, res, next) {
-        router19.handle(req, res, next);
+      function router20(req, res, next) {
+        router20.handle(req, res, next);
       }
-      Object.setPrototypeOf(router19, this);
-      router19.caseSensitive = opts.caseSensitive;
-      router19.mergeParams = opts.mergeParams;
-      router19.params = {};
-      router19.strict = opts.strict;
-      router19.stack = [];
-      return router19;
+      Object.setPrototypeOf(router20, this);
+      router20.caseSensitive = opts.caseSensitive;
+      router20.mergeParams = opts.mergeParams;
+      router20.params = {};
+      router20.strict = opts.strict;
+      router20.stack = [];
+      return router20;
     }
-    Router19.prototype = function() {
+    Router20.prototype = function() {
     };
-    Router19.prototype.param = function param(name, fn) {
+    Router20.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -20853,7 +20853,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router19.prototype.handle = function handle(req, res, callback) {
+    Router20.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -20980,7 +20980,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router19.prototype.use = function use(handler) {
+    Router20.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21013,7 +21013,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router19.prototype.route = function route(path) {
+    Router20.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21028,7 +21028,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router19.prototype[method] = function(path) {
+      Router20.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21211,13 +21211,13 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve2 = require("node:path").resolve;
     var once = require_once();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app2 = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
     app2.init = function init2() {
-      var router19 = null;
+      var router20 = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
       this.settings = /* @__PURE__ */ Object.create(null);
@@ -21226,13 +21226,13 @@ var require_application = __commonJS({
         configurable: true,
         enumerable: true,
         get: function getrouter() {
-          if (router19 === null) {
-            router19 = new Router19({
+          if (router20 === null) {
+            router20 = new Router20({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
           }
-          return router19;
+          return router20;
         }
       });
     };
@@ -21303,15 +21303,15 @@ var require_application = __commonJS({
       if (fns.length === 0) {
         throw new TypeError("app.use() requires a middleware function");
       }
-      var router19 = this.router;
+      var router20 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router19.use(path, fn2);
+          return router20.use(path, fn2);
         }
         debug(".use app under %s", path);
         fn2.mountpath = path;
         fn2.parent = this;
-        router19.use(path, function mounted_app(req, res, next) {
+        router20.use(path, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -21497,17 +21497,17 @@ var require_charset = __commonJS({
         i
       };
     }
-    function getCharsetPriority(charset, accepted, index) {
+    function getCharsetPriority(charset, accepted, index2) {
       var priority = { o: -1, q: 0, s: 0 };
       for (var i = 0; i < accepted.length; i++) {
-        var spec = specify(charset, accepted[i], index);
+        var spec = specify(charset, accepted[i], index2);
         if (spec && (priority.s - spec.s || priority.q - spec.q || priority.o - spec.o) < 0) {
           priority = spec;
         }
       }
       return priority;
     }
-    function specify(charset, spec, index) {
+    function specify(charset, spec, index2) {
       var s = 0;
       if (spec.charset.toLowerCase() === charset.toLowerCase()) {
         s |= 1;
@@ -21515,7 +21515,7 @@ var require_charset = __commonJS({
         return null;
       }
       return {
-        i: index,
+        i: index2,
         o: spec.i,
         q: spec.q,
         s
@@ -21526,8 +21526,8 @@ var require_charset = __commonJS({
       if (!provided) {
         return accepts.filter(isQuality).sort(compareSpecs).map(getFullCharset);
       }
-      var priorities = provided.map(function getPriority(type, index) {
-        return getCharsetPriority(type, accepts, index);
+      var priorities = provided.map(function getPriority(type, index2) {
+        return getCharsetPriority(type, accepts, index2);
       });
       return priorities.filter(isQuality).sort(compareSpecs).map(function getCharset(priority) {
         return provided[priorities.indexOf(priority)];
@@ -21595,17 +21595,17 @@ var require_encoding = __commonJS({
         i
       };
     }
-    function getEncodingPriority(encoding, accepted, index) {
+    function getEncodingPriority(encoding, accepted, index2) {
       var priority = { encoding, o: -1, q: 0, s: 0 };
       for (var i = 0; i < accepted.length; i++) {
-        var spec = specify(encoding, accepted[i], index);
+        var spec = specify(encoding, accepted[i], index2);
         if (spec && (priority.s - spec.s || priority.q - spec.q || priority.o - spec.o) < 0) {
           priority = spec;
         }
       }
       return priority;
     }
-    function specify(encoding, spec, index) {
+    function specify(encoding, spec, index2) {
       var s = 0;
       if (spec.encoding.toLowerCase() === encoding.toLowerCase()) {
         s |= 1;
@@ -21614,7 +21614,7 @@ var require_encoding = __commonJS({
       }
       return {
         encoding,
-        i: index,
+        i: index2,
         o: spec.i,
         q: spec.q,
         s
@@ -21639,8 +21639,8 @@ var require_encoding = __commonJS({
       if (!provided) {
         return accepts.filter(isQuality).sort(comparator).map(getFullEncoding);
       }
-      var priorities = provided.map(function getPriority(type, index) {
-        return getEncodingPriority(type, accepts, index);
+      var priorities = provided.map(function getPriority(type, index2) {
+        return getEncodingPriority(type, accepts, index2);
       });
       return priorities.filter(isQuality).sort(comparator).map(function getEncoding(priority) {
         return provided[priorities.indexOf(priority)];
@@ -21699,17 +21699,17 @@ var require_language = __commonJS({
         full
       };
     }
-    function getLanguagePriority(language, accepted, index) {
+    function getLanguagePriority(language, accepted, index2) {
       var priority = { o: -1, q: 0, s: 0 };
       for (var i = 0; i < accepted.length; i++) {
-        var spec = specify(language, accepted[i], index);
+        var spec = specify(language, accepted[i], index2);
         if (spec && (priority.s - spec.s || priority.q - spec.q || priority.o - spec.o) < 0) {
           priority = spec;
         }
       }
       return priority;
     }
-    function specify(language, spec, index) {
+    function specify(language, spec, index2) {
       var p = parseLanguage(language);
       if (!p) return null;
       var s = 0;
@@ -21723,7 +21723,7 @@ var require_language = __commonJS({
         return null;
       }
       return {
-        i: index,
+        i: index2,
         o: spec.i,
         q: spec.q,
         s
@@ -21734,8 +21734,8 @@ var require_language = __commonJS({
       if (!provided) {
         return accepts.filter(isQuality).sort(compareSpecs).map(getFullLanguage);
       }
-      var priorities = provided.map(function getPriority(type, index) {
-        return getLanguagePriority(type, accepts, index);
+      var priorities = provided.map(function getPriority(type, index2) {
+        return getLanguagePriority(type, accepts, index2);
       });
       return priorities.filter(isQuality).sort(compareSpecs).map(function getLanguage(priority) {
         return provided[priorities.indexOf(priority)];
@@ -21800,17 +21800,17 @@ var require_mediaType = __commonJS({
         i
       };
     }
-    function getMediaTypePriority(type, accepted, index) {
+    function getMediaTypePriority(type, accepted, index2) {
       var priority = { o: -1, q: 0, s: 0 };
       for (var i = 0; i < accepted.length; i++) {
-        var spec = specify(type, accepted[i], index);
+        var spec = specify(type, accepted[i], index2);
         if (spec && (priority.s - spec.s || priority.q - spec.q || priority.o - spec.o) < 0) {
           priority = spec;
         }
       }
       return priority;
     }
-    function specify(type, spec, index) {
+    function specify(type, spec, index2) {
       var p = parseMediaType(type);
       var s = 0;
       if (!p) {
@@ -21837,7 +21837,7 @@ var require_mediaType = __commonJS({
         }
       }
       return {
-        i: index,
+        i: index2,
         o: spec.i,
         q: spec.q,
         s
@@ -21848,8 +21848,8 @@ var require_mediaType = __commonJS({
       if (!provided) {
         return accepts.filter(isQuality).sort(compareSpecs).map(getFullType);
       }
-      var priorities = provided.map(function getPriority(type, index) {
-        return getMediaTypePriority(type, accepts, index);
+      var priorities = provided.map(function getPriority(type, index2) {
+        return getMediaTypePriority(type, accepts, index2);
       });
       return priorities.filter(isQuality).sort(compareSpecs).map(function getType(priority) {
         return provided[priorities.indexOf(priority)];
@@ -21865,23 +21865,23 @@ var require_mediaType = __commonJS({
       return spec.q > 0;
     }
     function quoteCount(string4) {
-      var count = 0;
-      var index = 0;
-      while ((index = string4.indexOf('"', index)) !== -1) {
-        count++;
-        index++;
+      var count2 = 0;
+      var index2 = 0;
+      while ((index2 = string4.indexOf('"', index2)) !== -1) {
+        count2++;
+        index2++;
       }
-      return count;
+      return count2;
     }
     function splitKeyValuePair(str) {
-      var index = str.indexOf("=");
+      var index2 = str.indexOf("=");
       var key;
       var val;
-      if (index === -1) {
+      if (index2 === -1) {
         key = str;
       } else {
-        key = str.slice(0, index);
-        val = str.slice(index + 1);
+        key = str.slice(0, index2);
+        val = str.slice(index2 + 1);
       }
       return [key, val];
     }
@@ -22133,13 +22133,13 @@ var require_range_parser = __commonJS({
       if (typeof str !== "string") {
         throw new TypeError("argument str must be a string");
       }
-      var index = str.indexOf("=");
-      if (index === -1) {
+      var index2 = str.indexOf("=");
+      if (index2 === -1) {
         return -2;
       }
-      var arr = str.slice(index + 1).split(",");
+      var arr = str.slice(index2 + 1).split(",");
       var ranges = [];
-      ranges.type = str.slice(0, index);
+      ranges.type = str.slice(0, index2);
       for (var i = 0; i < arr.length; i++) {
         var indexOf = arr[i].indexOf("-");
         if (indexOf === -1) {
@@ -22195,11 +22195,11 @@ var require_range_parser = __commonJS({
       combined.type = ranges.type;
       return combined;
     }
-    function mapWithIndex(range, index) {
+    function mapWithIndex(range, index2) {
       return {
         start: range.start,
         end: range.end,
-        index
+        index: index2
       };
     }
     function mapWithoutIndex(range) {
@@ -22292,8 +22292,8 @@ var require_request = __commonJS({
         return proto;
       }
       var header = this.get("X-Forwarded-Proto") || proto;
-      var index = header.indexOf(",");
-      return index !== -1 ? header.substring(0, index).trim() : header.trim();
+      var index2 = header.indexOf(",");
+      return index2 !== -1 ? header.substring(0, index2).trim() : header.trim();
     });
     defineGetter(req, "secure", function secure() {
       return this.protocol === "https";
@@ -22332,8 +22332,8 @@ var require_request = __commonJS({
       var host = this.host;
       if (!host) return;
       var offset = host[0] === "[" ? host.indexOf("]") + 1 : 0;
-      var index = host.indexOf(":", offset);
-      return index !== -1 ? host.substring(0, index) : host;
+      var index2 = host.indexOf(":", offset);
+      return index2 !== -1 ? host.substring(0, index2) : host;
     });
     defineGetter(req, "fresh", function() {
       var method = this.method;
@@ -22397,53 +22397,53 @@ var require_dist3 = __commonJS({
       const len = header.length;
       const multipart = options?.multipart === true;
       const extended = options?.extended !== false;
-      let index = skipOWS(header, 0, header.length);
-      const typeStart = index;
-      index = parseToken(header, index, len);
-      const typeEnd = trailingOWS(header, typeStart, index);
+      let index2 = skipOWS(header, 0, header.length);
+      const typeStart = index2;
+      index2 = parseToken(header, index2, len);
+      const typeEnd = trailingOWS(header, typeStart, index2);
       const type = header.slice(typeStart, typeEnd).toLowerCase();
       const parameters = new NullObject();
-      parameter: while (index < len) {
-        index = skipOWS(header, index + 1, len);
-        const keyStart = index;
-        while (index < len) {
-          const char2 = header.charCodeAt(index);
+      parameter: while (index2 < len) {
+        index2 = skipOWS(header, index2 + 1, len);
+        const keyStart = index2;
+        while (index2 < len) {
+          const char2 = header.charCodeAt(index2);
           if (char2 === SEMI)
             continue parameter;
           if (char2 === EQ) {
-            const keyEnd = trailingOWS(header, keyStart, index);
+            const keyEnd = trailingOWS(header, keyStart, index2);
             const key = header.slice(keyStart, keyEnd).toLowerCase();
-            index = skipOWS(header, index + 1, len);
-            if (index < len && header.charCodeAt(index) === DQUOTE) {
-              index++;
+            index2 = skipOWS(header, index2 + 1, len);
+            if (index2 < len && header.charCodeAt(index2) === DQUOTE) {
+              index2++;
               let value2 = "";
               if (multipart) {
-                while (index < len) {
-                  const code = header.charCodeAt(index++);
+                while (index2 < len) {
+                  const code = header.charCodeAt(index2++);
                   if (code === DQUOTE) {
-                    index = parseToken(header, index, len);
+                    index2 = parseToken(header, index2, len);
                     if (parameters[key] === void 0)
                       parameters[key] = value2;
                     break;
                   }
                   if (code === /* % */
-                  37 && index + 1 < len) {
-                    const code2 = header.charCodeAt(index);
-                    const code3 = header.charCodeAt(index + 1);
+                  37 && index2 + 1 < len) {
+                    const code2 = header.charCodeAt(index2);
+                    const code3 = header.charCodeAt(index2 + 1);
                     if (code2 === 50 && code3 === 50) {
                       value2 += '"';
-                      index += 2;
+                      index2 += 2;
                       continue;
                     }
                     if (code2 === 48) {
                       if (code3 === 100 || code3 === 68) {
                         value2 += "\r";
-                        index += 2;
+                        index2 += 2;
                         continue;
                       }
                       if (code3 === 97 || code3 === 65) {
                         value2 += "\n";
-                        index += 2;
+                        index2 += 2;
                         continue;
                       }
                     }
@@ -22451,16 +22451,16 @@ var require_dist3 = __commonJS({
                   value2 += String.fromCharCode(code);
                 }
               } else {
-                while (index < len) {
-                  const code = header.charCodeAt(index++);
+                while (index2 < len) {
+                  const code = header.charCodeAt(index2++);
                   if (code === DQUOTE) {
-                    index = parseToken(header, index, len);
+                    index2 = parseToken(header, index2, len);
                     if (parameters[key] === void 0)
                       parameters[key] = value2;
                     break;
                   }
-                  if (code === BSLASH && index < len) {
-                    value2 += header[index++];
+                  if (code === BSLASH && index2 < len) {
+                    value2 += header[index2++];
                     continue;
                   }
                   value2 += String.fromCharCode(code);
@@ -22468,9 +22468,9 @@ var require_dist3 = __commonJS({
               }
               continue parameter;
             }
-            const valueStart = index;
-            index = parseToken(header, index, len);
-            const valueEnd = trailingOWS(header, valueStart, index);
+            const valueStart = index2;
+            index2 = parseToken(header, index2, len);
+            const valueEnd = trailingOWS(header, valueStart, index2);
             const value = header.slice(valueStart, valueEnd);
             if (parameters[key] === void 0) {
               parameters[key] = value;
@@ -22483,7 +22483,7 @@ var require_dist3 = __commonJS({
             }
             continue parameter;
           }
-          index++;
+          index2++;
         }
       }
       return { type, parameters };
@@ -22546,23 +22546,23 @@ var require_dist3 = __commonJS({
         return void 0;
       }
     }
-    function parseToken(str, index, len) {
-      while (index < len) {
-        const char2 = str.charCodeAt(index);
+    function parseToken(str, index2, len) {
+      while (index2 < len) {
+        const char2 = str.charCodeAt(index2);
         if (char2 === SEMI)
           break;
-        index++;
+        index2++;
       }
-      return index;
+      return index2;
     }
-    function skipOWS(str, index, len) {
-      while (index < len) {
-        const char2 = str.charCodeAt(index);
+    function skipOWS(str, index2, len) {
+      while (index2 < len) {
+        const char2 = str.charCodeAt(index2);
         if (char2 !== SP && char2 !== HTAB)
           break;
-        index++;
+        index2++;
       }
-      return index;
+      return index2;
     }
     function trailingOWS(str, start, end) {
       while (end > start) {
@@ -22692,20 +22692,20 @@ var require_cookie = __commonJS({
       var len = str.length;
       if (len < 2) return obj;
       var dec = opt && opt.decode || decode;
-      var index = 0;
+      var index2 = 0;
       var eqIdx = 0;
       var endIdx = 0;
       do {
-        eqIdx = str.indexOf("=", index);
+        eqIdx = str.indexOf("=", index2);
         if (eqIdx === -1) break;
-        endIdx = str.indexOf(";", index);
+        endIdx = str.indexOf(";", index2);
         if (endIdx === -1) {
           endIdx = len;
         } else if (eqIdx > endIdx) {
-          index = str.lastIndexOf(";", eqIdx - 1) + 1;
+          index2 = str.lastIndexOf(";", eqIdx - 1) + 1;
           continue;
         }
-        var keyStartIdx = startIndex(str, index, eqIdx);
+        var keyStartIdx = startIndex(str, index2, eqIdx);
         var keyEndIdx = endIndex(str, eqIdx, keyStartIdx);
         var key = str.slice(keyStartIdx, keyEndIdx);
         if (!__hasOwnProperty.call(obj, key)) {
@@ -22718,21 +22718,21 @@ var require_cookie = __commonJS({
           var val = str.slice(valStartIdx, valEndIdx);
           obj[key] = tryDecode(val, dec);
         }
-        index = endIdx + 1;
-      } while (index < len);
+        index2 = endIdx + 1;
+      } while (index2 < len);
       return obj;
     }
-    function startIndex(str, index, max) {
+    function startIndex(str, index2, max) {
       do {
-        var code = str.charCodeAt(index);
-        if (code !== 32 && code !== 9) return index;
-      } while (++index < max);
+        var code = str.charCodeAt(index2);
+        if (code !== 32 && code !== 9) return index2;
+      } while (++index2 < max);
       return max;
     }
-    function endIndex(str, index, min) {
-      while (index > min) {
-        var code = str.charCodeAt(--index);
-        if (code !== 32 && code !== 9) return index + 1;
+    function endIndex(str, index2, min) {
+      while (index2 > min) {
+        var code = str.charCodeAt(--index2);
+        if (code !== 32 && code !== 9) return index2 + 1;
       }
       return min;
     }
@@ -23268,8 +23268,8 @@ var require_send = __commonJS({
       }
     }
     function hasListeners(emitter, type) {
-      var count = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
-      return count > 0;
+      var count2 = typeof emitter.listenerCount !== "function" ? emitter.listeners(type).length : emitter.listenerCount(type);
+      return count2 > 0;
     }
     function normalizeList(val, name) {
       var list = [].concat(val || []);
@@ -23976,7 +23976,7 @@ var require_express = __commonJS({
     var EventEmitter = require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router19 = require_router();
+    var Router20 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23998,8 +23998,8 @@ var require_express = __commonJS({
     exports2.application = proto;
     exports2.request = req;
     exports2.response = res;
-    exports2.Route = Router19.Route;
-    exports2.Router = Router19;
+    exports2.Route = Router20.Route;
+    exports2.Router = Router20;
     exports2.json = bodyParser.json;
     exports2.raw = bodyParser.raw;
     exports2.static = require_serve_static();
@@ -25224,8 +25224,8 @@ var require_redaction = __commonJS({
         if (o[ns] === null) {
           return o;
         }
-        const { index } = next;
-        const nextPath = `${str.substr(index, str.length - 1)}`;
+        const { index: index2 } = next;
+        const nextPath = `${str.substr(index2, str.length - 1)}`;
         o[ns] = o[ns] || [];
         if (ns !== wildcardFirstSym && o[ns].length === 0) {
           o[ns].push(...o[wildcardFirstSym] || []);
@@ -25331,8 +25331,8 @@ var require_quick_format_unescaped = __commonJS({
         if (len === 1) return f;
         var objects = new Array(len);
         objects[0] = ss(f);
-        for (var index = 1; index < len; index++) {
-          objects[index] = ss(args[index]);
+        for (var index2 = 1; index2 < len; index2++) {
+          objects[index2] = ss(args[index2]);
         }
         return objects.join(" ");
       }
@@ -26103,8 +26103,8 @@ var require_on_exit_leak_free = __commonJS({
     }
     function clear(ref) {
       for (const event of ["exit", "beforeExit"]) {
-        const index = refs[event].indexOf(ref);
-        refs[event].splice(index, index + 1);
+        const index2 = refs[event].indexOf(ref);
+        refs[event].splice(index2, index2 + 1);
         uninstall(event);
       }
     }
@@ -26214,9 +26214,9 @@ var require_wait = __commonJS({
   "../../node_modules/.pnpm/thread-stream@3.1.0/node_modules/thread-stream/lib/wait.js"(exports2, module2) {
     "use strict";
     var MAX_TIMEOUT = 1e3;
-    function wait(state, index, expected, timeout, done) {
+    function wait(state, index2, expected, timeout, done) {
       const max = Date.now() + timeout;
-      let current = Atomics.load(state, index);
+      let current = Atomics.load(state, index2);
       if (current === expected) {
         done(null, "ok");
         return;
@@ -26228,7 +26228,7 @@ var require_wait = __commonJS({
         } else {
           setTimeout(() => {
             prior = current;
-            current = Atomics.load(state, index);
+            current = Atomics.load(state, index2);
             if (current === prior) {
               check2(backoff >= MAX_TIMEOUT ? MAX_TIMEOUT : backoff * 2);
             } else {
@@ -26240,9 +26240,9 @@ var require_wait = __commonJS({
       };
       check2(1);
     }
-    function waitDiff(state, index, expected, timeout, done) {
+    function waitDiff(state, index2, expected, timeout, done) {
       const max = Date.now() + timeout;
-      let current = Atomics.load(state, index);
+      let current = Atomics.load(state, index2);
       if (current !== expected) {
         done(null, "ok");
         return;
@@ -26252,7 +26252,7 @@ var require_wait = __commonJS({
           done(null, "timed-out");
         } else {
           setTimeout(() => {
-            current = Atomics.load(state, index);
+            current = Atomics.load(state, index2);
             if (current !== expected) {
               done(null, "ok");
             } else {
@@ -28336,9 +28336,9 @@ var require_multistream = __commonJS({
       }
       function remove(id) {
         const { streams } = this;
-        const index = streams.findIndex((s) => s.id === id);
-        if (index >= 0) {
-          streams.splice(index, 1);
+        const index2 = streams.findIndex((s) => s.id === id);
+        if (index2 >= 0) {
+          streams.splice(index2, 1);
           streams.sort(compareByLevel);
           this.minLevel = streams.length > 0 ? streams[0].level : -1;
         }
@@ -29636,11 +29636,11 @@ var require_binaryParsers = __commonJS({
         var array2 = [];
         var i2;
         if (dimension.length > 1) {
-          var count = dimension.shift();
-          for (i2 = 0; i2 < count; i2++) {
+          var count2 = dimension.shift();
+          for (i2 = 0; i2 < count2; i2++) {
             array2[i2] = parse3(dimension, elementType2);
           }
-          dimension.unshift(count);
+          dimension.unshift(count2);
         } else {
           for (i2 = 0; i2 < dimension[0]; i2++) {
             array2[i2] = parseElement(elementType2);
@@ -30064,46 +30064,46 @@ var require_cert_signatures = __commonJS({
     function x509Error(msg, cert) {
       return new Error("SASL channel binding: " + msg + " when parsing public certificate " + cert.toString("base64"));
     }
-    function readASN1Length(data, index) {
-      let length = data[index++];
-      if (length < 128) return { length, index };
+    function readASN1Length(data, index2) {
+      let length = data[index2++];
+      if (length < 128) return { length, index: index2 };
       const lengthBytes = length & 127;
       if (lengthBytes > 4) throw x509Error("bad length", data);
       length = 0;
       for (let i = 0; i < lengthBytes; i++) {
-        length = length << 8 | data[index++];
+        length = length << 8 | data[index2++];
       }
-      return { length, index };
+      return { length, index: index2 };
     }
-    function readASN1OID(data, index) {
-      if (data[index++] !== 6) throw x509Error("non-OID data", data);
-      const { length: OIDLength, index: indexAfterOIDLength } = readASN1Length(data, index);
-      index = indexAfterOIDLength;
-      const lastIndex = index + OIDLength;
-      const byte1 = data[index++];
+    function readASN1OID(data, index2) {
+      if (data[index2++] !== 6) throw x509Error("non-OID data", data);
+      const { length: OIDLength, index: indexAfterOIDLength } = readASN1Length(data, index2);
+      index2 = indexAfterOIDLength;
+      const lastIndex = index2 + OIDLength;
+      const byte1 = data[index2++];
       let oid = (byte1 / 40 >> 0) + "." + byte1 % 40;
-      while (index < lastIndex) {
+      while (index2 < lastIndex) {
         let value = 0;
-        while (index < lastIndex) {
-          const nextByte = data[index++];
+        while (index2 < lastIndex) {
+          const nextByte = data[index2++];
           value = value << 7 | nextByte & 127;
           if (nextByte < 128) break;
         }
         oid += "." + value;
       }
-      return { oid, index };
+      return { oid, index: index2 };
     }
-    function expectASN1Seq(data, index) {
-      if (data[index++] !== 48) throw x509Error("non-sequence data", data);
-      return readASN1Length(data, index);
+    function expectASN1Seq(data, index2) {
+      if (data[index2++] !== 48) throw x509Error("non-sequence data", data);
+      return readASN1Length(data, index2);
     }
-    function signatureAlgorithmHashFromCertificate(data, index) {
-      if (index === void 0) index = 0;
-      index = expectASN1Seq(data, index).index;
-      const { length: certInfoLength, index: indexAfterCertInfoLength } = expectASN1Seq(data, index);
-      index = indexAfterCertInfoLength + certInfoLength;
-      index = expectASN1Seq(data, index).index;
-      const { oid, index: indexAfterOID } = readASN1OID(data, index);
+    function signatureAlgorithmHashFromCertificate(data, index2) {
+      if (index2 === void 0) index2 = 0;
+      index2 = expectASN1Seq(data, index2).index;
+      const { length: certInfoLength, index: indexAfterCertInfoLength } = expectASN1Seq(data, index2);
+      index2 = indexAfterCertInfoLength + certInfoLength;
+      index2 = expectASN1Seq(data, index2).index;
+      const { oid, index: indexAfterOID } = readASN1OID(data, index2);
       switch (oid) {
         // RSA
         case "1.2.840.113549.1.1.4":
@@ -30135,12 +30135,12 @@ var require_cert_signatures = __commonJS({
           return "SHA-512";
         // RSASSA-PSS: hash is indicated separately
         case "1.2.840.113549.1.1.10": {
-          index = indexAfterOID;
-          index = expectASN1Seq(data, index).index;
-          if (data[index++] !== 160) throw x509Error("non-tag data", data);
-          index = readASN1Length(data, index).index;
-          index = expectASN1Seq(data, index).index;
-          const { oid: hashOID } = readASN1OID(data, index);
+          index2 = indexAfterOID;
+          index2 = expectASN1Seq(data, index2).index;
+          if (data[index2++] !== 160) throw x509Error("non-tag data", data);
+          index2 = readASN1Length(data, index2).index;
+          index2 = expectASN1Seq(data, index2).index;
+          const { oid: hashOID } = readASN1OID(data, index2);
           switch (hashOID) {
             // standalone hash OIDs
             case "1.2.840.113549.2.5":
@@ -33030,9 +33030,9 @@ var require_client = __commonJS({
             queryCallback(error40);
             query.callback = () => {
             };
-            const index = this._queryQueue.indexOf(query);
-            if (index > -1) {
-              this._queryQueue.splice(index, 1);
+            const index2 = this._queryQueue.indexOf(query);
+            if (index2 > -1) {
+              this._queryQueue.splice(index2, 1);
             }
             this._pulseQueryQueue();
           }, readTimeout);
@@ -33826,9 +33826,9 @@ var require_client2 = __commonJS({
           queryCallback(error40);
           query.callback = () => {
           };
-          const index = this._queryQueue.indexOf(query);
-          if (index > -1) {
-            this._queryQueue.splice(index, 1);
+          const index2 = this._queryQueue.indexOf(query);
+          if (index2 > -1) {
+            this._queryQueue.splice(index2, 1);
           }
           this._pulseQueryQueue();
         }, readTimeout);
@@ -34163,8 +34163,8 @@ var require_bn = __commonJS({
         }
         return this.strip();
       };
-      function parseHex4Bits(string4, index) {
-        var c = string4.charCodeAt(index);
+      function parseHex4Bits(string4, index2) {
+        var c = string4.charCodeAt(index2);
         if (c >= 65 && c <= 70) {
           return c - 55;
         } else if (c >= 97 && c <= 102) {
@@ -34173,10 +34173,10 @@ var require_bn = __commonJS({
           return c - 48 & 15;
         }
       }
-      function parseHexByte(string4, lowerBound, index) {
-        var r = parseHex4Bits(string4, index);
-        if (index - 1 >= lowerBound) {
-          r |= parseHex4Bits(string4, index - 1) << 4;
+      function parseHexByte(string4, lowerBound, index2) {
+        var r = parseHex4Bits(string4, index2);
+        if (index2 - 1 >= lowerBound) {
+          r |= parseHex4Bits(string4, index2 - 1) << 4;
         }
         return r;
       }
@@ -36857,13 +36857,13 @@ var require_reporter = __commonJS({
     Reporter.prototype.enterKey = function enterKey(key) {
       return this._reporterState.path.push(key);
     };
-    Reporter.prototype.exitKey = function exitKey(index) {
+    Reporter.prototype.exitKey = function exitKey(index2) {
       const state = this._reporterState;
-      state.path = state.path.slice(0, index - 1);
+      state.path = state.path.slice(0, index2 - 1);
     };
-    Reporter.prototype.leaveKey = function leaveKey(index, key, value) {
+    Reporter.prototype.leaveKey = function leaveKey(index2, key, value) {
       const state = this._reporterState;
-      this.exitKey(index);
+      this.exitKey(index2);
       if (state.obj !== null)
         state.obj[key] = value;
     };
@@ -39991,9 +39991,9 @@ var require_dist5 = __commonJS({
           return;
         }
         const sockets = this.sockets[name];
-        const index = sockets.indexOf(socket);
-        if (index !== -1) {
-          sockets.splice(index, 1);
+        const index2 = sockets.indexOf(socket);
+        if (index2 !== -1) {
+          sockets.splice(index2, 1);
           this.totalSocketCount--;
           if (sockets.length === 0) {
             delete this.sockets[name];
@@ -40619,14 +40619,14 @@ var require_src2 = __commonJS({
 });
 
 // src/app.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
 var import_node_path4 = require("node:path");
 var import_node_url2 = require("node:url");
 
 // src/routes/index.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -43116,10 +43116,10 @@ var ZodObject = class _ZodObject extends ZodType {
   //   }) as any;
   //   return merged;
   // }
-  catchall(index) {
+  catchall(index2) {
     return new _ZodObject({
       ...this._def,
-      catchall: index
+      catchall: index2
     });
   }
   pick(mask) {
@@ -43437,9 +43437,9 @@ function mergeValues(a, b) {
       return { valid: false };
     }
     const newArray = [];
-    for (let index = 0; index < a.length; index++) {
-      const itemA = a[index];
-      const itemB = b[index];
+    for (let index2 = 0; index2 < a.length; index2++) {
+      const itemA = a[index2];
+      const itemB = b[index2];
       const sharedValue = mergeValues(itemA, itemB);
       if (!sharedValue.valid) {
         return { valid: false };
@@ -43645,10 +43645,10 @@ var ZodMap = class extends ZodType {
     }
     const keyType = this._def.keyType;
     const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index) => {
+    const pairs = [...ctx.data.entries()].map(([key, value], index2) => {
       return {
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index, "key"])),
-        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index, "value"]))
+        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index2, "key"])),
+        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index2, "value"]))
       };
     });
     if (ctx.common.async) {
@@ -45061,68 +45061,231 @@ var DeletePromotionResponse = objectType({
 var GetReferralsResponse = objectType({
   "referralCode": stringType(),
   "referralCount": numberType(),
+  "activeReferralCount": numberType(),
+  "approvedDepositTotal": numberType(),
+  "totalPointsEarned": numberType(),
+  "balance": objectType({
+    "available": numberType(),
+    "reserved": numberType(),
+    "used": numberType()
+  }),
   "referrals": arrayType(objectType({
+    "id": numberType(),
     "username": stringType(),
+    "createdAt": coerce.date(),
+    "isActive": booleanType(),
+    "approvedDepositTotal": numberType(),
+    "pointsEarned": numberType()
+  })),
+  "history": arrayType(objectType({
+    "id": numberType(),
+    "eventType": stringType(),
+    "points": numberType(),
+    "availableDelta": numberType(),
+    "reservedDelta": numberType(),
+    "usedDelta": numberType(),
+    "childUsername": stringType().nullish(),
+    "childUserId": numberType().nullish(),
+    "depositAmount": numberType().nullish(),
+    "reference": stringType().nullish(),
+    "reason": stringType().nullish(),
     "createdAt": coerce.date()
   }))
 });
-var GetCurrentContestResponse = objectType({
+var GetPointDepositRequestsResponse = objectType({
+  "requests": arrayType(objectType({
+    "id": numberType(),
+    "reference": stringType(),
+    "oneXbetAccountId": stringType(),
+    "points": numberType(),
+    "amount": numberType(),
+    "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+    "rejectionReason": stringType().nullish(),
+    "createdAt": coerce.date(),
+    "updatedAt": coerce.date(),
+    "completedAt": coerce.date().nullish()
+  }))
+});
+var createPointDepositRequestBodyClientRequestIdMin = 8;
+var createPointDepositRequestBodyClientRequestIdMax = 100;
+var createPointDepositRequestBodyOneXbetAccountIdMax = 100;
+var createPointDepositRequestBodyPointsMin = 500;
+var createPointDepositRequestBodyPointsMultipleOf = 500;
+var CreatePointDepositRequestBody = objectType({
+  "clientRequestId": stringType().min(createPointDepositRequestBodyClientRequestIdMin).max(createPointDepositRequestBodyClientRequestIdMax),
+  "oneXbetAccountId": stringType().min(1).max(createPointDepositRequestBodyOneXbetAccountIdMax),
+  "points": numberType().min(createPointDepositRequestBodyPointsMin).multipleOf(createPointDepositRequestBodyPointsMultipleOf)
+});
+var CreatePointDepositRequestResponse = objectType({
   "id": numberType(),
-  "title": stringType(),
-  "description": stringType(),
-  "reward": stringType(),
-  "startDate": coerce.date(),
-  "endDate": coerce.date(),
-  "isActive": booleanType()
-}).nullable();
-var GetContestLeaderboardResponse = objectType({
-  "entries": arrayType(objectType({
-    "rank": numberType(),
+  "reference": stringType(),
+  "oneXbetAccountId": stringType(),
+  "points": numberType(),
+  "amount": numberType(),
+  "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+  "rejectionReason": stringType().nullish(),
+  "createdAt": coerce.date(),
+  "updatedAt": coerce.date(),
+  "completedAt": coerce.date().nullish()
+});
+var getAdminReferralPointsQueryPageDefault = 1;
+var GetAdminReferralPointsQueryParams = objectType({
+  "search": coerce.string().optional(),
+  "page": coerce.number().min(1).default(getAdminReferralPointsQueryPageDefault)
+});
+var GetAdminReferralPointsResponse = objectType({
+  "items": arrayType(objectType({
+    "id": numberType(),
+    "userId": stringType(),
     "username": stringType(),
     "referralCount": numberType(),
-    "userId": stringType().optional()
+    "activeReferralCount": numberType(),
+    "approvedDepositTotal": numberType(),
+    "totalPointsEarned": numberType(),
+    "balance": objectType({
+      "available": numberType(),
+      "reserved": numberType(),
+      "used": numberType()
+    })
   })),
-  "contestEndsAt": coerce.date().nullable()
+  "total": numberType(),
+  "page": numberType()
 });
-var createContestBodyIsActiveDefault = true;
-var CreateContestBody = objectType({
-  "title": stringType(),
-  "description": stringType(),
-  "reward": stringType(),
-  "startDate": coerce.date(),
-  "endDate": coerce.date(),
-  "isActive": booleanType().default(createContestBodyIsActiveDefault)
+var GetAdminReferralPointDetailsParams = objectType({
+  "userId": coerce.number()
 });
-var CreateContestResponse = objectType({
-  "id": numberType(),
-  "title": stringType(),
-  "description": stringType(),
-  "reward": stringType(),
-  "startDate": coerce.date(),
-  "endDate": coerce.date(),
-  "isActive": booleanType()
+var GetAdminReferralPointDetailsResponse = objectType({
+  "summary": objectType({
+    "id": numberType(),
+    "userId": stringType(),
+    "username": stringType(),
+    "referralCount": numberType(),
+    "activeReferralCount": numberType(),
+    "approvedDepositTotal": numberType(),
+    "totalPointsEarned": numberType(),
+    "balance": objectType({
+      "available": numberType(),
+      "reserved": numberType(),
+      "used": numberType()
+    })
+  }),
+  "referrals": arrayType(objectType({
+    "id": numberType(),
+    "username": stringType(),
+    "createdAt": coerce.date(),
+    "isActive": booleanType(),
+    "approvedDepositTotal": numberType(),
+    "pointsEarned": numberType()
+  })),
+  "history": arrayType(objectType({
+    "id": numberType(),
+    "eventType": stringType(),
+    "points": numberType(),
+    "availableDelta": numberType(),
+    "reservedDelta": numberType(),
+    "usedDelta": numberType(),
+    "childUsername": stringType().nullish(),
+    "childUserId": numberType().nullish(),
+    "depositAmount": numberType().nullish(),
+    "reference": stringType().nullish(),
+    "reason": stringType().nullish(),
+    "createdAt": coerce.date()
+  }))
 });
-var UpdateContestParams = objectType({
+var AdjustAdminReferralPointsParams = objectType({
+  "userId": coerce.number()
+});
+var adjustAdminReferralPointsBodyReasonMin = 5;
+var adjustAdminReferralPointsBodyReasonMax = 500;
+var AdjustAdminReferralPointsBody = objectType({
+  "points": numberType(),
+  "reason": stringType().min(adjustAdminReferralPointsBodyReasonMin).max(adjustAdminReferralPointsBodyReasonMax)
+});
+var AdjustAdminReferralPointsResponse = objectType({
+  "available": numberType(),
+  "reserved": numberType(),
+  "used": numberType()
+});
+var getAdminPointDepositRequestsQueryPageDefault = 1;
+var GetAdminPointDepositRequestsQueryParams = objectType({
+  "status": enumType(["pending", "processing", "approved", "completed", "rejected"]).optional(),
+  "search": coerce.string().optional(),
+  "page": coerce.number().min(1).default(getAdminPointDepositRequestsQueryPageDefault)
+});
+var GetAdminPointDepositRequestsResponse = objectType({
+  "requests": arrayType(objectType({
+    "id": numberType(),
+    "reference": stringType(),
+    "oneXbetAccountId": stringType(),
+    "points": numberType(),
+    "amount": numberType(),
+    "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+    "rejectionReason": stringType().nullish(),
+    "createdAt": coerce.date(),
+    "updatedAt": coerce.date(),
+    "completedAt": coerce.date().nullish()
+  }).and(objectType({
+    "userId": numberType(),
+    "userDisplayId": stringType(),
+    "username": stringType()
+  }))),
+  "total": numberType(),
+  "page": numberType()
+});
+var GetAdminPointDepositRequestParams = objectType({
   "id": coerce.number()
 });
-var updateContestBodyIsActiveDefault = true;
-var UpdateContestBody = objectType({
-  "title": stringType(),
-  "description": stringType(),
-  "reward": stringType(),
-  "startDate": coerce.date(),
-  "endDate": coerce.date(),
-  "isActive": booleanType().default(updateContestBodyIsActiveDefault)
+var GetAdminPointDepositRequestResponse = objectType({
+  "request": objectType({
+    "id": numberType(),
+    "reference": stringType(),
+    "oneXbetAccountId": stringType(),
+    "points": numberType(),
+    "amount": numberType(),
+    "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+    "rejectionReason": stringType().nullish(),
+    "createdAt": coerce.date(),
+    "updatedAt": coerce.date(),
+    "completedAt": coerce.date().nullish()
+  }).and(objectType({
+    "userId": numberType(),
+    "userDisplayId": stringType(),
+    "username": stringType()
+  })),
+  "events": arrayType(objectType({
+    "id": numberType(),
+    "fromStatus": stringType().nullish(),
+    "toStatus": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+    "actorUsername": stringType().nullish(),
+    "note": stringType().nullish(),
+    "createdAt": coerce.date()
+  }))
 });
-var UpdateContestResponse = objectType({
+var UpdateAdminPointDepositRequestParams = objectType({
+  "id": coerce.number()
+});
+var updateAdminPointDepositRequestBodyReasonMax = 500;
+var UpdateAdminPointDepositRequestBody = objectType({
+  "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+  "reason": stringType().max(updateAdminPointDepositRequestBodyReasonMax).optional(),
+  "confirmActualCredit": booleanType().optional().describe("Must be true before marking a request completed.")
+});
+var UpdateAdminPointDepositRequestResponse = objectType({
   "id": numberType(),
-  "title": stringType(),
-  "description": stringType(),
-  "reward": stringType(),
-  "startDate": coerce.date(),
-  "endDate": coerce.date(),
-  "isActive": booleanType()
-});
+  "reference": stringType(),
+  "oneXbetAccountId": stringType(),
+  "points": numberType(),
+  "amount": numberType(),
+  "status": enumType(["pending", "processing", "approved", "completed", "rejected"]),
+  "rejectionReason": stringType().nullish(),
+  "createdAt": coerce.date(),
+  "updatedAt": coerce.date(),
+  "completedAt": coerce.date().nullish()
+}).and(objectType({
+  "userId": numberType(),
+  "userDisplayId": stringType(),
+  "username": stringType()
+}));
 var GetNotificationsResponse = objectType({
   "notifications": arrayType(objectType({
     "id": numberType(),
@@ -46774,8 +46937,8 @@ function haveSameKeys(left, right) {
   if (leftKeys.length !== rightKeys.length) {
     return false;
   }
-  for (const [index, key] of leftKeys.entries()) {
-    if (key !== rightKeys[index]) {
+  for (const [index2, key] of leftKeys.entries()) {
+    if (key !== rightKeys[index2]) {
       return false;
     }
   }
@@ -48375,6 +48538,9 @@ var Index = class {
     this.config = { ...config2, table };
   }
 };
+function index(name) {
+  return new IndexBuilderOn(false, name);
+}
 function uniqueIndex(name) {
   return new IndexBuilderOn(true, name);
 }
@@ -48878,6 +49044,11 @@ function mapRelationalRow(tablesConfig, tableConfig, row, buildQueryResultSelect
   return result;
 }
 
+// ../../node_modules/.pnpm/drizzle-orm@0.45.2_@opentelemetry+api@1.9.1_@types+pg@8.20.0_pg@8.22.0/node_modules/drizzle-orm/sql/functions/aggregate.js
+function count(expression) {
+  return sql`count(${expression || sql.raw("*")})`.mapWith(Number);
+}
+
 // ../../node_modules/.pnpm/drizzle-orm@0.45.2_@opentelemetry+api@1.9.1_@types+pg@8.20.0_pg@8.22.0/node_modules/drizzle-orm/pg-core/view-base.js
 var PgViewBase = class extends View {
   static [entityKind] = "PgViewBase";
@@ -49043,8 +49214,8 @@ var PgDialect = class {
       return void 0;
     }
     const joinsArray = [];
-    for (const [index, joinMeta] of joins.entries()) {
-      if (index === 0) {
+    for (const [index2, joinMeta] of joins.entries()) {
+      if (index2 === 0) {
         joinsArray.push(sql` `);
       }
       const table = joinMeta.table;
@@ -49071,7 +49242,7 @@ var PgDialect = class {
           sql`${sql.raw(joinMeta.joinType)} join${lateralSql} ${table}${onSql}`
         );
       }
-      if (index < joins.length - 1) {
+      if (index2 < joins.length - 1) {
         joinsArray.push(sql` `);
       }
     }
@@ -52384,13 +52555,13 @@ function construct(client, config2 = {}) {
   }
   const driver = new NodePgDriver(client, dialect, { logger: logger2, cache: config2.cache });
   const session = driver.createSession(schema);
-  const db2 = new NodePgDatabase(dialect, session, schema);
-  db2.$client = client;
-  db2.$cache = config2.cache;
-  if (db2.$cache) {
-    db2.$cache["invalidate"] = config2.cache?.onMutate;
+  const db3 = new NodePgDatabase(dialect, session, schema);
+  db3.$client = client;
+  db3.$cache = config2.cache;
+  if (db3.$cache) {
+    db3.$cache["invalidate"] = config2.cache?.onMutate;
   }
-  return db2;
+  return db3;
 }
 function drizzle(...params) {
   if (typeof params[0] === "string") {
@@ -52439,7 +52610,11 @@ __export(schema_exports, {
   notificationsTable: () => notificationsTable,
   paymentConfigTable: () => paymentConfigTable,
   pendingSpDepositsTable: () => pendingSpDepositsTable,
+  pointDepositRequestEventsTable: () => pointDepositRequestEventsTable,
+  pointDepositRequestsTable: () => pointDepositRequestsTable,
   promotionsTable: () => promotionsTable,
+  referralBalancesTable: () => referralBalancesTable,
+  referralPointsLedgerTable: () => referralPointsLedgerTable,
   sessionsTable: () => sessionsTable,
   usersTable: () => usersTable,
   vipPaymentsTable: () => vipPaymentsTable,
@@ -54957,11 +55132,11 @@ var $ZodDate = /* @__PURE__ */ $constructor("$ZodDate", (inst, def) => {
     return payload;
   };
 });
-function handleArrayResult(result, final, index) {
+function handleArrayResult(result, final, index2) {
   if (result.issues.length) {
-    final.issues.push(...prefixIssues(index, result.issues));
+    final.issues.push(...prefixIssues(index2, result.issues));
   }
-  final.value[index] = result.value;
+  final.value[index2] = result.value;
 }
 var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
   $ZodType.init(inst, def);
@@ -55345,14 +55520,14 @@ function mergeValues2(a, b) {
       return { valid: false, mergeErrorPath: [] };
     }
     const newArray = [];
-    for (let index = 0; index < a.length; index++) {
-      const itemA = a[index];
-      const itemB = b[index];
+    for (let index2 = 0; index2 < a.length; index2++) {
+      const itemA = a[index2];
+      const itemB = b[index2];
       const sharedValue = mergeValues2(itemA, itemB);
       if (!sharedValue.valid) {
         return {
           valid: false,
-          mergeErrorPath: [index, ...sharedValue.mergeErrorPath]
+          mergeErrorPath: [index2, ...sharedValue.mergeErrorPath]
         };
       }
       newArray.push(sharedValue.data);
@@ -55444,11 +55619,11 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
     return payload;
   };
 });
-function handleTupleResult(result, final, index) {
+function handleTupleResult(result, final, index2) {
   if (result.issues.length) {
-    final.issues.push(...prefixIssues(index, result.issues));
+    final.issues.push(...prefixIssues(index2, result.issues));
   }
-  final.value[index] = result.value;
+  final.value[index2] = result.value;
 }
 var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
   $ZodType.init(inst, def);
@@ -56281,8 +56456,8 @@ function az_default() {
 }
 
 // ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/locales/be.js
-function getBelarusianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getBelarusianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -59427,8 +59602,8 @@ function pt_default() {
 }
 
 // ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v4/locales/ru.js
-function getRussianPlural(count, one, few, many) {
-  const absCount = Math.abs(count);
+function getRussianPlural(count2, one, few, many) {
+  const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
   const lastTwoDigits = absCount % 100;
   if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
@@ -64111,6 +64286,77 @@ var insertChatMessageSchema = createInsertSchema(chatMessagesTable).omit({
   createdAt: true
 });
 
+// ../../lib/db/src/schema/referral_points.ts
+var referralBalancesTable = pgTable("referral_balances", {
+  userId: integer("user_id").primaryKey().references(() => usersTable.id, { onDelete: "restrict" }),
+  available: integer("available").notNull().default(0),
+  reserved: integer("reserved").notNull().default(0),
+  used: integer("used").notNull().default(0),
+  updatedAt: timestamp("updated_at").notNull().defaultNow()
+});
+var referralPointsLedgerTable = pgTable(
+  "referral_points_ledger",
+  {
+    id: serial("id").primaryKey(),
+    referrerId: integer("referrer_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+    referredUserId: integer("referred_user_id").references(() => usersTable.id, { onDelete: "set null" }),
+    depositId: integer("deposit_id").references(() => depositsTable.id, { onDelete: "restrict" }),
+    requestId: integer("request_id").references(() => pointDepositRequestsTable.id, { onDelete: "restrict" }),
+    eventType: text("event_type").notNull(),
+    availableDelta: integer("available_delta").notNull().default(0),
+    reservedDelta: integer("reserved_delta").notNull().default(0),
+    usedDelta: integer("used_delta").notNull().default(0),
+    depositAmount: numeric("deposit_amount", { precision: 12, scale: 2 }),
+    reference: text("reference"),
+    adminId: integer("admin_id").references(() => usersTable.id, { onDelete: "set null" }),
+    reason: text("reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex("referral_points_commission_deposit_unique").on(table.depositId).where(sql`${table.depositId} IS NOT NULL AND ${table.eventType} = 'commission'`),
+    uniqueIndex("referral_points_request_event_unique").on(table.requestId, table.eventType).where(sql`${table.requestId} IS NOT NULL`),
+    index("referral_points_referrer_created_idx").on(table.referrerId, table.createdAt)
+  ]
+);
+var pointDepositRequestsTable = pgTable(
+  "point_deposit_requests",
+  {
+    id: serial("id").primaryKey(),
+    reference: text("reference").notNull().unique(),
+    clientRequestId: text("client_request_id").notNull(),
+    userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+    oneXbetAccountId: text("one_xbet_account_id").notNull(),
+    points: integer("points").notNull(),
+    amount: integer("amount").notNull(),
+    status: text("status").notNull().default("pending"),
+    rejectionReason: text("rejection_reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+    completedAt: timestamp("completed_at")
+  },
+  (table) => [
+    uniqueIndex("point_deposit_requests_user_client_key_unique").on(
+      table.userId,
+      table.clientRequestId
+    ),
+    index("point_deposit_requests_status_created_idx").on(table.status, table.createdAt),
+    index("point_deposit_requests_user_created_idx").on(table.userId, table.createdAt)
+  ]
+);
+var pointDepositRequestEventsTable = pgTable(
+  "point_deposit_request_events",
+  {
+    id: serial("id").primaryKey(),
+    requestId: integer("request_id").notNull().references(() => pointDepositRequestsTable.id, { onDelete: "restrict" }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    actorUserId: integer("actor_user_id").references(() => usersTable.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [index("point_deposit_request_events_request_idx").on(table.requestId, table.createdAt)]
+);
+
 // ../../lib/db/src/index.ts
 var { Pool: Pool3 } = esm_default;
 if (!process.env.PG_URL) {
@@ -66477,6 +66723,56 @@ var profile_default = router3;
 
 // src/routes/deposits.ts
 var import_express4 = __toESM(require_express2(), 1);
+
+// src/lib/referralPointsRules.ts
+function calculateCommissionPoints(amount) {
+  const [wholePart = "0", fractionPart = ""] = amount.split(".");
+  const whole = wholePart.replace(/\D/g, "") || "0";
+  const fraction = fractionPart.replace(/\D/g, "").padEnd(2, "0").slice(0, 2);
+  const minorUnits = BigInt(whole) * 100n + BigInt(fraction || "0");
+  return Number(minorUnits / 10000n);
+}
+var pointRequestTransitions = {
+  pending: ["processing", "rejected"],
+  processing: ["approved", "completed", "rejected"],
+  approved: ["completed", "rejected"],
+  completed: [],
+  rejected: []
+};
+function canTransitionPointDepositRequest(from, to) {
+  return pointRequestTransitions[from]?.includes(to) ?? false;
+}
+
+// src/lib/referralPoints.ts
+async function lockReferralBalance(tx, userId) {
+  await tx.insert(referralBalancesTable).values({ userId }).onConflictDoNothing();
+  const [balance] = await tx.select().from(referralBalancesTable).where(eq(referralBalancesTable.userId, userId)).for("update");
+  if (!balance) throw new Error("REFERRAL_BALANCE_NOT_FOUND");
+  return balance;
+}
+async function changeReferralBalance(tx, userId, delta) {
+  const balance = await lockReferralBalance(tx, userId);
+  const next = {
+    available: balance.available + (delta.available ?? 0),
+    reserved: balance.reserved + (delta.reserved ?? 0),
+    used: balance.used + (delta.used ?? 0)
+  };
+  if (next.available < 0 || next.reserved < 0 || next.used < 0) {
+    throw new Error("REFERRAL_BALANCE_INSUFFICIENT");
+  }
+  const [updated] = await tx.update(referralBalancesTable).set({ ...next, updatedAt: /* @__PURE__ */ new Date() }).where(eq(referralBalancesTable.userId, userId)).returning();
+  return updated;
+}
+async function addInAppNotification(tx, userId, title, message) {
+  await tx.insert(notificationsTable).values({
+    userId,
+    title,
+    message,
+    isRead: false
+  });
+}
+
+// src/routes/deposits.ts
 var router4 = (0, import_express4.Router)();
 router4.get("/deposits", requireAuth, async (req, res) => {
   const params = GetDepositsQueryParams.safeParse(req.query);
@@ -66571,26 +66867,108 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const id = parseInt(rawId, 10);
-  const [deposit] = await db.update(depositsTable).set({ status: "validated", updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
-  if (!deposit) {
-    res.status(404).json({ error: "Deposit not found" });
-    return;
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [lockedDeposit] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
+      if (!lockedDeposit) throw new Error("DEPOSIT_NOT_FOUND");
+      if (lockedDeposit.status === "validated") {
+        return { deposit: lockedDeposit, changed: false, commission: 0, referrerId: null };
+      }
+      if (lockedDeposit.status !== "pending" && lockedDeposit.status !== "rejected") {
+        throw new Error("DEPOSIT_STATUS_NOT_APPROVABLE");
+      }
+      const [deposit] = await tx.update(depositsTable).set({ status: "validated", rejectionReason: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
+      const [owner] = await tx.select({ referredById: usersTable.referredById }).from(usersTable).where(eq(usersTable.id, deposit.userId));
+      let commission = 0;
+      let referrerId = null;
+      const [referrer] = owner?.referredById != null ? await tx.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, owner.referredById)) : [];
+      if (owner?.referredById != null && referrer) {
+        const points = calculateCommissionPoints(deposit.amount);
+        if (points > 0) {
+          const [ledgerEntry] = await tx.insert(referralPointsLedgerTable).values({
+            referrerId: owner.referredById,
+            referredUserId: deposit.userId,
+            depositId: deposit.id,
+            eventType: "commission",
+            availableDelta: points,
+            depositAmount: deposit.amount,
+            reference: deposit.referenceId ?? deposit.providerReference ?? `deposit-${deposit.id}`
+          }).onConflictDoNothing().returning();
+          if (ledgerEntry) {
+            await changeReferralBalance(tx, owner.referredById, { available: points });
+            await addInAppNotification(
+              tx,
+              owner.referredById,
+              "Nouveaux points de parrainage",
+              `Votre filleul a valid\xE9 un d\xE9p\xF4t de ${Number(deposit.amount).toLocaleString()} XOF. Vous gagnez ${points.toLocaleString()} points.`
+            );
+            commission = points;
+            referrerId = owner.referredById;
+          }
+        }
+      }
+      await addInAppNotification(
+        tx,
+        deposit.userId,
+        "\u2705 D\xE9p\xF4t valid\xE9",
+        `Votre d\xE9p\xF4t de ${Number(deposit.amount).toLocaleString()} XOF a \xE9t\xE9 valid\xE9.`
+      );
+      return { deposit, changed: true, commission, referrerId };
+    });
+    if (!result.changed) {
+      const [user2] = await db.select({ username: usersTable.username }).from(usersTable).where(eq(usersTable.id, result.deposit.userId));
+      res.json({
+        ...result.deposit,
+        amount: parseFloat(result.deposit.amount),
+        username: user2?.username,
+        commissionPoints: 0
+      });
+      return;
+    }
+    const [user] = await db.select({ username: usersTable.username, userId: usersTable.userId, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, result.deposit.userId));
+    tg.depositValidated({
+      username: user?.username ?? String(result.deposit.userId),
+      userId: user?.userId ?? String(result.deposit.userId),
+      amount: parseFloat(result.deposit.amount),
+      depositId: result.deposit.id
+    });
+    void sendPushNotification([user?.pushToken], {
+      title: "\u2705 D\xE9p\xF4t valid\xE9",
+      body: `Votre d\xE9p\xF4t de ${parseFloat(result.deposit.amount).toLocaleString()} XOF a \xE9t\xE9 valid\xE9.`,
+      data: { type: "deposit_validated", depositId: result.deposit.id }
+    });
+    if (result.commission > 0 && result.referrerId != null) {
+      const [referrer] = await db.select({ pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, result.referrerId));
+      void sendPushNotification([referrer?.pushToken], {
+        title: "Nouveaux points de parrainage",
+        body: `Vous avez gagn\xE9 ${result.commission.toLocaleString()} points apr\xE8s le d\xE9p\xF4t valid\xE9 de votre filleul.`,
+        data: { type: "referral_points_earned", depositId: result.deposit.id }
+      });
+    }
+    res.json({
+      ...result.deposit,
+      amount: parseFloat(result.deposit.amount),
+      username: user?.username,
+      commissionPoints: result.commission,
+      rejectionReason: null,
+      referenceId: result.deposit.referenceId ?? null,
+      screenshotUrl: result.deposit.screenshotUrl ?? null,
+      country: result.deposit.country ?? null,
+      internationalOperator: result.deposit.internationalOperator ?? null
+    });
+  } catch (error40) {
+    const message = error40 instanceof Error ? error40.message : "";
+    if (message === "DEPOSIT_NOT_FOUND") {
+      res.status(404).json({ error: "Deposit not found" });
+      return;
+    }
+    if (message === "DEPOSIT_STATUS_NOT_APPROVABLE") {
+      res.status(409).json({ error: "Ce d\xE9p\xF4t ne peut pas \xEAtre valid\xE9 dans son \xE9tat actuel." });
+      return;
+    }
+    logger.error({ error: error40, depositId: id }, "Failed to validate deposit with referral commission");
+    res.status(500).json({ error: "Impossible de valider le d\xE9p\xF4t." });
   }
-  const [user] = await db.select({ username: usersTable.username, userId: usersTable.userId, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, deposit.userId));
-  tg.depositValidated({
-    username: user?.username ?? String(deposit.userId),
-    userId: user?.userId ?? String(deposit.userId),
-    amount: parseFloat(deposit.amount),
-    depositId: deposit.id
-  });
-  sendPushNotification([user?.pushToken], {
-    title: "\u2705 D\xE9p\xF4t valid\xE9",
-    body: `Votre d\xE9p\xF4t de ${parseFloat(deposit.amount).toLocaleString()} XOF a \xE9t\xE9 valid\xE9.`,
-    data: { type: "deposit_validated", depositId: deposit.id }
-  });
-  db.insert(notificationsTable).values({ userId: deposit.userId, title: "\u2705 D\xE9p\xF4t valid\xE9", message: `Votre d\xE9p\xF4t de ${parseFloat(deposit.amount).toLocaleString()} XOF a \xE9t\xE9 valid\xE9.`, isRead: false }).catch(() => {
-  });
-  res.json({ ...deposit, amount: parseFloat(deposit.amount), username: user?.username, rejectionReason: null, referenceId: deposit.referenceId ?? null, screenshotUrl: deposit.screenshotUrl ?? null, country: deposit.country ?? null, internationalOperator: deposit.internationalOperator ?? null });
 });
 router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
@@ -66604,9 +66982,48 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [deposit] = await db.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
-  if (!deposit) {
-    res.status(404).json({ error: "Deposit not found" });
+  let rejectionResult;
+  try {
+    rejectionResult = await db.transaction(async (tx) => {
+      const [locked] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
+      if (!locked) throw new Error("DEPOSIT_NOT_FOUND");
+      if (locked.status === "rejected") return { deposit: locked, changed: false };
+      if (locked.status !== "pending") throw new Error("DEPOSIT_STATUS_NOT_REJECTABLE");
+      const [updated] = await tx.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
+      await addInAppNotification(
+        tx,
+        updated.userId,
+        "\u274C D\xE9p\xF4t rejet\xE9",
+        `Votre d\xE9p\xF4t de ${Number(updated.amount).toLocaleString()} XOF a \xE9t\xE9 rejet\xE9. Motif : ${parsed.data.reason}`
+      );
+      return { deposit: updated, changed: true };
+    });
+  } catch (error40) {
+    const message = error40 instanceof Error ? error40.message : "";
+    if (message === "DEPOSIT_NOT_FOUND") {
+      res.status(404).json({ error: "Deposit not found" });
+      return;
+    }
+    if (message === "DEPOSIT_STATUS_NOT_REJECTABLE") {
+      res.status(409).json({ error: "Seul un d\xE9p\xF4t en attente peut \xEAtre rejet\xE9." });
+      return;
+    }
+    logger.error({ error: error40, depositId: id }, "Failed to reject deposit");
+    res.status(500).json({ error: "Impossible de rejeter le d\xE9p\xF4t." });
+    return;
+  }
+  const { deposit, changed } = rejectionResult;
+  if (!changed) {
+    const [alreadyRejectedUser] = await db.select({ username: usersTable.username }).from(usersTable).where(eq(usersTable.id, deposit.userId));
+    res.json({
+      ...deposit,
+      amount: parseFloat(deposit.amount),
+      username: alreadyRejectedUser?.username,
+      referenceId: deposit.referenceId ?? null,
+      screenshotUrl: deposit.screenshotUrl ?? null,
+      country: deposit.country ?? null,
+      internationalOperator: deposit.internationalOperator ?? null
+    });
     return;
   }
   const [user] = await db.select({ username: usersTable.username, userId: usersTable.userId, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, deposit.userId));
@@ -66617,12 +67034,10 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
     depositId: deposit.id,
     reason: deposit.rejectionReason
   });
-  sendPushNotification([user?.pushToken], {
+  void sendPushNotification([user?.pushToken], {
     title: "\u274C D\xE9p\xF4t rejet\xE9",
     body: `Votre d\xE9p\xF4t de ${parseFloat(deposit.amount).toLocaleString()} XOF a \xE9t\xE9 rejet\xE9. Motif : ${parsed.data.reason}`,
     data: { type: "deposit_rejected", depositId: deposit.id }
-  });
-  db.insert(notificationsTable).values({ userId: deposit.userId, title: "\u274C D\xE9p\xF4t rejet\xE9", message: `Votre d\xE9p\xF4t de ${parseFloat(deposit.amount).toLocaleString()} XOF a \xE9t\xE9 rejet\xE9. Motif : ${parsed.data.reason}`, isRead: false }).catch(() => {
   });
   res.json({ ...deposit, amount: parseFloat(deposit.amount), username: user?.username, referenceId: deposit.referenceId ?? null, screenshotUrl: deposit.screenshotUrl ?? null, country: deposit.country ?? null, internationalOperator: deposit.internationalOperator ?? null });
 });
@@ -66636,6 +67051,10 @@ router4.delete("/deposits/:id", requireAuth, async (req, res) => {
   }
   if (!req.isAdmin) {
     res.status(403).json({ error: "R\xE9serv\xE9 aux administrateurs" });
+    return;
+  }
+  if (existing.status === "validated") {
+    res.status(409).json({ error: "Un d\xE9p\xF4t valid\xE9 est conserv\xE9 pour prot\xE9ger l\u2019historique et les points associ\xE9s." });
     return;
   }
   await db.delete(depositsTable).where(eq(depositsTable.id, id));
@@ -67011,104 +67430,673 @@ var promotions_default = router8;
 var import_express9 = __toESM(require_express2(), 1);
 var router9 = (0, import_express9.Router)();
 router9.get("/referrals", requireAuth, async (req, res) => {
-  const user = req.user;
-  const referrals = await db.select({ id: usersTable.id, username: usersTable.username, createdAt: usersTable.createdAt }).from(usersTable).where(eq(usersTable.referredById, user.id)).orderBy(desc(usersTable.createdAt));
-  let activeIds = /* @__PURE__ */ new Set();
-  if (referrals.length > 0) {
-    const rows = await db.selectDistinct({ userId: depositsTable.userId }).from(depositsTable).where(
-      and(
-        eq(depositsTable.status, "validated"),
-        inArray(depositsTable.userId, referrals.map((r) => r.id))
-      )
-    );
-    activeIds = new Set(rows.map((r) => r.userId));
+  try {
+    const user = req.user;
+    const referrals = await db.select({ id: usersTable.id, username: usersTable.username, createdAt: usersTable.createdAt }).from(usersTable).where(eq(usersTable.referredById, user.id)).orderBy(desc(usersTable.createdAt));
+    const childIds = referrals.map((referral) => referral.id);
+    const approvedDeposits = childIds.length ? await db.select({
+      userId: depositsTable.userId,
+      amount: depositsTable.amount
+    }).from(depositsTable).where(and(eq(depositsTable.status, "validated"), inArray(depositsTable.userId, childIds))) : [];
+    const approvedByChild = /* @__PURE__ */ new Map();
+    for (const deposit of approvedDeposits) {
+      approvedByChild.set(
+        deposit.userId,
+        (approvedByChild.get(deposit.userId) ?? 0) + Number(deposit.amount)
+      );
+    }
+    const ledgerRows = await db.select({
+      id: referralPointsLedgerTable.id,
+      eventType: referralPointsLedgerTable.eventType,
+      availableDelta: referralPointsLedgerTable.availableDelta,
+      reservedDelta: referralPointsLedgerTable.reservedDelta,
+      usedDelta: referralPointsLedgerTable.usedDelta,
+      referredUserId: referralPointsLedgerTable.referredUserId,
+      depositAmount: referralPointsLedgerTable.depositAmount,
+      reference: referralPointsLedgerTable.reference,
+      reason: referralPointsLedgerTable.reason,
+      createdAt: referralPointsLedgerTable.createdAt,
+      childUsername: usersTable.username
+    }).from(referralPointsLedgerTable).leftJoin(usersTable, eq(referralPointsLedgerTable.referredUserId, usersTable.id)).where(eq(referralPointsLedgerTable.referrerId, user.id)).orderBy(desc(referralPointsLedgerTable.createdAt)).limit(100);
+    const commissionTotals = await db.select({
+      referredUserId: referralPointsLedgerTable.referredUserId,
+      points: sql`coalesce(sum(${referralPointsLedgerTable.availableDelta}), 0)`
+    }).from(referralPointsLedgerTable).where(and(
+      eq(referralPointsLedgerTable.referrerId, user.id),
+      eq(referralPointsLedgerTable.eventType, "commission")
+    )).groupBy(referralPointsLedgerTable.referredUserId);
+    const commissionsByChild = /* @__PURE__ */ new Map();
+    for (const row of commissionTotals) {
+      if (row.referredUserId != null) {
+        commissionsByChild.set(
+          row.referredUserId,
+          Number(row.points)
+        );
+      }
+    }
+    const totalPointsEarned = commissionTotals.reduce((total, row) => total + Number(row.points), 0);
+    const [balance] = await db.select().from(referralBalancesTable).where(eq(referralBalancesTable.userId, user.id));
+    res.json({
+      referralCode: user.referralCode,
+      referralCount: referrals.length,
+      activeReferralCount: approvedByChild.size,
+      approvedDepositTotal: approvedByChild.size ? [...approvedByChild.values()].reduce((total, amount) => total + amount, 0) : 0,
+      totalPointsEarned,
+      balance: {
+        available: balance?.available ?? 0,
+        reserved: balance?.reserved ?? 0,
+        used: balance?.used ?? 0
+      },
+      referrals: referrals.map((referral) => ({
+        id: referral.id,
+        username: referral.username,
+        createdAt: referral.createdAt,
+        isActive: approvedByChild.has(referral.id),
+        approvedDepositTotal: approvedByChild.get(referral.id) ?? 0,
+        pointsEarned: commissionsByChild.get(referral.id) ?? 0
+      })),
+      history: ledgerRows.map((row) => ({
+        id: row.id,
+        eventType: row.eventType,
+        points: Math.abs(row.availableDelta || row.reservedDelta || row.usedDelta),
+        availableDelta: row.availableDelta,
+        reservedDelta: row.reservedDelta,
+        usedDelta: row.usedDelta,
+        childUsername: row.childUsername,
+        childUserId: row.referredUserId,
+        depositAmount: row.depositAmount == null ? null : Number(row.depositAmount),
+        reference: row.reference,
+        reason: row.reason,
+        createdAt: row.createdAt
+      }))
+    });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to load referral points");
+    res.status(500).json({ error: "Impossible de charger votre parrainage." });
   }
-  res.json({
-    referralCode: user.referralCode,
-    referralCount: referrals.length,
-    activeReferralCount: activeIds.size,
-    referrals: referrals.map((r) => ({
-      username: r.username,
-      createdAt: r.createdAt,
-      isActive: activeIds.has(r.id)
-    }))
-  });
 });
 var referrals_default = router9;
 
-// src/routes/contest.ts
+// src/routes/referral-point-requests.ts
+var import_node_crypto = require("node:crypto");
 var import_express10 = __toESM(require_express2(), 1);
 var router10 = (0, import_express10.Router)();
-router10.get("/contest/current", requireAuth, async (_req, res) => {
-  const [contest] = await db.select().from(contestsTable).where(eq(contestsTable.isActive, true)).orderBy(desc(contestsTable.createdAt)).limit(1);
-  res.json(contest ?? null);
+var publicRequest = (request) => ({
+  id: request.id,
+  reference: request.reference,
+  oneXbetAccountId: request.oneXbetAccountId,
+  points: request.points,
+  amount: request.amount,
+  status: request.status,
+  rejectionReason: request.rejectionReason,
+  createdAt: request.createdAt,
+  updatedAt: request.updatedAt,
+  completedAt: request.completedAt
 });
-router10.get("/contest/leaderboard", requireAuth, async (_req, res) => {
-  const [allUsers, validatedDepositors] = await Promise.all([
-    db.select({
-      id: usersTable.id,
-      username: usersTable.username,
-      userId: usersTable.userId,
-      referredById: usersTable.referredById
-    }).from(usersTable),
-    db.selectDistinct({ userId: depositsTable.userId }).from(depositsTable).where(eq(depositsTable.status, "validated"))
-  ]);
-  const activeDepositorIds = new Set(validatedDepositors.map((d) => d.userId));
-  const referralCounts = {};
-  for (const user of allUsers) {
-    if (user.referredById != null && activeDepositorIds.has(user.id)) {
-      referralCounts[user.referredById] = (referralCounts[user.referredById] ?? 0) + 1;
+router10.get("/referral-deposit-requests", requireAuth, async (req, res) => {
+  try {
+    const rows = await db.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, req.userId)).orderBy(desc(pointDepositRequestsTable.createdAt)).limit(50);
+    res.json({ requests: rows.map(publicRequest) });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to load point deposit requests");
+    res.status(500).json({ error: "Impossible de charger vos demandes." });
+  }
+});
+router10.post("/referral-deposit-requests", requireAuth, async (req, res) => {
+  const parsed = CreatePointDepositRequestBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const { clientRequestId, oneXbetAccountId, points } = parsed.data;
+  if (!oneXbetAccountId.trim() || /[\u0000-\u001f]/.test(oneXbetAccountId)) {
+    res.status(400).json({ error: "L\u2019identifiant 1XBET est invalide." });
+    return;
+  }
+  try {
+    const result = await db.transaction(async (tx) => {
+      const [existing] = await tx.select().from(pointDepositRequestsTable).where(and(
+        eq(pointDepositRequestsTable.userId, req.userId),
+        eq(pointDepositRequestsTable.clientRequestId, clientRequestId)
+      ));
+      if (existing) {
+        if (existing.points !== points || existing.oneXbetAccountId !== oneXbetAccountId.trim()) {
+          throw new Error("IDEMPOTENCY_KEY_REUSED");
+        }
+        return { request: existing, duplicate: true, adminIds: [] };
+      }
+      const balance = await lockReferralBalance(tx, req.userId);
+      const [afterLock] = await tx.select().from(pointDepositRequestsTable).where(and(
+        eq(pointDepositRequestsTable.userId, req.userId),
+        eq(pointDepositRequestsTable.clientRequestId, clientRequestId)
+      ));
+      if (afterLock) {
+        if (afterLock.points !== points || afterLock.oneXbetAccountId !== oneXbetAccountId.trim()) {
+          throw new Error("IDEMPOTENCY_KEY_REUSED");
+        }
+        return { request: afterLock, duplicate: true, adminIds: [] };
+      }
+      if (balance.available < points) throw new Error("INSUFFICIENT_POINTS");
+      const reference = `PTS-${Date.now().toString(36).toUpperCase()}-${(0, import_node_crypto.randomUUID)().slice(0, 8).toUpperCase()}`;
+      const [request] = await tx.insert(pointDepositRequestsTable).values({
+        reference,
+        clientRequestId,
+        userId: req.userId,
+        oneXbetAccountId: oneXbetAccountId.trim(),
+        points,
+        amount: points,
+        status: "pending"
+      }).returning();
+      await tx.insert(pointDepositRequestEventsTable).values({
+        requestId: request.id,
+        fromStatus: null,
+        toStatus: "pending",
+        actorUserId: req.userId,
+        note: "Demande cr\xE9\xE9e par l\u2019utilisateur."
+      });
+      await tx.insert(referralPointsLedgerTable).values({
+        referrerId: req.userId,
+        requestId: request.id,
+        eventType: "reserve",
+        availableDelta: -points,
+        reservedDelta: points,
+        reference
+      });
+      await changeReferralBalance(tx, req.userId, {
+        available: -points,
+        reserved: points
+      });
+      await addInAppNotification(
+        tx,
+        req.userId,
+        "Demande de d\xE9p\xF4t re\xE7ue",
+        `${points.toLocaleString()} points sont r\xE9serv\xE9s pour votre d\xE9p\xF4t 1XBET (${reference}).`
+      );
+      const admins = await tx.select({ id: usersTable.id }).from(usersTable).where(and(eq(usersTable.isAdmin, true), eq(usersTable.isBanned, false)));
+      if (admins.length) {
+        await tx.insert(notificationsTable).values(admins.map((admin) => ({
+          userId: admin.id,
+          title: "Demande de d\xE9p\xF4t avec points",
+          message: `Nouvelle demande ${reference} de ${points.toLocaleString()} XOF \xE0 cr\xE9diter sur 1XBET.`,
+          isRead: false
+        })));
+      }
+      return { request, duplicate: false, adminIds: admins.map((admin) => admin.id) };
+    });
+    if (!result.duplicate) {
+      const [user] = await db.select({ pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, req.userId));
+      const admins = result.adminIds.length ? await db.select({ pushToken: usersTable.pushToken }).from(usersTable).where(and(eq(usersTable.isAdmin, true), eq(usersTable.isBanned, false))) : [];
+      void sendPushNotification([user?.pushToken], {
+        title: "Demande de d\xE9p\xF4t re\xE7ue",
+        body: `${points.toLocaleString()} points sont r\xE9serv\xE9s. R\xE9f\xE9rence : ${result.request.reference}.`,
+        data: { type: "point_deposit_request", requestId: result.request.id }
+      });
+      void sendPushNotification(admins.map((admin) => admin.pushToken), {
+        title: "Demande de d\xE9p\xF4t avec points",
+        body: `Nouvelle demande de ${points.toLocaleString()} XOF (${result.request.reference}).`,
+        data: { type: "new_point_deposit_request", requestId: result.request.id }
+      });
     }
+    res.status(result.duplicate ? 200 : 201).json(publicRequest(result.request));
+  } catch (error40) {
+    const message = error40 instanceof Error ? error40.message : "";
+    if (message === "INSUFFICIENT_POINTS") {
+      res.status(409).json({ error: "Votre solde disponible est insuffisant." });
+      return;
+    }
+    if (message === "IDEMPOTENCY_KEY_REUSED") {
+      res.status(409).json({ error: "Cette demande a d\xE9j\xE0 \xE9t\xE9 envoy\xE9e avec des informations diff\xE9rentes." });
+      return;
+    }
+    logger.error({ error: error40 }, "Failed to create point deposit request");
+    res.status(500).json({ error: "Impossible d\u2019envoyer la demande pour le moment." });
   }
-  const usersWithCounts = allUsers.filter((u) => (referralCounts[u.id] ?? 0) > 0).map((u) => ({
-    username: u.username,
-    userId: u.userId,
-    referralCount: referralCounts[u.id] ?? 0
-  })).sort((a, b) => b.referralCount - a.referralCount).slice(0, 10).map((u, i) => ({ rank: i + 1, ...u }));
-  const [activeContest] = await db.select().from(contestsTable).where(eq(contestsTable.isActive, true)).orderBy(desc(contestsTable.createdAt)).limit(1);
-  res.json({
-    entries: usersWithCounts,
-    contestEndsAt: activeContest?.endDate ?? null
-  });
 });
-router10.post("/contest", requireAuth, async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return;
-  }
-  const parsed = CreateContestBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const [contest] = await db.insert(contestsTable).values(parsed.data).returning();
-  res.status(201).json(contest);
-});
-router10.put("/contest/:id", requireAuth, async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return;
-  }
-  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const parsed = CreateContestBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const [contest] = await db.update(contestsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(contestsTable.id, id)).returning();
-  if (!contest) {
-    res.status(404).json({ error: "Contest not found" });
-    return;
-  }
-  res.json(contest);
-});
-var contest_default = router10;
+var referral_point_requests_default = router10;
 
-// src/routes/notifications.ts
+// src/routes/admin-referral-points.ts
 var import_express11 = __toESM(require_express2(), 1);
 var router11 = (0, import_express11.Router)();
-router11.get("/notifications", requireAuth, async (req, res) => {
+var PAGE_SIZE = 20;
+function adminOnly(req, res) {
+  if (req.isAdmin) return true;
+  res.status(403).json({ error: "Admin access required" });
+  return false;
+}
+async function buildReferralSummary(userIds) {
+  if (userIds.length === 0) return [];
+  const [users, referrals, balances, commissions] = await Promise.all([
+    db.select({ id: usersTable.id, userId: usersTable.userId, username: usersTable.username }).from(usersTable).where(inArray(usersTable.id, userIds)),
+    db.select({ id: usersTable.id, referredById: usersTable.referredById }).from(usersTable).where(inArray(usersTable.referredById, userIds)),
+    db.select().from(referralBalancesTable).where(inArray(referralBalancesTable.userId, userIds)),
+    db.select({
+      referrerId: referralPointsLedgerTable.referrerId,
+      points: referralPointsLedgerTable.availableDelta
+    }).from(referralPointsLedgerTable).where(and(
+      inArray(referralPointsLedgerTable.referrerId, userIds),
+      eq(referralPointsLedgerTable.eventType, "commission")
+    ))
+  ]);
+  const childrenByReferrer = /* @__PURE__ */ new Map();
+  for (const referral of referrals) {
+    if (referral.referredById == null) continue;
+    const children = childrenByReferrer.get(referral.referredById) ?? [];
+    children.push(referral.id);
+    childrenByReferrer.set(referral.referredById, children);
+  }
+  const childIds = [...new Set([...childrenByReferrer.values()].flat())];
+  const deposits = childIds.length ? await db.select({ userId: depositsTable.userId, amount: depositsTable.amount }).from(depositsTable).where(and(
+    eq(depositsTable.status, "validated"),
+    inArray(depositsTable.userId, childIds)
+  )) : [];
+  const approvedByChild = /* @__PURE__ */ new Map();
+  for (const deposit of deposits) {
+    approvedByChild.set(
+      deposit.userId,
+      (approvedByChild.get(deposit.userId) ?? 0) + Number(deposit.amount)
+    );
+  }
+  const balanceByUser = new Map(balances.map((balance) => [balance.userId, balance]));
+  const commissionByUser = /* @__PURE__ */ new Map();
+  for (const row of commissions) {
+    commissionByUser.set(
+      row.referrerId,
+      (commissionByUser.get(row.referrerId) ?? 0) + row.points
+    );
+  }
+  return users.map((user) => {
+    const children = childrenByReferrer.get(user.id) ?? [];
+    const activeChildren = children.filter((childId) => approvedByChild.has(childId));
+    const balance = balanceByUser.get(user.id);
+    return {
+      id: user.id,
+      userId: user.userId,
+      username: user.username,
+      referralCount: children.length,
+      activeReferralCount: activeChildren.length,
+      approvedDepositTotal: children.reduce(
+        (total, childId) => total + (approvedByChild.get(childId) ?? 0),
+        0
+      ),
+      totalPointsEarned: commissionByUser.get(user.id) ?? 0,
+      balance: {
+        available: balance?.available ?? 0,
+        reserved: balance?.reserved ?? 0,
+        used: balance?.used ?? 0
+      }
+    };
+  });
+}
+async function getPointHistory(userId) {
+  const rows = await db.select({
+    id: referralPointsLedgerTable.id,
+    eventType: referralPointsLedgerTable.eventType,
+    availableDelta: referralPointsLedgerTable.availableDelta,
+    reservedDelta: referralPointsLedgerTable.reservedDelta,
+    usedDelta: referralPointsLedgerTable.usedDelta,
+    referredUserId: referralPointsLedgerTable.referredUserId,
+    depositAmount: referralPointsLedgerTable.depositAmount,
+    reference: referralPointsLedgerTable.reference,
+    reason: referralPointsLedgerTable.reason,
+    createdAt: referralPointsLedgerTable.createdAt,
+    childUsername: usersTable.username
+  }).from(referralPointsLedgerTable).leftJoin(usersTable, eq(referralPointsLedgerTable.referredUserId, usersTable.id)).where(eq(referralPointsLedgerTable.referrerId, userId)).orderBy(desc(referralPointsLedgerTable.createdAt)).limit(200);
+  return rows.map((row) => ({
+    id: row.id,
+    eventType: row.eventType,
+    points: Math.abs(row.availableDelta || row.reservedDelta || row.usedDelta),
+    availableDelta: row.availableDelta,
+    reservedDelta: row.reservedDelta,
+    usedDelta: row.usedDelta,
+    childUsername: row.childUsername,
+    childUserId: row.referredUserId,
+    depositAmount: row.depositAmount == null ? null : Number(row.depositAmount),
+    reference: row.reference,
+    reason: row.reason,
+    createdAt: row.createdAt
+  }));
+}
+async function getReferralRecords(userId) {
+  const referrals = await db.select({ id: usersTable.id, username: usersTable.username, createdAt: usersTable.createdAt }).from(usersTable).where(eq(usersTable.referredById, userId)).orderBy(desc(usersTable.createdAt));
+  const ids = referrals.map((referral) => referral.id);
+  const deposits = ids.length ? await db.select({ userId: depositsTable.userId, amount: depositsTable.amount }).from(depositsTable).where(and(eq(depositsTable.status, "validated"), inArray(depositsTable.userId, ids))) : [];
+  const amounts = /* @__PURE__ */ new Map();
+  for (const deposit of deposits) {
+    amounts.set(deposit.userId, (amounts.get(deposit.userId) ?? 0) + Number(deposit.amount));
+  }
+  const commissions = await db.select({
+    referredUserId: referralPointsLedgerTable.referredUserId,
+    points: referralPointsLedgerTable.availableDelta
+  }).from(referralPointsLedgerTable).where(and(
+    eq(referralPointsLedgerTable.referrerId, userId),
+    eq(referralPointsLedgerTable.eventType, "commission")
+  ));
+  const earned = /* @__PURE__ */ new Map();
+  for (const row of commissions) {
+    if (row.referredUserId == null) continue;
+    earned.set(row.referredUserId, (earned.get(row.referredUserId) ?? 0) + row.points);
+  }
+  return referrals.map((referral) => ({
+    id: referral.id,
+    username: referral.username,
+    createdAt: referral.createdAt,
+    isActive: amounts.has(referral.id),
+    approvedDepositTotal: amounts.get(referral.id) ?? 0,
+    pointsEarned: earned.get(referral.id) ?? 0
+  }));
+}
+function adminRequest(request, user) {
+  return {
+    id: request.id,
+    reference: request.reference,
+    oneXbetAccountId: request.oneXbetAccountId,
+    points: request.points,
+    amount: request.amount,
+    status: request.status,
+    rejectionReason: request.rejectionReason,
+    createdAt: request.createdAt,
+    updatedAt: request.updatedAt,
+    completedAt: request.completedAt,
+    userId: user.id,
+    userDisplayId: user.userId,
+    username: user.username
+  };
+}
+router11.get("/admin/referral-points", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const parsed = GetAdminReferralPointsQueryParams.safeParse(req.query);
+  const page = parsed.success ? parsed.data.page ?? 1 : 1;
+  const search = parsed.success ? parsed.data.search?.trim() : void 0;
+  try {
+    const candidateRows = search ? await db.select({ id: usersTable.id }).from(usersTable).where(or(
+      ilike(usersTable.username, `%${search}%`),
+      ilike(usersTable.userId, `%${search}%`),
+      ilike(usersTable.referralCode, `%${search}%`)
+    )) : await Promise.all([
+      db.selectDistinct({ id: usersTable.referredById }).from(usersTable).where(isNotNull(usersTable.referredById)),
+      db.selectDistinct({ id: referralPointsLedgerTable.referrerId }).from(referralPointsLedgerTable),
+      db.selectDistinct({ id: referralBalancesTable.userId }).from(referralBalancesTable)
+    ]).then(
+      ([referrers, ledgers, balances]) => [...referrers, ...ledgers, ...balances].map((row) => ({ id: row.id }))
+    );
+    const ids = [...new Set(candidateRows.map((row) => row.id).filter((id) => id != null))];
+    const summaries = await buildReferralSummary(ids);
+    summaries.sort((a, b) => b.totalPointsEarned - a.totalPointsEarned || a.username.localeCompare(b.username));
+    const offset = (page - 1) * PAGE_SIZE;
+    res.json({ items: summaries.slice(offset, offset + PAGE_SIZE), total: summaries.length, page });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to load admin referral points");
+    res.status(500).json({ error: "Impossible de charger les comptes de parrainage." });
+  }
+});
+router11.get("/admin/referral-points/:userId", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const userId = Number(req.params.userId);
+  if (!Number.isInteger(userId) || userId <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+  try {
+    const [summary] = await buildReferralSummary([userId]);
+    if (!summary) {
+      res.status(404).json({ error: "Utilisateur introuvable." });
+      return;
+    }
+    const [referrals, history] = await Promise.all([
+      getReferralRecords(userId),
+      getPointHistory(userId)
+    ]);
+    res.json({ summary, referrals, history });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to load referral point details");
+    res.status(500).json({ error: "Impossible de charger le d\xE9tail du parrainage." });
+  }
+});
+router11.post("/admin/referral-points/:userId/adjust", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const userId = Number(req.params.userId);
+  if (!Number.isInteger(userId) || userId <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+  const parsed = AdjustAdminReferralPointsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const reason = parsed.data.reason.trim();
+  if (parsed.data.points === 0 || reason.length < 5) {
+    res.status(400).json({ error: "Le montant et un motif d\xE9taill\xE9 sont obligatoires." });
+    return;
+  }
+  try {
+    const balance = await db.transaction(async (tx) => {
+      const [user2] = await tx.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, userId));
+      if (!user2) throw new Error("USER_NOT_FOUND");
+      const updated = await changeReferralBalance(tx, userId, { available: parsed.data.points });
+      await tx.insert(referralPointsLedgerTable).values({
+        referrerId: userId,
+        eventType: "adjustment",
+        availableDelta: parsed.data.points,
+        adminId: req.userId,
+        reason
+      });
+      await addInAppNotification(
+        tx,
+        userId,
+        "Mise \xE0 jour de vos points",
+        `${Math.abs(parsed.data.points).toLocaleString()} points ${parsed.data.points > 0 ? "ajout\xE9s" : "retir\xE9s"}. Motif : ${reason}`
+      );
+      return updated;
+    });
+    const [user] = await db.select({ pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, userId));
+    void sendPushNotification([user?.pushToken], {
+      title: "Mise \xE0 jour de vos points",
+      body: `${Math.abs(parsed.data.points).toLocaleString()} points ${parsed.data.points > 0 ? "ajout\xE9s" : "retir\xE9s"}.`,
+      data: { type: "referral_points_adjustment" }
+    });
+    res.json({ available: balance.available, reserved: balance.reserved, used: balance.used });
+  } catch (error40) {
+    const message = error40 instanceof Error ? error40.message : "";
+    if (message === "REFERRAL_BALANCE_INSUFFICIENT") {
+      res.status(409).json({ error: "Le solde disponible ne permet pas ce retrait de points." });
+      return;
+    }
+    if (message === "USER_NOT_FOUND") {
+      res.status(404).json({ error: "Utilisateur introuvable." });
+      return;
+    }
+    logger.error({ error: error40 }, "Failed to adjust referral points");
+    res.status(500).json({ error: "Impossible de modifier le solde." });
+  }
+});
+router11.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const parsed = GetAdminPointDepositRequestsQueryParams.safeParse(req.query);
+  const page = parsed.success ? parsed.data.page ?? 1 : 1;
+  const status = parsed.success ? parsed.data.status : void 0;
+  const search = parsed.success ? parsed.data.search?.trim() : void 0;
+  try {
+    const conditions = [];
+    if (status) conditions.push(eq(pointDepositRequestsTable.status, status));
+    if (search) {
+      conditions.push(or(
+        ilike(pointDepositRequestsTable.reference, `%${search}%`),
+        ilike(pointDepositRequestsTable.oneXbetAccountId, `%${search}%`),
+        ilike(usersTable.username, `%${search}%`),
+        ilike(usersTable.userId, `%${search}%`)
+      ));
+    }
+    const where = conditions.length ? and(...conditions) : void 0;
+    const rows = await db.select({ request: pointDepositRequestsTable, user: {
+      id: usersTable.id,
+      userId: usersTable.userId,
+      username: usersTable.username
+    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(where).orderBy(desc(pointDepositRequestsTable.createdAt)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE);
+    const [countRow] = await db.select({ total: count() }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(where);
+    res.json({
+      requests: rows.map(({ request, user }) => adminRequest(request, user)),
+      total: Number(countRow?.total ?? 0),
+      page
+    });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to list point deposit requests");
+    res.status(500).json({ error: "Impossible de charger les demandes de d\xE9p\xF4t." });
+  }
+});
+router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+  try {
+    const [row] = await db.select({ request: pointDepositRequestsTable, user: {
+      id: usersTable.id,
+      userId: usersTable.userId,
+      username: usersTable.username
+    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(eq(pointDepositRequestsTable.id, id));
+    if (!row) {
+      res.status(404).json({ error: "Demande introuvable." });
+      return;
+    }
+    const events = await db.select().from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.requestId, id)).orderBy(desc(pointDepositRequestEventsTable.createdAt));
+    const actorIds = [...new Set(events.map((event) => event.actorUserId).filter((value) => value != null))];
+    const actors = actorIds.length ? await db.select({ id: usersTable.id, username: usersTable.username }).from(usersTable).where(inArray(usersTable.id, actorIds)) : [];
+    const actorNames = new Map(actors.map((actor) => [actor.id, actor.username]));
+    res.json({
+      request: adminRequest(row.request, row.user),
+      events: events.map((event) => ({
+        id: event.id,
+        fromStatus: event.fromStatus,
+        toStatus: event.toStatus,
+        actorUsername: event.actorUserId == null ? null : actorNames.get(event.actorUserId) ?? null,
+        note: event.note,
+        createdAt: event.createdAt
+      }))
+    });
+  } catch (error40) {
+    logger.error({ error: error40 }, "Failed to load point deposit request details");
+    res.status(500).json({ error: "Impossible de charger le d\xE9tail de la demande." });
+  }
+});
+router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
+  if (!adminOnly(req, res)) return;
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+  const parsed = UpdateAdminPointDepositRequestBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const reason = parsed.data.reason?.trim() ?? "";
+  if (parsed.data.status === "rejected" && reason.length < 5) {
+    res.status(400).json({ error: "Un motif d\xE9taill\xE9 est obligatoire pour rejeter la demande." });
+    return;
+  }
+  if (parsed.data.status === "completed" && parsed.data.confirmActualCredit !== true) {
+    res.status(400).json({ error: "Confirmez que le cr\xE9dit 1XBET a r\xE9ellement \xE9t\xE9 effectu\xE9." });
+    return;
+  }
+  try {
+    const outcome = await db.transaction(async (tx) => {
+      const [request] = await tx.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.id, id)).for("update");
+      if (!request) throw new Error("REQUEST_NOT_FOUND");
+      if (request.status === parsed.data.status) return { request, changed: false };
+      if (!canTransitionPointDepositRequest(request.status, parsed.data.status)) {
+        throw new Error("INVALID_REQUEST_TRANSITION");
+      }
+      if (parsed.data.status === "completed") {
+        await changeReferralBalance(tx, request.userId, {
+          reserved: -request.points,
+          used: request.points
+        });
+        await tx.insert(referralPointsLedgerTable).values({
+          referrerId: request.userId,
+          requestId: request.id,
+          eventType: "spend",
+          reservedDelta: -request.points,
+          usedDelta: request.points,
+          reference: request.reference,
+          adminId: req.userId,
+          reason: "D\xE9p\xF4t 1XBET cr\xE9dit\xE9 apr\xE8s v\xE9rification r\xE9elle."
+        });
+      } else if (parsed.data.status === "rejected") {
+        await changeReferralBalance(tx, request.userId, {
+          available: request.points,
+          reserved: -request.points
+        });
+        await tx.insert(referralPointsLedgerTable).values({
+          referrerId: request.userId,
+          requestId: request.id,
+          eventType: "release",
+          availableDelta: request.points,
+          reservedDelta: -request.points,
+          reference: request.reference,
+          adminId: req.userId,
+          reason
+        });
+      }
+      const [updated] = await tx.update(pointDepositRequestsTable).set({
+        status: parsed.data.status,
+        rejectionReason: parsed.data.status === "rejected" ? reason : null,
+        updatedAt: /* @__PURE__ */ new Date(),
+        completedAt: parsed.data.status === "completed" ? /* @__PURE__ */ new Date() : null
+      }).where(eq(pointDepositRequestsTable.id, request.id)).returning();
+      await tx.insert(pointDepositRequestEventsTable).values({
+        requestId: request.id,
+        fromStatus: request.status,
+        toStatus: parsed.data.status,
+        actorUserId: req.userId,
+        note: parsed.data.status === "rejected" ? reason : parsed.data.status === "completed" ? "Cr\xE9dit 1XBET confirm\xE9 par l\u2019administrateur." : reason || null
+      });
+      const notification = parsed.data.status === "processing" ? ["Demande en traitement", `Votre demande ${request.reference} est en cours de traitement. Vos points restent r\xE9serv\xE9s.`] : parsed.data.status === "approved" ? ["Demande approuv\xE9e", `Votre demande ${request.reference} est accept\xE9e et attend le cr\xE9dit r\xE9el sur 1XBET.`] : parsed.data.status === "completed" ? ["D\xE9p\xF4t 1XBET effectu\xE9", `${request.amount.toLocaleString()} XOF ont \xE9t\xE9 cr\xE9dit\xE9s sur votre compte 1XBET (${request.reference}).`] : ["Demande rejet\xE9e", `${request.points.toLocaleString()} points ont \xE9t\xE9 rendus \xE0 votre solde. Motif : ${reason}`];
+      await addInAppNotification(tx, request.userId, notification[0], notification[1]);
+      return { request: updated, changed: true };
+    });
+    const [user] = await db.select({ id: usersTable.id, userId: usersTable.userId, username: usersTable.username, pushToken: usersTable.pushToken }).from(usersTable).where(eq(usersTable.id, outcome.request.userId));
+    if (outcome.changed) {
+      const title = parsed.data.status === "processing" ? "Demande en traitement" : parsed.data.status === "approved" ? "Demande approuv\xE9e" : parsed.data.status === "completed" ? "D\xE9p\xF4t 1XBET effectu\xE9" : "Demande rejet\xE9e";
+      const body = parsed.data.status === "completed" ? `${outcome.request.amount.toLocaleString()} XOF ont \xE9t\xE9 cr\xE9dit\xE9s sur votre compte 1XBET.` : parsed.data.status === "rejected" ? `${outcome.request.points.toLocaleString()} points ont \xE9t\xE9 rendus \xE0 votre solde.` : `Votre demande ${outcome.request.reference} a \xE9t\xE9 mise \xE0 jour.`;
+      void sendPushNotification([user?.pushToken], {
+        title,
+        body,
+        data: { type: "point_deposit_request_status", requestId: id, status: parsed.data.status }
+      });
+    }
+    if (!user) {
+      res.status(404).json({ error: "Utilisateur introuvable." });
+      return;
+    }
+    res.json(adminRequest(outcome.request, user));
+  } catch (error40) {
+    const message = error40 instanceof Error ? error40.message : "";
+    if (message === "REQUEST_NOT_FOUND") {
+      res.status(404).json({ error: "Demande introuvable." });
+      return;
+    }
+    if (message === "INVALID_REQUEST_TRANSITION") {
+      res.status(409).json({ error: "Cette transition de statut n\u2019est pas autoris\xE9e." });
+      return;
+    }
+    if (message === "REFERRAL_BALANCE_INSUFFICIENT") {
+      res.status(409).json({ error: "Le solde r\xE9serv\xE9 de cette demande est incoh\xE9rent." });
+      return;
+    }
+    logger.error({ error: error40 }, "Failed to update point deposit request");
+    res.status(500).json({ error: "Impossible de mettre \xE0 jour la demande." });
+  }
+});
+var admin_referral_points_default = router11;
+
+// src/routes/notifications.ts
+var import_express12 = __toESM(require_express2(), 1);
+var router12 = (0, import_express12.Router)();
+router12.get("/notifications", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(notificationsTable).where(or(eq(notificationsTable.userId, userId), eq(notificationsTable.userId, -1))).orderBy(desc(notificationsTable.createdAt)).limit(50);
@@ -67136,7 +68124,7 @@ router11.get("/notifications", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }
 });
-router11.patch("/notifications/:id/read", requireAuth, async (req, res) => {
+router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const notifId = parseInt(req.params.id, 10);
@@ -67162,7 +68150,7 @@ router11.patch("/notifications/:id/read", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark notification as read" });
   }
 });
-router11.patch("/notifications/read-all", requireAuth, async (req, res) => {
+router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     await db.update(notificationsTable).set({ isRead: true }).where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.isRead, false)));
@@ -67188,7 +68176,7 @@ router11.patch("/notifications/read-all", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark all as read" });
   }
 });
-router11.delete("/notifications/:id", requireAuth, async (req, res) => {
+router12.delete("/notifications/:id", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -67210,7 +68198,7 @@ router11.delete("/notifications/:id", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to delete notification" });
   }
 });
-router11.get("/push/vapid-public-key", (_req, res) => {
+router12.get("/push/vapid-public-key", (_req, res) => {
   const publicKey = process.env["VAPID_PUBLIC_KEY"];
   if (!publicKey) {
     res.status(503).json({ error: "Push notifications not configured" });
@@ -67218,7 +68206,7 @@ router11.get("/push/vapid-public-key", (_req, res) => {
   }
   res.json({ publicKey });
 });
-router11.post("/push-token", requireAuth, async (req, res) => {
+router12.post("/push-token", requireAuth, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token || typeof token !== "string") {
@@ -67231,7 +68219,7 @@ router11.post("/push-token", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to save push token" });
   }
 });
-router11.post("/notifications/broadcast", requireAuth, async (req, res) => {
+router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -67254,12 +68242,12 @@ router11.post("/notifications/broadcast", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to broadcast notification" });
   }
 });
-var notifications_default = router11;
+var notifications_default = router12;
 
 // src/routes/admin.ts
-var import_express12 = __toESM(require_express2(), 1);
-var router12 = (0, import_express12.Router)();
-router12.get("/admin/stats", requireAuth, async (req, res) => {
+var import_express13 = __toESM(require_express2(), 1);
+var router13 = (0, import_express13.Router)();
+router13.get("/admin/stats", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67292,7 +68280,7 @@ router12.get("/admin/stats", requireAuth, async (req, res) => {
     totalReferrals
   });
 });
-router12.get("/admin/users", requireAuth, async (req, res) => {
+router13.get("/admin/users", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67337,7 +68325,7 @@ router12.get("/admin/users", requireAuth, async (req, res) => {
     limit
   });
 });
-router12.put("/admin/users/:id", requireAuth, async (req, res) => {
+router13.put("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67391,7 +68379,7 @@ router12.put("/admin/users/:id", requireAuth, async (req, res) => {
     createdAt: user.createdAt
   });
 });
-router12.delete("/admin/users/:id", requireAuth, async (req, res) => {
+router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67405,6 +68393,23 @@ router12.delete("/admin/users/:id", requireAuth, async (req, res) => {
     res.status(400).json({ error: "Vous ne pouvez pas supprimer votre propre compte." });
     return;
   }
+  const [balance, request, ledger, requestEvent, referredUsers] = await Promise.all([
+    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id)).limit(1),
+    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id)).limit(1),
+    db.select({ id: referralPointsLedgerTable.id }).from(referralPointsLedgerTable).where(or(
+      eq(referralPointsLedgerTable.referrerId, id),
+      eq(referralPointsLedgerTable.referredUserId, id),
+      eq(referralPointsLedgerTable.adminId, id)
+    )).limit(1),
+    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id)).limit(1),
+    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id)).limit(1)
+  ]);
+  if (balance.length || request.length || ledger.length || requestEvent.length || referredUsers.length) {
+    res.status(409).json({
+      error: "Ce compte poss\xE8de des points, un historique financier ou des filleuls. Il ne peut pas \xEAtre supprim\xE9 afin de pr\xE9server les audits."
+    });
+    return;
+  }
   const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id)).returning();
   if (!deleted) {
     res.status(404).json({ error: "User not found" });
@@ -67412,7 +68417,7 @@ router12.delete("/admin/users/:id", requireAuth, async (req, res) => {
   }
   res.json({ success: true });
 });
-router12.get("/admin/deposits", requireAuth, async (req, res) => {
+router13.get("/admin/deposits", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67444,7 +68449,7 @@ router12.get("/admin/deposits", requireAuth, async (req, res) => {
     limit
   });
 });
-router12.get("/admin/withdrawals", requireAuth, async (req, res) => {
+router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67473,7 +68478,7 @@ router12.get("/admin/withdrawals", requireAuth, async (req, res) => {
     limit
   });
 });
-router12.get("/config/payment", async (_req, res) => {
+router13.get("/config/payment", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -67486,7 +68491,7 @@ router12.get("/config/payment", async (_req, res) => {
     res.json({ tmoneyEnabled: true, moovMoneyEnabled: false, moovMoneyNumber: null, moovMoneyUssdCode: null });
   }
 });
-router12.get("/config/withdrawal-location", async (_req, res) => {
+router13.get("/config/withdrawal-location", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -67497,7 +68502,7 @@ router12.get("/config/withdrawal-location", async (_req, res) => {
     res.json({ city: "Tsevie", street: "Kpali24" });
   }
 });
-router12.get("/admin/payment-config", requireAuth, async (req, res) => {
+router13.get("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67515,7 +68520,7 @@ router12.get("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: config2.withdrawStreet ?? "Kpali24"
   });
 });
-router12.put("/admin/payment-config", requireAuth, async (req, res) => {
+router13.put("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67546,7 +68551,7 @@ router12.put("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: existing.withdrawStreet ?? "Kpali24"
   });
 });
-router12.put("/admin/app-settings", requireAuth, async (req, res) => {
+router13.put("/admin/app-settings", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67590,7 +68595,7 @@ router12.put("/admin/app-settings", requireAuth, async (req, res) => {
     telegramSupportUrl: existing.telegramSupportUrl ?? null
   });
 });
-router12.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
+router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67613,7 +68618,7 @@ router12.post("/admin/users/:id/reset-password", requireAuth, async (req, res) =
   }
   res.json({ success: true });
 });
-router12.post("/admin/reset-counters", requireAuth, async (req, res) => {
+router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -67628,11 +68633,11 @@ router12.post("/admin/reset-counters", requireAuth, async (req, res) => {
     deletedWithdrawals: deletedWithdrawals.length
   });
 });
-var admin_default = router12;
+var admin_default = router13;
 
 // src/routes/upload.ts
-var import_express13 = __toESM(require_express2(), 1);
-var import_node_crypto = require("node:crypto");
+var import_express14 = __toESM(require_express2(), 1);
+var import_node_crypto2 = require("node:crypto");
 var import_promises = require("node:fs/promises");
 var import_node_path2 = require("node:path");
 
@@ -67645,8 +68650,8 @@ var serverRoot = (0, import_node_path.basename)(currentDirectory) === "dist" ? (
 var UPLOADS_DIR = (0, import_node_path.join)(serverRoot, "uploads");
 
 // src/routes/upload.ts
-var router13 = (0, import_express13.Router)();
-router13.post("/upload", requireAuth, async (req, res) => {
+var router14 = (0, import_express14.Router)();
+router14.post("/upload", requireAuth, async (req, res) => {
   try {
     const { base64: base643, mimeType } = req.body;
     if (!base643 || !mimeType) {
@@ -67654,7 +68659,7 @@ router13.post("/upload", requireAuth, async (req, res) => {
       return;
     }
     const ext = mimeType.includes("png") ? "png" : mimeType.includes("webm") ? "webm" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("mp4") && mimeType.startsWith("audio") ? "m4a" : "jpg";
-    const filename = `${(0, import_node_crypto.randomBytes)(16).toString("hex")}.${ext}`;
+    const filename = `${(0, import_node_crypto2.randomBytes)(16).toString("hex")}.${ext}`;
     const filepath = (0, import_node_path2.join)(UPLOADS_DIR, filename);
     await (0, import_promises.mkdir)(UPLOADS_DIR, { recursive: true });
     const buffer = Buffer.from(base643, "base64");
@@ -67666,7 +68671,7 @@ router13.post("/upload", requireAuth, async (req, res) => {
     res.status(500).json({ error: msg });
   }
 });
-router13.get("/uploads/:filename", async (req, res) => {
+router14.get("/uploads/:filename", async (req, res) => {
   try {
     const filename = req.params.filename;
     if (filename.includes("..") || filename.includes("/")) {
@@ -67691,12 +68696,12 @@ router13.get("/uploads/:filename", async (req, res) => {
     res.status(500).json({ error: "Could not serve file" });
   }
 });
-var upload_default = router13;
+var upload_default = router14;
 
 // src/routes/app-settings.ts
-var import_express14 = __toESM(require_express2(), 1);
-var router14 = (0, import_express14.Router)();
-router14.get("/app-settings", async (_req, res) => {
+var import_express15 = __toESM(require_express2(), 1);
+var router15 = (0, import_express15.Router)();
+router15.get("/app-settings", async (_req, res) => {
   let [settings] = await db.select().from(appSettingsTable).limit(1);
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
@@ -67711,12 +68716,12 @@ router14.get("/app-settings", async (_req, res) => {
     telegramSupportUrl: settings.telegramSupportUrl ?? null
   });
 });
-var app_settings_default = router14;
+var app_settings_default = router15;
 
 // src/routes/transactions.ts
-var import_express15 = __toESM(require_express2(), 1);
-var router15 = (0, import_express15.Router)();
-router15.get("/transactions", requireAuth, async (req, res) => {
+var import_express16 = __toESM(require_express2(), 1);
+var router16 = (0, import_express16.Router)();
+router16.get("/transactions", requireAuth, async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = 20;
   const [deposits, withdrawals] = await Promise.all([
@@ -67745,11 +68750,11 @@ router15.get("/transactions", requireAuth, async (req, res) => {
   const transactions = all.slice((page - 1) * limit, page * limit);
   res.json({ transactions, total, page, limit });
 });
-var transactions_default = router15;
+var transactions_default = router16;
 
 // src/routes/ashtechpay.ts
-var import_express16 = __toESM(require_express2(), 1);
-var import_node_crypto2 = require("node:crypto");
+var import_express17 = __toESM(require_express2(), 1);
+var import_node_crypto3 = require("node:crypto");
 
 // src/lib/ashtechpay.ts
 var ASHTECHPAY_API_BASE = "https://www.ashtechpay.com";
@@ -68024,7 +69029,7 @@ async function settleAshtechPayPayment(payment) {
 }
 
 // src/routes/ashtechpay.ts
-var router16 = (0, import_express16.Router)();
+var router17 = (0, import_express17.Router)();
 var REQUEST_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 var MIN_AMOUNT = 50;
 var MAX_AMOUNT = 1e6;
@@ -68068,7 +69073,7 @@ function safePaymentErrorMetadata(error40) {
   };
 }
 function sendPaymentError(res, error40, flow) {
-  const diagnosticId = (0, import_node_crypto2.randomUUID)();
+  const diagnosticId = (0, import_node_crypto3.randomUUID)();
   logger.error({ diagnosticId, flow, ...safePaymentErrorMetadata(error40) }, "Ashtechpay payment request failed");
   if (error40 instanceof AshtechPayError) {
     const status = error40.statusCode === 401 || error40.statusCode === 403 ? 503 : error40.statusCode;
@@ -68491,7 +69496,7 @@ async function collectPayment(req, res, flow) {
       )).catch(() => void 0);
     }
     if (outcomeUnknown) {
-      const diagnosticId = (0, import_node_crypto2.randomUUID)();
+      const diagnosticId = (0, import_node_crypto3.randomUUID)();
       logger.error(
         { diagnosticId, flow, ...safePaymentErrorMetadata(error40) },
         "Ashtechpay payment outcome is unknown; waiting for user confirmation before retry"
@@ -68508,17 +69513,17 @@ async function collectPayment(req, res, flow) {
     sendPaymentError(res, error40, flow);
   }
 }
-router16.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
+router17.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
   try {
     res.json(await getCountries());
   } catch (error40) {
     sendPaymentError(res, error40, "countries");
   }
 });
-router16.post("/ashtechpay/collect", requireAuth, async (req, res) => {
+router17.post("/ashtechpay/collect", requireAuth, async (req, res) => {
   await collectPayment(req, res, "international");
 });
-router16.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
+router17.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
   await collectPayment(req, res, "vip");
 });
 async function resolveOrderStatus(userId, reference) {
@@ -68589,7 +69594,7 @@ async function resolveOrderStatus(userId, reference) {
     transactionId: pendingDeposit?.externalReference ?? vipPayment?.externalReference ?? reference
   };
 }
-router16.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
+router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
   const reference = Array.isArray(req.params.reference) ? req.params.reference[0] : req.params.reference;
   if (!reference || reference.length > 128) {
     res.status(400).json({ error: "R\xE9f\xE9rence de paiement invalide." });
@@ -68606,13 +69611,13 @@ router16.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
     sendPaymentError(res, error40, "status_check");
   }
 });
-var ashtechpay_default = router16;
+var ashtechpay_default = router17;
 
 // src/routes/chat.ts
-var import_express17 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 var import_promises2 = require("node:fs/promises");
 var import_node_path3 = require("node:path");
-var router17 = (0, import_express17.Router)();
+var router18 = (0, import_express18.Router)();
 async function removeMessageFile(fileUrl) {
   if (!fileUrl?.startsWith("/api/uploads/")) return;
   const filename = fileUrl.slice("/api/uploads/".length);
@@ -68620,7 +69625,7 @@ async function removeMessageFile(fileUrl) {
   await (0, import_promises2.unlink)((0, import_node_path3.join)(UPLOADS_DIR, filename)).catch(() => {
   });
 }
-router17.get("/chat", requireAuth, async (req, res) => {
+router18.get("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const messages = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.userId, userId)).orderBy(desc(chatMessagesTable.createdAt)).limit(100);
@@ -68636,7 +69641,7 @@ router17.get("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors du chargement des messages" });
   }
 });
-router17.post("/chat", requireAuth, async (req, res) => {
+router18.post("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const { content, type = "text", fileUrl } = req.body;
@@ -68669,7 +69674,7 @@ router17.post("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du message" });
   }
 });
-router17.delete("/chat/:messageId", requireAuth, async (req, res) => {
+router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
   try {
     const messageId = Number.parseInt(req.params.messageId, 10);
     if (Number.isNaN(messageId)) {
@@ -68692,7 +69697,7 @@ router17.delete("/chat/:messageId", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-router17.get("/chat/unread", requireAuth, async (req, res) => {
+router18.get("/chat/unread", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(chatMessagesTable).where(
@@ -68707,7 +69712,7 @@ router17.get("/chat/unread", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router17.get("/admin/chat/users", requireAdmin, async (_req, res) => {
+router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
   try {
     const rows = await db.selectDistinct({ userId: chatMessagesTable.userId }).from(chatMessagesTable).orderBy(chatMessagesTable.userId);
     const userIds = rows.map((r) => r.userId);
@@ -68743,7 +69748,7 @@ router17.get("/admin/chat/users", requireAdmin, async (_req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router17.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -68763,7 +69768,7 @@ router17.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router17.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -68795,7 +69800,7 @@ router17.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi" });
   }
 });
-router17.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
+router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
   try {
     const userId = Number.parseInt(req.params.userId, 10);
     const messageId = Number.parseInt(req.params.messageId, 10);
@@ -68819,28 +69824,29 @@ router17.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res)
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-var chat_default = router17;
+var chat_default = router18;
 
 // src/routes/index.ts
-var router18 = (0, import_express18.Router)();
-router18.use(health_default);
-router18.use(auth_default);
-router18.use(profile_default);
-router18.use(deposits_default);
-router18.use(withdrawals_default);
-router18.use(coupons_default);
-router18.use(vip_default);
-router18.use(promotions_default);
-router18.use(referrals_default);
-router18.use(contest_default);
-router18.use(notifications_default);
-router18.use(admin_default);
-router18.use(upload_default);
-router18.use(app_settings_default);
-router18.use(transactions_default);
-router18.use(ashtechpay_default);
-router18.use(chat_default);
-var routes_default = router18;
+var router19 = (0, import_express19.Router)();
+router19.use(health_default);
+router19.use(auth_default);
+router19.use(profile_default);
+router19.use(deposits_default);
+router19.use(withdrawals_default);
+router19.use(coupons_default);
+router19.use(vip_default);
+router19.use(promotions_default);
+router19.use(referrals_default);
+router19.use(referral_point_requests_default);
+router19.use(admin_referral_points_default);
+router19.use(notifications_default);
+router19.use(admin_default);
+router19.use(upload_default);
+router19.use(app_settings_default);
+router19.use(transactions_default);
+router19.use(ashtechpay_default);
+router19.use(chat_default);
+var routes_default = router19;
 
 // src/middlewares/maintenance.ts
 var ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
@@ -68878,7 +69884,7 @@ async function maintenanceGate(req, res, next) {
 // src/app.ts
 var import_meta2 = {};
 var _dirname = typeof __dirname !== "undefined" ? __dirname : (0, import_node_path4.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url));
-var app = (0, import_express19.default)();
+var app = (0, import_express20.default)();
 app.use(
   (0, import_pino_http.default)({
     logger,
@@ -68905,14 +69911,14 @@ app.use(
     // allow all in dev / when not configured
   )
 );
-app.use(import_express19.default.json({ limit: "25mb" }));
-app.use(import_express19.default.urlencoded({ extended: true }));
-app.use("/api/uploads", import_express19.default.static(UPLOADS_DIR));
+app.use(import_express20.default.json({ limit: "25mb" }));
+app.use(import_express20.default.urlencoded({ extended: true }));
+app.use("/api/uploads", import_express20.default.static(UPLOADS_DIR));
 app.use("/api", maintenanceGate, routes_default);
 if (process.env.NODE_ENV === "production") {
   const frontendDist = (0, import_node_path4.join)(_dirname, "../../vitrine/dist");
   app.use(
-    import_express19.default.static(frontendDist, {
+    import_express20.default.static(frontendDist, {
       setHeaders(res, filePath) {
         if (filePath.endsWith("/index.html") || filePath.endsWith("/manifest.json") || filePath.endsWith("/sw.js")) {
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -68967,8 +69973,8 @@ async function reconcilePendingPayments() {
       ...deposits.map(({ transactionId }) => transactionId),
       ...vipPayments.map(({ transactionId }) => transactionId)
     ].filter((transactionId) => Boolean(transactionId)))].filter((transactionId) => now - (lastAttemptAt.get(transactionId) ?? 0) >= MIN_RETRY_INTERVAL_MS).slice(0, MAX_TRANSACTIONS_PER_CYCLE);
-    for (let index = 0; index < dueTransactionIds.length; index += 4) {
-      const batch = dueTransactionIds.slice(index, index + 4);
+    for (let index2 = 0; index2 < dueTransactionIds.length; index2 += 4) {
+      const batch = dueTransactionIds.slice(index2, index2 + 4);
       await Promise.allSettled(batch.map(async (transactionId) => {
         lastAttemptAt.set(transactionId, Date.now());
         try {

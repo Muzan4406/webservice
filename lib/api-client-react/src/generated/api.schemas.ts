@@ -303,47 +303,164 @@ export interface PromotionListResponse {
   promotions: Promotion[];
 }
 
-export type ReferralResponseReferralsItem = {
+export interface ReferralBalance {
+  available: number;
+  reserved: number;
+  used: number;
+}
+
+export interface ReferralRecord {
+  id: number;
   username: string;
   createdAt: string;
-};
+  isActive: boolean;
+  approvedDepositTotal: number;
+  pointsEarned: number;
+}
+
+export interface ReferralPointsHistoryItem {
+  id: number;
+  eventType: string;
+  points: number;
+  availableDelta: number;
+  reservedDelta: number;
+  usedDelta: number;
+  /** @nullable */
+  childUsername?: string | null;
+  /** @nullable */
+  childUserId?: number | null;
+  /** @nullable */
+  depositAmount?: number | null;
+  /** @nullable */
+  reference?: string | null;
+  /** @nullable */
+  reason?: string | null;
+  createdAt: string;
+}
 
 export interface ReferralResponse {
   referralCode: string;
   referralCount: number;
-  referrals: ReferralResponseReferralsItem[];
+  activeReferralCount: number;
+  approvedDepositTotal: number;
+  totalPointsEarned: number;
+  balance: ReferralBalance;
+  referrals: ReferralRecord[];
+  history: ReferralPointsHistoryItem[];
 }
 
-export interface Contest {
+export type PointDepositRequestStatus = typeof PointDepositRequestStatus[keyof typeof PointDepositRequestStatus];
+
+
+export const PointDepositRequestStatus = {
+  pending: 'pending',
+  processing: 'processing',
+  approved: 'approved',
+  completed: 'completed',
+  rejected: 'rejected',
+} as const;
+
+export interface CreatePointDepositRequest {
+  /**
+     * @minLength 8
+     * @maxLength 100
+     */
+  clientRequestId: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  oneXbetAccountId: string;
+  /** @minimum 500 */
+  points: number;
+}
+
+export interface PointDepositRequest {
   id: number;
-  title: string;
-  description: string;
-  reward: string;
-  startDate: string;
-  endDate: string;
-  isActive: boolean;
+  reference: string;
+  oneXbetAccountId: string;
+  points: number;
+  amount: number;
+  status: PointDepositRequestStatus;
+  /** @nullable */
+  rejectionReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  completedAt?: string | null;
 }
 
-export interface CreateContestRequest {
-  title: string;
-  description: string;
-  reward: string;
-  startDate: string;
-  endDate: string;
-  isActive?: boolean;
+export interface PointDepositRequestList {
+  requests: PointDepositRequest[];
 }
 
-export interface LeaderboardEntry {
-  rank: number;
+export interface AdminReferralPointSummary {
+  id: number;
+  userId: string;
   username: string;
   referralCount: number;
-  userId?: string;
+  activeReferralCount: number;
+  approvedDepositTotal: number;
+  totalPointsEarned: number;
+  balance: ReferralBalance;
 }
 
-export interface LeaderboardResponse {
-  entries: LeaderboardEntry[];
+export interface AdminReferralPointList {
+  items: AdminReferralPointSummary[];
+  total: number;
+  page: number;
+}
+
+export interface AdminReferralPointDetail {
+  summary: AdminReferralPointSummary;
+  referrals: ReferralRecord[];
+  history: ReferralPointsHistoryItem[];
+}
+
+export interface AdjustReferralPointsRequest {
+  points: number;
+  /**
+     * @minLength 5
+     * @maxLength 500
+     */
+  reason: string;
+}
+
+export type AdminPointDepositRequest = PointDepositRequest & {
+  userId: number;
+  userDisplayId: string;
+  username: string;
+};
+
+export interface AdminPointDepositRequestList {
+  requests: AdminPointDepositRequest[];
+  total: number;
+  page: number;
+}
+
+export interface PointDepositRequestEvent {
+  id: number;
   /** @nullable */
-  contestEndsAt: string | null;
+  fromStatus?: string | null;
+  toStatus: PointDepositRequestStatus;
+  /** @nullable */
+  actorUsername?: string | null;
+  /** @nullable */
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface AdminPointDepositRequestDetail {
+  request: AdminPointDepositRequest;
+  events: PointDepositRequestEvent[];
+}
+
+export interface UpdatePointDepositRequest {
+  status: PointDepositRequestStatus;
+  /** @maxLength 500 */
+  reason?: string;
+  /** Must be true before marking a request completed. */
+  confirmActualCredit?: boolean;
 }
 
 export interface Notification {
@@ -586,6 +703,23 @@ export const GetAllCouponsType = {
   validated: 'validated',
   montante: 'montante',
 } as const;
+
+export type GetAdminReferralPointsParams = {
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
+
+export type GetAdminPointDepositRequestsParams = {
+status?: PointDepositRequestStatus;
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
 
 export type GetAdminUsersParams = {
 page?: number;

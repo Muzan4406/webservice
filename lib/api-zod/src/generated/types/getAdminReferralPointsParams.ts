@@ -5,7 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type ReferralResponseReferralsItem = {
-  username: string;
-  createdAt: Date;
+export type GetAdminReferralPointsParams = {
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
 };

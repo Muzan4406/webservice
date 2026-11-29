@@ -21,7 +21,6 @@ import ReferralPage from '@/pages/referral';
 import TransactionsPage from '@/pages/transactions';
 import NotificationsPage from '@/pages/notifications';
 import ProfilePage from '@/pages/profile';
-import ContestPage from '@/pages/contest';
 import VipPurchasePage from '@/pages/vip-purchase';
 import PaymentConfirmationPage from '@/pages/payment-confirmation';
 import ChatPage from '@/pages/chat';
@@ -36,7 +35,8 @@ import AdminWithdrawalsPage from '@/pages/admin/withdrawals';
 import AdminCouponsPage from '@/pages/admin/coupons';
 import AdminNotificationsPage from '@/pages/admin/notifications';
 import AdminPromotionsPage from '@/pages/admin/promotions';
-import AdminContestPage from '@/pages/admin/contest';
+import AdminReferralPointsPage from '@/pages/admin/referral-points';
+import AdminPointDepositRequestsPage from '@/pages/admin/point-deposit-requests';
 import AdminConfigPage from '@/pages/admin/config';
 import AdminDepositDetailPage from '@/pages/admin/deposit-detail';
 
@@ -90,9 +90,6 @@ function Router() {
       <Route path="/profile">
         <ProtectedRoute><ProfilePage /></ProtectedRoute>
       </Route>
-      <Route path="/contest">
-        <ProtectedRoute><ContestPage /></ProtectedRoute>
-      </Route>
       <Route path="/vip-purchase">
         <ProtectedRoute><VipPurchasePage /></ProtectedRoute>
       </Route>
@@ -125,8 +122,11 @@ function Router() {
       <Route path="/admin/promotions">
         <AdminRoute><AdminPromotionsPage /></AdminRoute>
       </Route>
-      <Route path="/admin/contest">
-        <AdminRoute><AdminContestPage /></AdminRoute>
+      <Route path="/admin/referral-points">
+        <AdminRoute><AdminReferralPointsPage /></AdminRoute>
+      </Route>
+      <Route path="/admin/point-deposit-requests">
+        <AdminRoute><AdminPointDepositRequestsPage /></AdminRoute>
       </Route>
       <Route path="/admin/config">
         <AdminRoute><AdminConfigPage /></AdminRoute>

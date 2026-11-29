@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft, Users, Star, ArrowDownCircle, ArrowUpCircle,
-  RotateCcw, ChevronRight, Bell, Tag, Megaphone, Trophy, Settings, MessageCircle,
+  RotateCcw, ChevronRight, Bell, Tag, Megaphone, Coins, ClipboardList, Settings, MessageCircle,
 } from 'lucide-react';
 
 const BASE = '/admin';
@@ -45,13 +45,22 @@ const MENU = [
     iconColor: 'text-rose-600',
   },
   {
-    id: 'contest',
-    label: 'Concours',
-    desc: 'Gérer les concours',
-    icon: Trophy,
-    path: `${BASE}/contest`,
+    id: 'referral-points',
+    label: 'Points parrainage',
+    desc: 'Suivre les soldes et commissions',
+    icon: Coins,
+    path: `${BASE}/referral-points`,
     iconBg: 'bg-amber-100',
     iconColor: 'text-amber-600',
+  },
+  {
+    id: 'point-deposit-requests',
+    label: 'Dépôts avec points',
+    desc: 'Traiter les demandes 1XBET',
+    icon: ClipboardList,
+    path: `${BASE}/point-deposit-requests`,
+    iconBg: 'bg-indigo-100',
+    iconColor: 'text-indigo-600',
   },
   {
     id: 'coupons',

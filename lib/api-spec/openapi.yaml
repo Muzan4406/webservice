@@ -734,59 +734,159 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReferralResponse'
 
-  # ─── Contest ─────────────────────────────────────────────────
-  /contest/current:
+  /referral-deposit-requests:
     get:
-      operationId: getCurrentContest
-      tags: [Contest]
-      summary: Get current active contest (null if none is active)
+      operationId: getPointDepositRequests
+      tags: [Referrals]
+      summary: Get current user's point deposit requests
       responses:
         '200':
-          description: Current contest, or null if no contest is active
+          description: User's requests
           content:
             application/json:
               schema:
-                nullable: true
-                allOf:
-                  - $ref: '#/components/schemas/Contest'
-
-  /contest/leaderboard:
-    get:
-      operationId: getContestLeaderboard
-      tags: [Contest]
-      summary: Get top 10 referrers
-      responses:
-        '200':
-          description: Leaderboard
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LeaderboardResponse'
-
-  /contest:
+                $ref: '#/components/schemas/PointDepositRequestList'
     post:
-      operationId: createContest
-      tags: [Contest]
-      summary: Admin - create a contest
+      operationId: createPointDepositRequest
+      tags: [Referrals]
+      summary: Request a 1xBet deposit using referral points
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateContestRequest'
+              $ref: '#/components/schemas/CreatePointDepositRequest'
       responses:
         '201':
-          description: Contest created
+          description: Request created and points reserved
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Contest'
+                $ref: '#/components/schemas/PointDepositRequest'
 
-  /contest/{id}:
-    put:
-      operationId: updateContest
-      tags: [Contest]
-      summary: Admin - update a contest
+  /admin/referral-points:
+    get:
+      operationId: getAdminReferralPoints
+      tags: [Admin]
+      summary: Admin - search referral points and balances
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Referral point accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReferralPointList'
+
+  /admin/referral-points/{userId}:
+    get:
+      operationId: getAdminReferralPointDetails
+      tags: [Admin]
+      summary: Admin - view a referral account and ledger
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Referral account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReferralPointDetail'
+
+  /admin/referral-points/{userId}/adjust:
+    post:
+      operationId: adjustAdminReferralPoints
+      tags: [Admin]
+      summary: Admin - make an audited point adjustment
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustReferralPointsRequest'
+      responses:
+        '200':
+          description: Adjusted balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralBalance'
+
+  /admin/point-deposit-requests:
+    get:
+      operationId: getAdminPointDepositRequests
+      tags: [Admin]
+      summary: Admin - list point deposit requests
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PointDepositRequestStatus'
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Point deposit requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPointDepositRequestList'
+
+  /admin/point-deposit-requests/{id}:
+    get:
+      operationId: getAdminPointDepositRequest
+      tags: [Admin]
+      summary: Admin - view request and status history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Request details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPointDepositRequestDetail'
+    patch:
+      operationId: updateAdminPointDepositRequest
+      tags: [Admin]
+      summary: Admin - change or complete a point deposit request
       parameters:
         - name: id
           in: path
@@ -798,14 +898,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateContestRequest'
+              $ref: '#/components/schemas/UpdatePointDepositRequest'
       responses:
         '200':
-          description: Contest updated
+          description: Request updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Contest'
+                $ref: '#/components/schemas/AdminPointDepositRequest'
 
   # ─── Notifications ───────────────────────────────────────────
   /notifications:
@@ -1607,91 +1707,285 @@ components:
     # ─── Referrals ─────────────────────────────────────────────
     ReferralResponse:
       type: object
-      required: [referralCode, referralCount, referrals]
+      required: [referralCode, referralCount, activeReferralCount, approvedDepositTotal, totalPointsEarned, balance, referrals, history]
       properties:
         referralCode:
           type: string
         referralCount:
           type: integer
+        activeReferralCount:
+          type: integer
+        approvedDepositTotal:
+          type: number
+        totalPointsEarned:
+          type: integer
+        balance:
+          $ref: '#/components/schemas/ReferralBalance'
         referrals:
           type: array
           items:
-            type: object
-            required: [username, createdAt]
-            properties:
-              username:
-                type: string
-              createdAt:
-                type: string
-                format: date-time
+            $ref: '#/components/schemas/ReferralRecord'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferralPointsHistoryItem'
 
-    # ─── Contest ───────────────────────────────────────────────
-    Contest:
+    ReferralBalance:
       type: object
-      required: [id, title, description, reward, startDate, endDate, isActive]
+      required: [available, reserved, used]
+      properties:
+        available:
+          type: integer
+        reserved:
+          type: integer
+        used:
+          type: integer
+
+    ReferralRecord:
+      type: object
+      required: [id, username, createdAt, isActive, approvedDepositTotal, pointsEarned]
       properties:
         id:
           type: integer
-        title:
+        username:
           type: string
-        description:
-          type: string
-        reward:
-          type: string
-        startDate:
-          type: string
-          format: date-time
-        endDate:
+        createdAt:
           type: string
           format: date-time
         isActive:
           type: boolean
-
-    CreateContestRequest:
-      type: object
-      required: [title, description, reward, startDate, endDate]
-      properties:
-        title:
-          type: string
-        description:
-          type: string
-        reward:
-          type: string
-        startDate:
-          type: string
-          format: date-time
-        endDate:
-          type: string
-          format: date-time
-        isActive:
-          type: boolean
-          default: true
-
-    LeaderboardEntry:
-      type: object
-      required: [rank, username, referralCount]
-      properties:
-        rank:
+        approvedDepositTotal:
+          type: number
+        pointsEarned:
           type: integer
+
+    ReferralPointsHistoryItem:
+      type: object
+      required: [id, eventType, points, availableDelta, reservedDelta, usedDelta, createdAt]
+      properties:
+        id:
+          type: integer
+        eventType:
+          type: string
+        points:
+          type: integer
+        availableDelta:
+          type: integer
+        reservedDelta:
+          type: integer
+        usedDelta:
+          type: integer
+        childUsername:
+          type: string
+          nullable: true
+        childUserId:
+          type: integer
+          nullable: true
+        depositAmount:
+          type: number
+          nullable: true
+        reference:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    PointDepositRequestStatus:
+      type: string
+      enum: [pending, processing, approved, completed, rejected]
+
+    CreatePointDepositRequest:
+      type: object
+      required: [clientRequestId, oneXbetAccountId, points]
+      properties:
+        clientRequestId:
+          type: string
+          minLength: 8
+          maxLength: 100
+        oneXbetAccountId:
+          type: string
+          minLength: 1
+          maxLength: 100
+        points:
+          type: integer
+          minimum: 500
+          multipleOf: 500
+
+    PointDepositRequest:
+      type: object
+      required: [id, reference, oneXbetAccountId, points, amount, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        reference:
+          type: string
+        oneXbetAccountId:
+          type: string
+        points:
+          type: integer
+        amount:
+          type: integer
+        status:
+          $ref: '#/components/schemas/PointDepositRequestStatus'
+        rejectionReason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    PointDepositRequestList:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointDepositRequest'
+
+    AdminReferralPointSummary:
+      type: object
+      required: [id, userId, username, referralCount, activeReferralCount, approvedDepositTotal, totalPointsEarned, balance]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
         username:
           type: string
         referralCount:
           type: integer
-        userId:
-          type: string
+        activeReferralCount:
+          type: integer
+        approvedDepositTotal:
+          type: number
+        totalPointsEarned:
+          type: integer
+        balance:
+          $ref: '#/components/schemas/ReferralBalance'
 
-    LeaderboardResponse:
+    AdminReferralPointList:
       type: object
-      required: [entries, contestEndsAt]
+      required: [items, total, page]
       properties:
-        entries:
+        items:
           type: array
           items:
-            $ref: '#/components/schemas/LeaderboardEntry'
-        contestEndsAt:
+            $ref: '#/components/schemas/AdminReferralPointSummary'
+        total:
+          type: integer
+        page:
+          type: integer
+
+    AdminReferralPointDetail:
+      type: object
+      required: [summary, referrals, history]
+      properties:
+        summary:
+          $ref: '#/components/schemas/AdminReferralPointSummary'
+        referrals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferralRecord'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferralPointsHistoryItem'
+
+    AdjustReferralPointsRequest:
+      type: object
+      required: [points, reason]
+      properties:
+        points:
+          type: integer
+          not:
+            enum: [0]
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
+
+    AdminPointDepositRequest:
+      allOf:
+        - $ref: '#/components/schemas/PointDepositRequest'
+        - type: object
+          required: [userId, userDisplayId, username]
+          properties:
+            userId:
+              type: integer
+            userDisplayId:
+              type: string
+            username:
+              type: string
+
+    AdminPointDepositRequestList:
+      type: object
+      required: [requests, total, page]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPointDepositRequest'
+        total:
+          type: integer
+        page:
+          type: integer
+
+    PointDepositRequestEvent:
+      type: object
+      required: [id, toStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        fromStatus:
+          type: string
+          nullable: true
+        toStatus:
+          $ref: '#/components/schemas/PointDepositRequestStatus'
+        actorUsername:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        createdAt:
           type: string
           format: date-time
-          nullable: true
+
+    AdminPointDepositRequestDetail:
+      type: object
+      required: [request, events]
+      properties:
+        request:
+          $ref: '#/components/schemas/AdminPointDepositRequest'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointDepositRequestEvent'
+
+    UpdatePointDepositRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/PointDepositRequestStatus'
+        reason:
+          type: string
+          maxLength: 500
+        confirmActualCredit:
+          type: boolean
+          description: Must be true before marking a request completed.
 
     # ─── Notifications ─────────────────────────────────────────
     Notification:
