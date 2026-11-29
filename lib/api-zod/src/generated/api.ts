@@ -1066,6 +1066,557 @@ export const UpdateAdminPointDepositRequestResponse = zod.object({
 
 
 /**
+ * @summary Get live or date-based football fixtures from the shared cache
+ */
+export const GetFootballMatchesQueryParams = zod.object({
+  "view": zod.enum(['live', 'today', 'yesterday', 'tomorrow', 'calendar']),
+  "date": zod.date().optional()
+})
+
+export const GetFootballMatchesResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "date": zod.string().nullable(),
+  "timestamp": zod.number().nullable(),
+  "timezone": zod.string().nullable(),
+  "status": zod.object({
+  "code": zod.string(),
+  "label": zod.string(),
+  "category": zod.enum(['upcoming', 'live', 'halftime', 'finished', 'delayed', 'cancelled', 'unknown']),
+  "elapsed": zod.number().nullable(),
+  "extra": zod.number().nullable()
+}),
+  "venue": zod.string().nullable(),
+  "city": zod.string().nullable(),
+  "referee": zod.string().nullable(),
+  "league": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "country": zod.string().nullable(),
+  "flag": zod.string().nullable(),
+  "logo": zod.string().nullable(),
+  "season": zod.number().nullable(),
+  "round": zod.string().nullable()
+}),
+  "home": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "away": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "goals": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "score": zod.object({
+  "halftime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "fulltime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "extratime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "penalty": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+})
+})
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get one fixture overview
+ */
+
+
+
+export const GetFootballMatchParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const GetFootballMatchResponse = zod.object({
+  "data": zod.object({
+  "id": zod.number(),
+  "date": zod.string().nullable(),
+  "timestamp": zod.number().nullable(),
+  "timezone": zod.string().nullable(),
+  "status": zod.object({
+  "code": zod.string(),
+  "label": zod.string(),
+  "category": zod.enum(['upcoming', 'live', 'halftime', 'finished', 'delayed', 'cancelled', 'unknown']),
+  "elapsed": zod.number().nullable(),
+  "extra": zod.number().nullable()
+}),
+  "venue": zod.string().nullable(),
+  "city": zod.string().nullable(),
+  "referee": zod.string().nullable(),
+  "league": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "country": zod.string().nullable(),
+  "flag": zod.string().nullable(),
+  "logo": zod.string().nullable(),
+  "season": zod.number().nullable(),
+  "round": zod.string().nullable()
+}),
+  "home": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "away": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "logo": zod.string().nullable(),
+  "winner": zod.boolean().nullable()
+}),
+  "goals": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "score": zod.object({
+  "halftime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "fulltime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "extratime": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+}),
+  "penalty": zod.object({
+  "home": zod.number().nullable(),
+  "away": zod.number().nullable()
+})
+})
+}).nullable(),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get match events
+ */
+
+
+
+export const GetFootballEventsParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const GetFootballEventsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.string(),
+  "elapsed": zod.number().nullable(),
+  "extra": zod.number().nullable(),
+  "team": zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string().nullable(),
+  "logo": zod.string().nullable()
+}),
+  "player": zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string().nullable()
+}),
+  "assist": zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string().nullable()
+}),
+  "type": zod.string(),
+  "detail": zod.string(),
+  "comments": zod.string().nullable()
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get match statistics when supplied by the provider
+ */
+
+
+
+export const GetFootballStatisticsParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const GetFootballStatisticsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "type": zod.string(),
+  "home": zod.union([zod.string().nullable(),zod.number()]),
+  "away": zod.union([zod.string().nullable(),zod.number()])
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get confirmed lineups when supplied by the provider
+ */
+
+
+
+export const GetFootballLineupsParams = zod.object({
+  "fixtureId": zod.coerce.number().min(1)
+})
+
+export const GetFootballLineupsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "team": zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string().nullable(),
+  "logo": zod.string().nullable()
+}),
+  "formation": zod.string().nullable(),
+  "coach": zod.object({
+  "name": zod.string().nullable(),
+  "photo": zod.string().nullable()
+}),
+  "startXI": zod.array(zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string(),
+  "number": zod.number().nullable(),
+  "position": zod.string().nullable(),
+  "grid": zod.string().nullable()
+})),
+  "substitutes": zod.array(zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string(),
+  "number": zod.number().nullable(),
+  "position": zod.string().nullable(),
+  "grid": zod.string().nullable()
+}))
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get currently available leagues and seasons
+ */
+export const GetFootballLeaguesResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string().nullable(),
+  "logo": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "countryCode": zod.string().nullable(),
+  "flag": zod.string().nullable(),
+  "seasons": zod.array(zod.object({
+  "year": zod.number(),
+  "current": zod.boolean(),
+  "coverage": zod.object({
+  "events": zod.boolean(),
+  "statistics": zod.boolean(),
+  "lineups": zod.boolean(),
+  "standings": zod.boolean()
+})
+}))
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get a league table for a season
+ */
+
+
+
+export const GetFootballStandingsParams = zod.object({
+  "leagueId": zod.coerce.number().min(1)
+})
+
+export const getFootballStandingsQuerySeasonMin = 1900;
+
+
+
+export const GetFootballStandingsQueryParams = zod.object({
+  "season": zod.coerce.number().min(getFootballStandingsQuerySeasonMin)
+})
+
+export const GetFootballStandingsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "rank": zod.number().nullable(),
+  "team": zod.object({
+  "id": zod.number().nullable(),
+  "name": zod.string(),
+  "logo": zod.string().nullable()
+}),
+  "points": zod.number().nullable(),
+  "goalsDiff": zod.number().nullable(),
+  "group": zod.string().nullable(),
+  "form": zod.string().nullable(),
+  "status": zod.string().nullable(),
+  "played": zod.number().nullable(),
+  "win": zod.number().nullable(),
+  "draw": zod.number().nullable(),
+  "lose": zod.number().nullable(),
+  "goalsFor": zod.number().nullable(),
+  "goalsAgainst": zod.number().nullable()
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
+ * @summary Get the current user's teams, leagues, fixtures and hidden leagues
+ */
+
+export const getFootballFavoritesResponseFavoritesItemOneDisplayNameMax = 160;
+
+export const getFootballFavoritesResponseFavoritesItemOneCountryMax = 100;
+
+
+
+export const GetFootballFavoritesResponse = zod.object({
+  "favorites": zod.array(zod.object({
+  "type": zod.enum(['team', 'league', 'fixture', 'hidden_league']),
+  "entityId": zod.number().min(1),
+  "displayName": zod.string().min(1).max(getFootballFavoritesResponseFavoritesItemOneDisplayNameMax),
+  "country": zod.string().max(getFootballFavoritesResponseFavoritesItemOneCountryMax).optional()
+}).and(zod.object({
+  "id": zod.number(),
+  "createdAt": zod.coerce.date()
+})))
+})
+
+
+/**
+ * @summary Add or update one football favorite or hidden league
+ */
+
+export const saveFootballFavoriteBodyDisplayNameMax = 160;
+
+export const saveFootballFavoriteBodyCountryMax = 100;
+
+
+
+export const SaveFootballFavoriteBody = zod.object({
+  "type": zod.enum(['team', 'league', 'fixture', 'hidden_league']),
+  "entityId": zod.number().min(1),
+  "displayName": zod.string().min(1).max(saveFootballFavoriteBodyDisplayNameMax),
+  "country": zod.string().max(saveFootballFavoriteBodyCountryMax).optional()
+})
+
+
+export const saveFootballFavoriteResponseFavoriteOneDisplayNameMax = 160;
+
+export const saveFootballFavoriteResponseFavoriteOneCountryMax = 100;
+
+
+
+export const SaveFootballFavoriteResponse = zod.object({
+  "favorite": zod.object({
+  "type": zod.enum(['team', 'league', 'fixture', 'hidden_league']),
+  "entityId": zod.number().min(1),
+  "displayName": zod.string().min(1).max(saveFootballFavoriteResponseFavoriteOneDisplayNameMax),
+  "country": zod.string().max(saveFootballFavoriteResponseFavoriteOneCountryMax).optional()
+}).and(zod.object({
+  "id": zod.number(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Remove one football favorite or hidden league
+ */
+
+
+
+export const RemoveFootballFavoriteParams = zod.object({
+  "type": zod.enum(['team', 'league', 'fixture', 'hidden_league']),
+  "entityId": zod.coerce.number().min(1)
+})
+
+export const RemoveFootballFavoriteResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Get football provider health, limits and error history
+ */
+export const GetAdminFootballConfigResponse = zod.object({
+  "enabled": zod.boolean(),
+  "provider": zod.string(),
+  "baseUrl": zod.string(),
+  "timezone": zod.string(),
+  "liveRefreshSeconds": zod.number(),
+  "effectiveLiveRefreshSeconds": zod.number(),
+  "upcomingCacheSeconds": zod.number(),
+  "finishedCacheHours": zod.number(),
+  "requestLimitPerMinute": zod.number(),
+  "requestLimitPerDay": zod.number(),
+  "maxEventFixturesPerCycle": zod.number(),
+  "featuredLeagueIds": zod.array(zod.number()),
+  "keyConfigured": zod.boolean(),
+  "lastProviderCheckAt": zod.coerce.date().nullish(),
+  "lastProviderStatus": zod.string().nullable(),
+  "providerQuotaCurrent": zod.number().nullable(),
+  "providerQuotaLimit": zod.number().nullable(),
+  "lastSuccessAt": zod.coerce.date().nullable(),
+  "lastError": zod.string().nullable(),
+  "lastErrorAt": zod.coerce.date().nullable(),
+  "requestsToday": zod.number(),
+  "errorsToday": zod.number(),
+  "dailyBudget": zod.number(),
+  "cacheEntries": zod.number(),
+  "errors": zod.array(zod.object({
+  "id": zod.number(),
+  "route": zod.string(),
+  "statusCode": zod.number().nullable(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Update football cache, rate, timezone and featured-league settings
+ */
+export const updateAdminFootballConfigBodyLiveRefreshSecondsMin = 30;
+export const updateAdminFootballConfigBodyLiveRefreshSecondsMax = 60;
+
+export const updateAdminFootballConfigBodyUpcomingCacheSecondsMin = 60;
+export const updateAdminFootballConfigBodyUpcomingCacheSecondsMax = 86400;
+
+export const updateAdminFootballConfigBodyFinishedCacheHoursMax = 720;
+
+export const updateAdminFootballConfigBodyRequestLimitPerMinuteMax = 120;
+
+export const updateAdminFootballConfigBodyRequestLimitPerDayMin = 0;
+export const updateAdminFootballConfigBodyRequestLimitPerDayMax = 1000000;
+
+export const updateAdminFootballConfigBodyMaxEventFixturesPerCycleMin = 0;
+export const updateAdminFootballConfigBodyMaxEventFixturesPerCycleMax = 30;
+
+
+export const updateAdminFootballConfigBodyFeaturedLeagueIdsMax = 100;
+
+
+
+export const UpdateAdminFootballConfigBody = zod.object({
+  "enabled": zod.boolean().optional(),
+  "baseUrl": zod.url().optional(),
+  "timezone": zod.string().optional(),
+  "liveRefreshSeconds": zod.number().min(updateAdminFootballConfigBodyLiveRefreshSecondsMin).max(updateAdminFootballConfigBodyLiveRefreshSecondsMax).optional(),
+  "upcomingCacheSeconds": zod.number().min(updateAdminFootballConfigBodyUpcomingCacheSecondsMin).max(updateAdminFootballConfigBodyUpcomingCacheSecondsMax).optional(),
+  "finishedCacheHours": zod.number().min(1).max(updateAdminFootballConfigBodyFinishedCacheHoursMax).optional(),
+  "requestLimitPerMinute": zod.number().min(1).max(updateAdminFootballConfigBodyRequestLimitPerMinuteMax).optional(),
+  "requestLimitPerDay": zod.number().min(updateAdminFootballConfigBodyRequestLimitPerDayMin).max(updateAdminFootballConfigBodyRequestLimitPerDayMax).optional().describe('0 means use the provider quota with a conservative local fallback.'),
+  "maxEventFixturesPerCycle": zod.number().min(updateAdminFootballConfigBodyMaxEventFixturesPerCycleMin).max(updateAdminFootballConfigBodyMaxEventFixturesPerCycleMax).optional(),
+  "featuredLeagueIds": zod.array(zod.number().min(1)).max(updateAdminFootballConfigBodyFeaturedLeagueIdsMax).optional()
+})
+
+export const UpdateAdminFootballConfigResponse = zod.object({
+  "enabled": zod.boolean(),
+  "provider": zod.string(),
+  "baseUrl": zod.string(),
+  "timezone": zod.string(),
+  "liveRefreshSeconds": zod.number(),
+  "effectiveLiveRefreshSeconds": zod.number(),
+  "upcomingCacheSeconds": zod.number(),
+  "finishedCacheHours": zod.number(),
+  "requestLimitPerMinute": zod.number(),
+  "requestLimitPerDay": zod.number(),
+  "maxEventFixturesPerCycle": zod.number(),
+  "featuredLeagueIds": zod.array(zod.number()),
+  "keyConfigured": zod.boolean(),
+  "lastProviderCheckAt": zod.coerce.date().nullish(),
+  "lastProviderStatus": zod.string().nullable(),
+  "providerQuotaCurrent": zod.number().nullable(),
+  "providerQuotaLimit": zod.number().nullable(),
+  "lastSuccessAt": zod.coerce.date().nullable(),
+  "lastError": zod.string().nullable(),
+  "lastErrorAt": zod.coerce.date().nullable(),
+  "requestsToday": zod.number(),
+  "errorsToday": zod.number(),
+  "dailyBudget": zod.number(),
+  "cacheEntries": zod.number(),
+  "errors": zod.array(zod.object({
+  "id": zod.number(),
+  "route": zod.string(),
+  "statusCode": zod.number().nullable(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Test the API-Football key and provider connection
+ */
+export const CheckAdminFootballProviderResponse = zod.object({
+  "connected": zod.boolean(),
+  "enabled": zod.boolean(),
+  "keyConfigured": zod.boolean(),
+  "baseUrl": zod.string(),
+  "plan": zod.string().nullable(),
+  "quotaCurrent": zod.number().nullable(),
+  "quotaLimit": zod.number().nullable(),
+  "lastCheckedAt": zod.coerce.date(),
+  "error": zod.string().optional(),
+  "errorCode": zod.string().optional()
+})
+
+
+/**
+ * @summary Refresh available competitions and coverage for administration
+ */
+export const GetAdminFootballLeaguesResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "type": zod.string().nullable(),
+  "logo": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "countryCode": zod.string().nullable(),
+  "flag": zod.string().nullable(),
+  "seasons": zod.array(zod.object({
+  "year": zod.number(),
+  "current": zod.boolean(),
+  "coverage": zod.object({
+  "events": zod.boolean(),
+  "statistics": zod.boolean(),
+  "lineups": zod.boolean(),
+  "standings": zod.boolean()
+})
+}))
+})),
+  "updatedAt": zod.coerce.date(),
+  "isStale": zod.boolean()
+})
+
+
+/**
  * @summary Get user notifications
  */
 export const GetNotificationsResponse = zod.object({

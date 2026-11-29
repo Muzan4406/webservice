@@ -13,3 +13,4 @@ export * from "./vip_payments";
 export * from "./pending_sp_deposits";
 export * from "./chat_messages";
 export * from "./referral_points";
+export * from "./football";

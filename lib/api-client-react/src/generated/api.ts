@@ -21,6 +21,7 @@ import type {
 import type {
   AdjustReferralPointsRequest,
   AdminDepositListResponse,
+  AdminFootballConfig,
   AdminPointDepositRequest,
   AdminPointDepositRequestDetail,
   AdminPointDepositRequestList,
@@ -50,6 +51,17 @@ import type {
   Deposit,
   DepositListResponse,
   ErrorResponse,
+  FootballEventListResponse,
+  FootballFavoriteInput,
+  FootballFavoriteResponse,
+  FootballFavoritesResponse,
+  FootballLeagueListResponse,
+  FootballLineupsResponse,
+  FootballMatchListResponse,
+  FootballMatchResponse,
+  FootballProviderCheck,
+  FootballStandingsResponse,
+  FootballStatisticsResponse,
   GetAdminDepositsParams,
   GetAdminPointDepositRequestsParams,
   GetAdminReferralPointsParams,
@@ -57,6 +69,8 @@ import type {
   GetAdminWithdrawalsParams,
   GetAllCouponsParams,
   GetDepositsParams,
+  GetFootballMatchesParams,
+  GetFootballStandingsParams,
   GetTransactionsParams,
   GetWithdrawalsParams,
   GoogleAuthRequest,
@@ -76,6 +90,7 @@ import type {
   ResetCounters200,
   SuccessResponse,
   TransactionListResponse,
+  UpdateFootballConfig,
   UpdatePointDepositRequest,
   UpdateProfileRequest,
   UserProfile,
@@ -3459,6 +3474,1081 @@ export const useUpdateAdminPointDepositRequest = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpdateAdminPointDepositRequestMutationOptions(options));
     }
+
+export const getGetFootballMatchesUrl = (params: GetFootballMatchesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/football/matches?${stringifiedParams}` : `/api/football/matches`
+}
+
+/**
+ * @summary Get live or date-based football fixtures from the shared cache
+ */
+export const getFootballMatches = async (params: GetFootballMatchesParams, options?: RequestInit): Promise<FootballMatchListResponse> => {
+
+  return customFetch<FootballMatchListResponse>(getGetFootballMatchesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballMatchesQueryKey = (params?: GetFootballMatchesParams,) => {
+    return [
+    `/api/football/matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetFootballMatchesQueryOptions = <TData = Awaited<ReturnType<typeof getFootballMatches>>, TError = ErrorType<unknown>>(params: GetFootballMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatches>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballMatchesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballMatches>>> = ({ signal }) => getFootballMatches(params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballMatches>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballMatchesQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballMatches>>>
+export type GetFootballMatchesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get live or date-based football fixtures from the shared cache
+ */
+
+export function useGetFootballMatches<TData = Awaited<ReturnType<typeof getFootballMatches>>, TError = ErrorType<unknown>>(
+ params: GetFootballMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatches>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballMatchesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballMatchUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/football/matches/${fixtureId}`
+}
+
+/**
+ * @summary Get one fixture overview
+ */
+export const getFootballMatch = async (fixtureId: number, options?: RequestInit): Promise<FootballMatchResponse> => {
+
+  return customFetch<FootballMatchResponse>(getGetFootballMatchUrl(fixtureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballMatchQueryKey = (fixtureId: number,) => {
+    return [
+    `/api/football/matches/${fixtureId}`
+    ] as const;
+    }
+
+
+export const getGetFootballMatchQueryOptions = <TData = Awaited<ReturnType<typeof getFootballMatch>>, TError = ErrorType<unknown>>(fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatch>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballMatchQueryKey(fixtureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballMatch>>> = ({ signal }) => getFootballMatch(fixtureId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fixtureId !== null && fixtureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballMatch>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballMatch>>>
+export type GetFootballMatchQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get one fixture overview
+ */
+
+export function useGetFootballMatch<TData = Awaited<ReturnType<typeof getFootballMatch>>, TError = ErrorType<unknown>>(
+ fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballMatch>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballMatchQueryOptions(fixtureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballEventsUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/football/matches/${fixtureId}/events`
+}
+
+/**
+ * @summary Get match events
+ */
+export const getFootballEvents = async (fixtureId: number, options?: RequestInit): Promise<FootballEventListResponse> => {
+
+  return customFetch<FootballEventListResponse>(getGetFootballEventsUrl(fixtureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballEventsQueryKey = (fixtureId: number,) => {
+    return [
+    `/api/football/matches/${fixtureId}/events`
+    ] as const;
+    }
+
+
+export const getGetFootballEventsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballEvents>>, TError = ErrorType<unknown>>(fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballEvents>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballEventsQueryKey(fixtureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballEvents>>> = ({ signal }) => getFootballEvents(fixtureId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fixtureId !== null && fixtureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballEvents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballEvents>>>
+export type GetFootballEventsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get match events
+ */
+
+export function useGetFootballEvents<TData = Awaited<ReturnType<typeof getFootballEvents>>, TError = ErrorType<unknown>>(
+ fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballEvents>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballEventsQueryOptions(fixtureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballStatisticsUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/football/matches/${fixtureId}/statistics`
+}
+
+/**
+ * @summary Get match statistics when supplied by the provider
+ */
+export const getFootballStatistics = async (fixtureId: number, options?: RequestInit): Promise<FootballStatisticsResponse> => {
+
+  return customFetch<FootballStatisticsResponse>(getGetFootballStatisticsUrl(fixtureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballStatisticsQueryKey = (fixtureId: number,) => {
+    return [
+    `/api/football/matches/${fixtureId}/statistics`
+    ] as const;
+    }
+
+
+export const getGetFootballStatisticsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballStatistics>>, TError = ErrorType<unknown>>(fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStatistics>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballStatisticsQueryKey(fixtureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballStatistics>>> = ({ signal }) => getFootballStatistics(fixtureId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fixtureId !== null && fixtureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballStatistics>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballStatisticsQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballStatistics>>>
+export type GetFootballStatisticsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get match statistics when supplied by the provider
+ */
+
+export function useGetFootballStatistics<TData = Awaited<ReturnType<typeof getFootballStatistics>>, TError = ErrorType<unknown>>(
+ fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStatistics>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballStatisticsQueryOptions(fixtureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballLineupsUrl = (fixtureId: number,) => {
+
+
+
+
+  return `/api/football/matches/${fixtureId}/lineups`
+}
+
+/**
+ * @summary Get confirmed lineups when supplied by the provider
+ */
+export const getFootballLineups = async (fixtureId: number, options?: RequestInit): Promise<FootballLineupsResponse> => {
+
+  return customFetch<FootballLineupsResponse>(getGetFootballLineupsUrl(fixtureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballLineupsQueryKey = (fixtureId: number,) => {
+    return [
+    `/api/football/matches/${fixtureId}/lineups`
+    ] as const;
+    }
+
+
+export const getGetFootballLineupsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballLineups>>, TError = ErrorType<unknown>>(fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballLineups>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballLineupsQueryKey(fixtureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballLineups>>> = ({ signal }) => getFootballLineups(fixtureId, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: fixtureId !== null && fixtureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballLineups>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballLineupsQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballLineups>>>
+export type GetFootballLineupsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get confirmed lineups when supplied by the provider
+ */
+
+export function useGetFootballLineups<TData = Awaited<ReturnType<typeof getFootballLineups>>, TError = ErrorType<unknown>>(
+ fixtureId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballLineups>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballLineupsQueryOptions(fixtureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballLeaguesUrl = () => {
+
+
+
+
+  return `/api/football/leagues`
+}
+
+/**
+ * @summary Get currently available leagues and seasons
+ */
+export const getFootballLeagues = async ( options?: RequestInit): Promise<FootballLeagueListResponse> => {
+
+  return customFetch<FootballLeagueListResponse>(getGetFootballLeaguesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballLeaguesQueryKey = () => {
+    return [
+    `/api/football/leagues`
+    ] as const;
+    }
+
+
+export const getGetFootballLeaguesQueryOptions = <TData = Awaited<ReturnType<typeof getFootballLeagues>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballLeagues>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballLeaguesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballLeagues>>> = ({ signal }) => getFootballLeagues({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballLeagues>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballLeaguesQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballLeagues>>>
+export type GetFootballLeaguesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get currently available leagues and seasons
+ */
+
+export function useGetFootballLeagues<TData = Awaited<ReturnType<typeof getFootballLeagues>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballLeagues>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballLeaguesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballStandingsUrl = (leagueId: number,
+    params: GetFootballStandingsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/football/leagues/${leagueId}/standings?${stringifiedParams}` : `/api/football/leagues/${leagueId}/standings`
+}
+
+/**
+ * @summary Get a league table for a season
+ */
+export const getFootballStandings = async (leagueId: number,
+    params: GetFootballStandingsParams, options?: RequestInit): Promise<FootballStandingsResponse> => {
+
+  return customFetch<FootballStandingsResponse>(getGetFootballStandingsUrl(leagueId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballStandingsQueryKey = (leagueId: number,
+    params?: GetFootballStandingsParams,) => {
+    return [
+    `/api/football/leagues/${leagueId}/standings`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetFootballStandingsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballStandings>>, TError = ErrorType<unknown>>(leagueId: number,
+    params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballStandingsQueryKey(leagueId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballStandings>>> = ({ signal }) => getFootballStandings(leagueId,params, { signal });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: leagueId !== null && leagueId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballStandingsQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballStandings>>>
+export type GetFootballStandingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a league table for a season
+ */
+
+export function useGetFootballStandings<TData = Awaited<ReturnType<typeof getFootballStandings>>, TError = ErrorType<unknown>>(
+ leagueId: number,
+    params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballStandingsQueryOptions(leagueId,params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFootballFavoritesUrl = () => {
+
+
+
+
+  return `/api/football/favorites`
+}
+
+/**
+ * @summary Get the current user's teams, leagues, fixtures and hidden leagues
+ */
+export const getFootballFavorites = async ( options?: RequestInit): Promise<FootballFavoritesResponse> => {
+
+  return customFetch<FootballFavoritesResponse>(getGetFootballFavoritesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFootballFavoritesQueryKey = () => {
+    return [
+    `/api/football/favorites`
+    ] as const;
+    }
+
+
+export const getGetFootballFavoritesQueryOptions = <TData = Awaited<ReturnType<typeof getFootballFavorites>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballFavorites>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballFavoritesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballFavorites>>> = ({ signal }) => getFootballFavorites({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballFavorites>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFootballFavoritesQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballFavorites>>>
+export type GetFootballFavoritesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the current user's teams, leagues, fixtures and hidden leagues
+ */
+
+export function useGetFootballFavorites<TData = Awaited<ReturnType<typeof getFootballFavorites>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballFavorites>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFootballFavoritesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveFootballFavoriteUrl = () => {
+
+
+
+
+  return `/api/football/favorites`
+}
+
+/**
+ * @summary Add or update one football favorite or hidden league
+ */
+export const saveFootballFavorite = async (footballFavoriteInput: FootballFavoriteInput, options?: RequestInit): Promise<FootballFavoriteResponse> => {
+
+  return customFetch<FootballFavoriteResponse>(getSaveFootballFavoriteUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(footballFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getSaveFootballFavoriteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveFootballFavorite>>, TError,{data: BodyType<FootballFavoriteInput>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof saveFootballFavorite>>, TError,{data: BodyType<FootballFavoriteInput>}, TContext> => {
+
+const mutationKey = ['saveFootballFavorite'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveFootballFavorite>>, {data: BodyType<FootballFavoriteInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveFootballFavorite(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveFootballFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof saveFootballFavorite>>>
+    export type SaveFootballFavoriteMutationBody = BodyType<FootballFavoriteInput>
+    export type SaveFootballFavoriteMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add or update one football favorite or hidden league
+ */
+export const useSaveFootballFavorite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveFootballFavorite>>, TError,{data: BodyType<FootballFavoriteInput>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof saveFootballFavorite>>,
+        TError,
+        {data: BodyType<FootballFavoriteInput>},
+        TContext
+      > => {
+      return useMutation(getSaveFootballFavoriteMutationOptions(options));
+    }
+
+export const getRemoveFootballFavoriteUrl = (type: 'team' | 'league' | 'fixture' | 'hidden_league',
+    entityId: number,) => {
+
+
+
+
+  return `/api/football/favorites/${type}/${entityId}`
+}
+
+/**
+ * @summary Remove one football favorite or hidden league
+ */
+export const removeFootballFavorite = async (type: 'team' | 'league' | 'fixture' | 'hidden_league',
+    entityId: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getRemoveFootballFavoriteUrl(type,entityId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveFootballFavoriteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFootballFavorite>>, TError,{type: 'team' | 'league' | 'fixture' | 'hidden_league';entityId: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof removeFootballFavorite>>, TError,{type: 'team' | 'league' | 'fixture' | 'hidden_league';entityId: number}, TContext> => {
+
+const mutationKey = ['removeFootballFavorite'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeFootballFavorite>>, {type: 'team' | 'league' | 'fixture' | 'hidden_league';entityId: number}> = (props) => {
+          const {type,entityId} = props ?? {};
+
+          return  removeFootballFavorite(type,entityId,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveFootballFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof removeFootballFavorite>>>
+
+    export type RemoveFootballFavoriteMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Remove one football favorite or hidden league
+ */
+export const useRemoveFootballFavorite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFootballFavorite>>, TError,{type: 'team' | 'league' | 'fixture' | 'hidden_league';entityId: number}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeFootballFavorite>>,
+        TError,
+        {type: 'team' | 'league' | 'fixture' | 'hidden_league';entityId: number},
+        TContext
+      > => {
+      return useMutation(getRemoveFootballFavoriteMutationOptions(options));
+    }
+
+export const getGetAdminFootballConfigUrl = () => {
+
+
+
+
+  return `/api/admin/football/config`
+}
+
+/**
+ * @summary Get football provider health, limits and error history
+ */
+export const getAdminFootballConfig = async ( options?: RequestInit): Promise<AdminFootballConfig> => {
+
+  return customFetch<AdminFootballConfig>(getGetAdminFootballConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminFootballConfigQueryKey = () => {
+    return [
+    `/api/admin/football/config`
+    ] as const;
+    }
+
+
+export const getGetAdminFootballConfigQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFootballConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballConfig>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFootballConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFootballConfig>>> = ({ signal }) => getAdminFootballConfig({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballConfig>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminFootballConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFootballConfig>>>
+export type GetAdminFootballConfigQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get football provider health, limits and error history
+ */
+
+export function useGetAdminFootballConfig<TData = Awaited<ReturnType<typeof getAdminFootballConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballConfig>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminFootballConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminFootballConfigUrl = () => {
+
+
+
+
+  return `/api/admin/football/config`
+}
+
+/**
+ * @summary Update football cache, rate, timezone and featured-league settings
+ */
+export const updateAdminFootballConfig = async (updateFootballConfig: UpdateFootballConfig, options?: RequestInit): Promise<AdminFootballConfig> => {
+
+  return customFetch<AdminFootballConfig>(getUpdateAdminFootballConfigUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateFootballConfig)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminFootballConfigMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminFootballConfig>>, TError,{data: BodyType<UpdateFootballConfig>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminFootballConfig>>, TError,{data: BodyType<UpdateFootballConfig>}, TContext> => {
+
+const mutationKey = ['updateAdminFootballConfig'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminFootballConfig>>, {data: BodyType<UpdateFootballConfig>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminFootballConfig(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminFootballConfigMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminFootballConfig>>>
+    export type UpdateAdminFootballConfigMutationBody = BodyType<UpdateFootballConfig>
+    export type UpdateAdminFootballConfigMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update football cache, rate, timezone and featured-league settings
+ */
+export const useUpdateAdminFootballConfig = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminFootballConfig>>, TError,{data: BodyType<UpdateFootballConfig>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminFootballConfig>>,
+        TError,
+        {data: BodyType<UpdateFootballConfig>},
+        TContext
+      > => {
+      return useMutation(getUpdateAdminFootballConfigMutationOptions(options));
+    }
+
+export const getCheckAdminFootballProviderUrl = () => {
+
+
+
+
+  return `/api/admin/football/check`
+}
+
+/**
+ * @summary Test the API-Football key and provider connection
+ */
+export const checkAdminFootballProvider = async ( options?: RequestInit): Promise<FootballProviderCheck> => {
+
+  return customFetch<FootballProviderCheck>(getCheckAdminFootballProviderUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckAdminFootballProviderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkAdminFootballProvider>>, TError,void, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof checkAdminFootballProvider>>, TError,void, TContext> => {
+
+const mutationKey = ['checkAdminFootballProvider'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkAdminFootballProvider>>, void> = () => {
+
+
+          return  checkAdminFootballProvider()
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckAdminFootballProviderMutationResult = NonNullable<Awaited<ReturnType<typeof checkAdminFootballProvider>>>
+
+    export type CheckAdminFootballProviderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Test the API-Football key and provider connection
+ */
+export const useCheckAdminFootballProvider = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkAdminFootballProvider>>, TError,void, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkAdminFootballProvider>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getCheckAdminFootballProviderMutationOptions(options));
+    }
+
+export const getGetAdminFootballLeaguesUrl = () => {
+
+
+
+
+  return `/api/admin/football/leagues`
+}
+
+/**
+ * @summary Refresh available competitions and coverage for administration
+ */
+export const getAdminFootballLeagues = async ( options?: RequestInit): Promise<FootballLeagueListResponse> => {
+
+  return customFetch<FootballLeagueListResponse>(getGetAdminFootballLeaguesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminFootballLeaguesQueryKey = () => {
+    return [
+    `/api/admin/football/leagues`
+    ] as const;
+    }
+
+
+export const getGetAdminFootballLeaguesQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFootballLeagues>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballLeagues>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFootballLeaguesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFootballLeagues>>> = ({ signal }) => getAdminFootballLeagues({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballLeagues>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminFootballLeaguesQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFootballLeagues>>>
+export type GetAdminFootballLeaguesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Refresh available competitions and coverage for administration
+ */
+
+export function useGetAdminFootballLeagues<TData = Awaited<ReturnType<typeof getAdminFootballLeagues>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminFootballLeagues>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminFootballLeaguesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetNotificationsUrl = () => {
 

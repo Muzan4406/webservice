@@ -619,6 +619,417 @@ export interface AshtechPayPaymentStatusResponse {
   ussdCode?: string | null;
 }
 
+export type FootballMatchStatusCategory = typeof FootballMatchStatusCategory[keyof typeof FootballMatchStatusCategory];
+
+
+export const FootballMatchStatusCategory = {
+  upcoming: 'upcoming',
+  live: 'live',
+  halftime: 'halftime',
+  finished: 'finished',
+  delayed: 'delayed',
+  cancelled: 'cancelled',
+  unknown: 'unknown',
+} as const;
+
+export interface FootballMatchStatus {
+  code: string;
+  label: string;
+  category: FootballMatchStatusCategory;
+  /** @nullable */
+  elapsed: number | null;
+  /** @nullable */
+  extra: number | null;
+}
+
+export interface FootballTeam {
+  id: number;
+  name: string;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  winner: boolean | null;
+}
+
+export interface FootballScorePair {
+  /** @nullable */
+  home: number | null;
+  /** @nullable */
+  away: number | null;
+}
+
+export type FootballMatchLeague = {
+  id: number;
+  name: string;
+  /** @nullable */
+  country: string | null;
+  /** @nullable */
+  flag: string | null;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  season: number | null;
+  /** @nullable */
+  round: string | null;
+};
+
+export type FootballMatchScore = {
+  halftime: FootballScorePair;
+  fulltime: FootballScorePair;
+  extratime: FootballScorePair;
+  penalty: FootballScorePair;
+};
+
+export interface FootballMatch {
+  id: number;
+  /** @nullable */
+  date: string | null;
+  /** @nullable */
+  timestamp: number | null;
+  /** @nullable */
+  timezone: string | null;
+  status: FootballMatchStatus;
+  /** @nullable */
+  venue: string | null;
+  /** @nullable */
+  city: string | null;
+  /** @nullable */
+  referee: string | null;
+  league: FootballMatchLeague;
+  home: FootballTeam;
+  away: FootballTeam;
+  goals: FootballScorePair;
+  score: FootballMatchScore;
+}
+
+export interface FootballMatchListResponse {
+  data: FootballMatch[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export interface FootballMatchResponse {
+  data: FootballMatch | null;
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export type FootballEventTeam = {
+  /** @nullable */
+  id: number | null;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  logo: string | null;
+};
+
+export type FootballEventPlayer = {
+  /** @nullable */
+  id: number | null;
+  /** @nullable */
+  name: string | null;
+};
+
+export type FootballEventAssist = {
+  /** @nullable */
+  id: number | null;
+  /** @nullable */
+  name: string | null;
+};
+
+export interface FootballEvent {
+  id: string;
+  /** @nullable */
+  elapsed: number | null;
+  /** @nullable */
+  extra: number | null;
+  team: FootballEventTeam;
+  player: FootballEventPlayer;
+  assist: FootballEventAssist;
+  type: string;
+  detail: string;
+  /** @nullable */
+  comments: string | null;
+}
+
+export interface FootballEventListResponse {
+  data: FootballEvent[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export type FootballStatisticValue = string | null | number;
+
+export interface FootballStatistic {
+  type: string;
+  home: FootballStatisticValue;
+  away: FootballStatisticValue;
+}
+
+export interface FootballStatisticsResponse {
+  data: FootballStatistic[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export interface FootballLineupPlayer {
+  /** @nullable */
+  id: number | null;
+  name: string;
+  /** @nullable */
+  number: number | null;
+  /** @nullable */
+  position: string | null;
+  /** @nullable */
+  grid: string | null;
+}
+
+export type FootballLineupTeam = {
+  /** @nullable */
+  id: number | null;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  logo: string | null;
+};
+
+export type FootballLineupCoach = {
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  photo: string | null;
+};
+
+export interface FootballLineup {
+  team: FootballLineupTeam;
+  /** @nullable */
+  formation: string | null;
+  coach: FootballLineupCoach;
+  startXI: FootballLineupPlayer[];
+  substitutes: FootballLineupPlayer[];
+}
+
+export interface FootballLineupsResponse {
+  data: FootballLineup[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export type FootballStandingTeam = {
+  /** @nullable */
+  id: number | null;
+  name: string;
+  /** @nullable */
+  logo: string | null;
+};
+
+export interface FootballStanding {
+  /** @nullable */
+  rank: number | null;
+  team: FootballStandingTeam;
+  /** @nullable */
+  points: number | null;
+  /** @nullable */
+  goalsDiff: number | null;
+  /** @nullable */
+  group: string | null;
+  /** @nullable */
+  form: string | null;
+  /** @nullable */
+  status: string | null;
+  /** @nullable */
+  played: number | null;
+  /** @nullable */
+  win: number | null;
+  /** @nullable */
+  draw: number | null;
+  /** @nullable */
+  lose: number | null;
+  /** @nullable */
+  goalsFor: number | null;
+  /** @nullable */
+  goalsAgainst: number | null;
+}
+
+export interface FootballStandingsResponse {
+  data: FootballStanding[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export type FootballLeagueSeasonsItemCoverage = {
+  events: boolean;
+  statistics: boolean;
+  lineups: boolean;
+  standings: boolean;
+};
+
+export type FootballLeagueSeasonsItem = {
+  year: number;
+  current: boolean;
+  coverage: FootballLeagueSeasonsItemCoverage;
+};
+
+export interface FootballLeague {
+  id: number;
+  name: string;
+  /** @nullable */
+  type: string | null;
+  /** @nullable */
+  logo: string | null;
+  /** @nullable */
+  country: string | null;
+  /** @nullable */
+  countryCode: string | null;
+  /** @nullable */
+  flag: string | null;
+  seasons: FootballLeagueSeasonsItem[];
+}
+
+export interface FootballLeagueListResponse {
+  data: FootballLeague[];
+  updatedAt: string;
+  isStale: boolean;
+}
+
+export type FootballFavoriteInputType = typeof FootballFavoriteInputType[keyof typeof FootballFavoriteInputType];
+
+
+export const FootballFavoriteInputType = {
+  team: 'team',
+  league: 'league',
+  fixture: 'fixture',
+  hidden_league: 'hidden_league',
+} as const;
+
+export interface FootballFavoriteInput {
+  type: FootballFavoriteInputType;
+  /** @minimum 1 */
+  entityId: number;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  displayName: string;
+  /** @maxLength 100 */
+  country?: string;
+}
+
+export type FootballFavorite = FootballFavoriteInput & {
+  id: number;
+  createdAt: string;
+};
+
+export interface FootballFavoritesResponse {
+  favorites: FootballFavorite[];
+}
+
+export interface FootballFavoriteResponse {
+  favorite: FootballFavorite;
+}
+
+export type AdminFootballConfigErrorsItem = {
+  id: number;
+  route: string;
+  /** @nullable */
+  statusCode: number | null;
+  message: string;
+  createdAt: string;
+};
+
+export interface AdminFootballConfig {
+  enabled: boolean;
+  provider: string;
+  baseUrl: string;
+  timezone: string;
+  liveRefreshSeconds: number;
+  effectiveLiveRefreshSeconds: number;
+  upcomingCacheSeconds: number;
+  finishedCacheHours: number;
+  requestLimitPerMinute: number;
+  requestLimitPerDay: number;
+  maxEventFixturesPerCycle: number;
+  featuredLeagueIds: number[];
+  keyConfigured: boolean;
+  /** @nullable */
+  lastProviderCheckAt?: string | null;
+  /** @nullable */
+  lastProviderStatus: string | null;
+  /** @nullable */
+  providerQuotaCurrent: number | null;
+  /** @nullable */
+  providerQuotaLimit: number | null;
+  /** @nullable */
+  lastSuccessAt: string | null;
+  /** @nullable */
+  lastError: string | null;
+  /** @nullable */
+  lastErrorAt: string | null;
+  requestsToday: number;
+  errorsToday: number;
+  dailyBudget: number;
+  cacheEntries: number;
+  errors: AdminFootballConfigErrorsItem[];
+}
+
+export interface UpdateFootballConfig {
+  enabled?: boolean;
+  baseUrl?: string;
+  timezone?: string;
+  /**
+     * @minimum 30
+     * @maximum 60
+     */
+  liveRefreshSeconds?: number;
+  /**
+     * @minimum 60
+     * @maximum 86400
+     */
+  upcomingCacheSeconds?: number;
+  /**
+     * @minimum 1
+     * @maximum 720
+     */
+  finishedCacheHours?: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  requestLimitPerMinute?: number;
+  /**
+     * 0 means use the provider quota with a conservative local fallback.
+     * @minimum 0
+     * @maximum 1000000
+     */
+  requestLimitPerDay?: number;
+  /**
+     * @minimum 0
+     * @maximum 30
+     */
+  maxEventFixturesPerCycle?: number;
+  /**
+     * @maxItems 100
+     * @items.minimum 1
+     */
+  featuredLeagueIds?: number[];
+}
+
+export interface FootballProviderCheck {
+  connected: boolean;
+  enabled: boolean;
+  keyConfigured: boolean;
+  baseUrl: string;
+  /** @nullable */
+  plan: string | null;
+  /** @nullable */
+  quotaCurrent: number | null;
+  /** @nullable */
+  quotaLimit: number | null;
+  lastCheckedAt: string;
+  error?: string;
+  errorCode?: string;
+}
+
 export interface SuccessResponse {
   success: boolean;
   message?: string;
@@ -719,6 +1130,29 @@ search?: string;
  * @minimum 1
  */
 page?: number;
+};
+
+export type GetFootballMatchesParams = {
+view: GetFootballMatchesView;
+date?: string;
+};
+
+export type GetFootballMatchesView = typeof GetFootballMatchesView[keyof typeof GetFootballMatchesView];
+
+
+export const GetFootballMatchesView = {
+  live: 'live',
+  today: 'today',
+  yesterday: 'yesterday',
+  tomorrow: 'tomorrow',
+  calendar: 'calendar',
+} as const;
+
+export type GetFootballStandingsParams = {
+/**
+ * @minimum 1900
+ */
+season: number;
 };
 
 export type GetAdminUsersParams = {

@@ -907,6 +907,264 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminPointDepositRequest'
 
+  # ─── Football scores ─────────────────────────────────────────
+  /football/matches:
+    get:
+      operationId: getFootballMatches
+      tags: [Football]
+      summary: Get live or date-based football fixtures from the shared cache
+      parameters:
+        - name: view
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [live, today, yesterday, tomorrow, calendar]
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Fixtures and cache freshness
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballMatchListResponse'
+
+  /football/matches/{fixtureId}:
+    get:
+      operationId: getFootballMatch
+      tags: [Football]
+      summary: Get one fixture overview
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Fixture overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballMatchResponse'
+
+  /football/matches/{fixtureId}/events:
+    get:
+      operationId: getFootballEvents
+      tags: [Football]
+      summary: Get match events
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Events provided by the football API
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballEventListResponse'
+
+  /football/matches/{fixtureId}/statistics:
+    get:
+      operationId: getFootballStatistics
+      tags: [Football]
+      summary: Get match statistics when supplied by the provider
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Available statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballStatisticsResponse'
+
+  /football/matches/{fixtureId}/lineups:
+    get:
+      operationId: getFootballLineups
+      tags: [Football]
+      summary: Get confirmed lineups when supplied by the provider
+      parameters:
+        - name: fixtureId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Available lineups
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballLineupsResponse'
+
+  /football/leagues:
+    get:
+      operationId: getFootballLeagues
+      tags: [Football]
+      summary: Get currently available leagues and seasons
+      responses:
+        '200':
+          description: League catalogue and coverage metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballLeagueListResponse'
+
+  /football/leagues/{leagueId}/standings:
+    get:
+      operationId: getFootballStandings
+      tags: [Football]
+      summary: Get a league table for a season
+      parameters:
+        - name: leagueId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        - name: season
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1900
+      responses:
+        '200':
+          description: Available standings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballStandingsResponse'
+
+  /football/favorites:
+    get:
+      operationId: getFootballFavorites
+      tags: [Football]
+      summary: Get the current user's teams, leagues, fixtures and hidden leagues
+      responses:
+        '200':
+          description: User football preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballFavoritesResponse'
+    put:
+      operationId: saveFootballFavorite
+      tags: [Football]
+      summary: Add or update one football favorite or hidden league
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FootballFavoriteInput'
+      responses:
+        '200':
+          description: Saved preference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballFavoriteResponse'
+
+  /football/favorites/{type}/{entityId}:
+    delete:
+      operationId: removeFootballFavorite
+      tags: [Football]
+      summary: Remove one football favorite or hidden league
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [team, league, fixture, hidden_league]
+        - name: entityId
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Removed preference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /admin/football/config:
+    get:
+      operationId: getAdminFootballConfig
+      tags: [Admin]
+      summary: Get football provider health, limits and error history
+      responses:
+        '200':
+          description: Safe provider configuration and usage summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFootballConfig'
+    patch:
+      operationId: updateAdminFootballConfig
+      tags: [Admin]
+      summary: Update football cache, rate, timezone and featured-league settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFootballConfig'
+      responses:
+        '200':
+          description: Updated provider settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminFootballConfig'
+
+  /admin/football/check:
+    post:
+      operationId: checkAdminFootballProvider
+      tags: [Admin]
+      summary: Test the API-Football key and provider connection
+      responses:
+        '200':
+          description: Safe provider connectivity result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballProviderCheck'
+
+  /admin/football/leagues:
+    get:
+      operationId: getAdminFootballLeagues
+      tags: [Admin]
+      summary: Refresh available competitions and coverage for administration
+      responses:
+        '200':
+          description: Current provider competition catalogue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballLeagueListResponse'
+
   # ─── Notifications ───────────────────────────────────────────
   /notifications:
     get:
@@ -2221,6 +2479,644 @@ components:
         ussdCode:
           type: string
           nullable: true
+
+    # ─── Football scores ───────────────────────────────────────
+    FootballMatchStatus:
+      type: object
+      required: [code, label, category, elapsed, extra]
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        category:
+          type: string
+          enum: [upcoming, live, halftime, finished, delayed, cancelled, unknown]
+        elapsed:
+          type: integer
+          nullable: true
+        extra:
+          type: integer
+          nullable: true
+
+    FootballTeam:
+      type: object
+      required: [id, name, logo, winner]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        logo:
+          type: string
+          nullable: true
+        winner:
+          type: boolean
+          nullable: true
+
+    FootballScorePair:
+      type: object
+      required: [home, away]
+      properties:
+        home:
+          type: integer
+          nullable: true
+        away:
+          type: integer
+          nullable: true
+
+    FootballMatch:
+      type: object
+      required: [id, date, timestamp, timezone, status, venue, city, referee, league, home, away, goals, score]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          nullable: true
+        timestamp:
+          type: integer
+          nullable: true
+        timezone:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/FootballMatchStatus'
+        venue:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        referee:
+          type: string
+          nullable: true
+        league:
+          type: object
+          required: [id, name, country, flag, logo, season, round]
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            country:
+              type: string
+              nullable: true
+            flag:
+              type: string
+              nullable: true
+            logo:
+              type: string
+              nullable: true
+            season:
+              type: integer
+              nullable: true
+            round:
+              type: string
+              nullable: true
+        home:
+          $ref: '#/components/schemas/FootballTeam'
+        away:
+          $ref: '#/components/schemas/FootballTeam'
+        goals:
+          $ref: '#/components/schemas/FootballScorePair'
+        score:
+          type: object
+          required: [halftime, fulltime, extratime, penalty]
+          properties:
+            halftime:
+              $ref: '#/components/schemas/FootballScorePair'
+            fulltime:
+              $ref: '#/components/schemas/FootballScorePair'
+            extratime:
+              $ref: '#/components/schemas/FootballScorePair'
+            penalty:
+              $ref: '#/components/schemas/FootballScorePair'
+
+    FootballMatchListResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballMatch'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballMatchResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/FootballMatch'
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballEvent:
+      type: object
+      required: [id, elapsed, extra, team, player, assist, type, detail, comments]
+      properties:
+        id:
+          type: string
+        elapsed:
+          type: integer
+          nullable: true
+        extra:
+          type: integer
+          nullable: true
+        team:
+          type: object
+          required: [id, name, logo]
+          properties:
+            id:
+              type: integer
+              nullable: true
+            name:
+              type: string
+              nullable: true
+            logo:
+              type: string
+              nullable: true
+        player:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: integer
+              nullable: true
+            name:
+              type: string
+              nullable: true
+        assist:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              type: integer
+              nullable: true
+            name:
+              type: string
+              nullable: true
+        type:
+          type: string
+        detail:
+          type: string
+        comments:
+          type: string
+          nullable: true
+
+    FootballEventListResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballEvent'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballStatisticValue:
+      oneOf:
+        - type: string
+          nullable: true
+        - type: number
+
+    FootballStatistic:
+      type: object
+      required: [type, home, away]
+      properties:
+        type:
+          type: string
+        home:
+          $ref: '#/components/schemas/FootballStatisticValue'
+        away:
+          $ref: '#/components/schemas/FootballStatisticValue'
+
+    FootballStatisticsResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballStatistic'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballLineupPlayer:
+      type: object
+      required: [id, name, number, position, grid]
+      properties:
+        id:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        number:
+          type: integer
+          nullable: true
+        position:
+          type: string
+          nullable: true
+        grid:
+          type: string
+          nullable: true
+
+    FootballLineup:
+      type: object
+      required: [team, formation, coach, startXI, substitutes]
+      properties:
+        team:
+          type: object
+          required: [id, name, logo]
+          properties:
+            id:
+              type: integer
+              nullable: true
+            name:
+              type: string
+              nullable: true
+            logo:
+              type: string
+              nullable: true
+        formation:
+          type: string
+          nullable: true
+        coach:
+          type: object
+          required: [name, photo]
+          properties:
+            name:
+              type: string
+              nullable: true
+            photo:
+              type: string
+              nullable: true
+        startXI:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballLineupPlayer'
+        substitutes:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballLineupPlayer'
+
+    FootballLineupsResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballLineup'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballStanding:
+      type: object
+      required: [rank, team, points, goalsDiff, group, form, status, played, win, draw, lose, goalsFor, goalsAgainst]
+      properties:
+        rank:
+          type: integer
+          nullable: true
+        team:
+          type: object
+          required: [id, name, logo]
+          properties:
+            id:
+              type: integer
+              nullable: true
+            name:
+              type: string
+            logo:
+              type: string
+              nullable: true
+        points:
+          type: integer
+          nullable: true
+        goalsDiff:
+          type: integer
+          nullable: true
+        group:
+          type: string
+          nullable: true
+        form:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        played:
+          type: integer
+          nullable: true
+        win:
+          type: integer
+          nullable: true
+        draw:
+          type: integer
+          nullable: true
+        lose:
+          type: integer
+          nullable: true
+        goalsFor:
+          type: integer
+          nullable: true
+        goalsAgainst:
+          type: integer
+          nullable: true
+
+    FootballStandingsResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballStanding'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballLeague:
+      type: object
+      required: [id, name, type, logo, country, countryCode, flag, seasons]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          nullable: true
+        logo:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        countryCode:
+          type: string
+          nullable: true
+        flag:
+          type: string
+          nullable: true
+        seasons:
+          type: array
+          items:
+            type: object
+            required: [year, current, coverage]
+            properties:
+              year:
+                type: integer
+              current:
+                type: boolean
+              coverage:
+                type: object
+                required: [events, statistics, lineups, standings]
+                properties:
+                  events:
+                    type: boolean
+                  statistics:
+                    type: boolean
+                  lineups:
+                    type: boolean
+                  standings:
+                    type: boolean
+
+    FootballLeagueListResponse:
+      type: object
+      required: [data, updatedAt, isStale]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballLeague'
+        updatedAt:
+          type: string
+          format: date-time
+        isStale:
+          type: boolean
+
+    FootballFavoriteInput:
+      type: object
+      required: [type, entityId, displayName]
+      properties:
+        type:
+          type: string
+          enum: [team, league, fixture, hidden_league]
+        entityId:
+          type: integer
+          minimum: 1
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        country:
+          type: string
+          maxLength: 100
+
+    FootballFavorite:
+      allOf:
+        - $ref: '#/components/schemas/FootballFavoriteInput'
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+
+    FootballFavoritesResponse:
+      type: object
+      required: [favorites]
+      properties:
+        favorites:
+          type: array
+          items:
+            $ref: '#/components/schemas/FootballFavorite'
+
+    FootballFavoriteResponse:
+      type: object
+      required: [favorite]
+      properties:
+        favorite:
+          $ref: '#/components/schemas/FootballFavorite'
+
+    AdminFootballConfig:
+      type: object
+      required: [enabled, provider, baseUrl, timezone, liveRefreshSeconds, effectiveLiveRefreshSeconds, upcomingCacheSeconds, finishedCacheHours, requestLimitPerMinute, requestLimitPerDay, maxEventFixturesPerCycle, featuredLeagueIds, keyConfigured, lastProviderStatus, providerQuotaCurrent, providerQuotaLimit, lastSuccessAt, lastError, lastErrorAt, requestsToday, errorsToday, dailyBudget, cacheEntries, errors]
+      properties:
+        enabled:
+          type: boolean
+        provider:
+          type: string
+        baseUrl:
+          type: string
+        timezone:
+          type: string
+        liveRefreshSeconds:
+          type: integer
+        effectiveLiveRefreshSeconds:
+          type: integer
+        upcomingCacheSeconds:
+          type: integer
+        finishedCacheHours:
+          type: integer
+        requestLimitPerMinute:
+          type: integer
+        requestLimitPerDay:
+          type: integer
+        maxEventFixturesPerCycle:
+          type: integer
+        featuredLeagueIds:
+          type: array
+          items:
+            type: integer
+        keyConfigured:
+          type: boolean
+        lastProviderCheckAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastProviderStatus:
+          type: string
+          nullable: true
+        providerQuotaCurrent:
+          type: integer
+          nullable: true
+        providerQuotaLimit:
+          type: integer
+          nullable: true
+        lastSuccessAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastError:
+          type: string
+          nullable: true
+        lastErrorAt:
+          type: string
+          format: date-time
+          nullable: true
+        requestsToday:
+          type: integer
+        errorsToday:
+          type: integer
+        dailyBudget:
+          type: integer
+        cacheEntries:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: object
+            required: [id, route, statusCode, message, createdAt]
+            properties:
+              id:
+                type: integer
+              route:
+                type: string
+              statusCode:
+                type: integer
+                nullable: true
+              message:
+                type: string
+              createdAt:
+                type: string
+                format: date-time
+
+    UpdateFootballConfig:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        baseUrl:
+          type: string
+          format: uri
+        timezone:
+          type: string
+        liveRefreshSeconds:
+          type: integer
+          minimum: 30
+          maximum: 60
+        upcomingCacheSeconds:
+          type: integer
+          minimum: 60
+          maximum: 86400
+        finishedCacheHours:
+          type: integer
+          minimum: 1
+          maximum: 720
+        requestLimitPerMinute:
+          type: integer
+          minimum: 1
+          maximum: 120
+        requestLimitPerDay:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          description: 0 means use the provider quota with a conservative local fallback.
+        maxEventFixturesPerCycle:
+          type: integer
+          minimum: 0
+          maximum: 30
+        featuredLeagueIds:
+          type: array
+          maxItems: 100
+          items:
+            type: integer
+            minimum: 1
+
+    FootballProviderCheck:
+      type: object
+      required: [connected, enabled, keyConfigured, baseUrl, plan, quotaCurrent, quotaLimit, lastCheckedAt]
+      properties:
+        connected:
+          type: boolean
+        enabled:
+          type: boolean
+        keyConfigured:
+          type: boolean
+        baseUrl:
+          type: string
+        plan:
+          type: string
+          nullable: true
+        quotaCurrent:
+          type: integer
+          nullable: true
+        quotaLimit:
+          type: integer
+          nullable: true
+        lastCheckedAt:
+          type: string
+          format: date-time
+        error:
+          type: string
+        errorCode:
+          type: string
 
     # ─── Common ────────────────────────────────────────────────
     SuccessResponse:
