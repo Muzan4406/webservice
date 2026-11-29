@@ -366,6 +366,7 @@ export default function VipPurchasePage() {
                     value={selectedCountry}
                     onChange={e => {
                       requestId.current = '';
+                      clearPendingPayment();
                       setSelectedCountry(e.target.value);
                       setSelectedOperator('');
                       setPayerPhone('');
@@ -392,6 +393,7 @@ export default function VipPurchasePage() {
                             type="button"
                             onClick={() => {
                               requestId.current = '';
+                              clearPendingPayment();
                               setSelectedOperator(op.code);
                               setOtpCode('');
                               setOtpUssdCode(null);
@@ -424,6 +426,7 @@ export default function VipPurchasePage() {
                         value={payerPhone}
                         onChange={e => {
                           requestId.current = '';
+                          clearPendingPayment();
                           setPayerPhone(normalizeNationalPhoneInput(
                             e.target.value,
                             activeCountry.callingCode,

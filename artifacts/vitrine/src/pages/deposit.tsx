@@ -82,6 +82,9 @@ const TMONEY_USSD = '*145*5*MONTANT*1181879*CODE SECRET#';
 export default function DepositPage() {
   const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
+  const pendingIntlStorageKey = user?.id
+    ? `muzan_intl_deposit_pending:${user.id}`
+    : null;
   const [activeTab, setActiveTab] = useState<'national' | 'international'>('national');
 
   const [paymentConfig, setPaymentConfig] = useState<{
@@ -136,11 +139,61 @@ export default function DepositPage() {
   const [intlOtpCode, setIntlOtpCode] = useState('');
   const [intlOtpUssdCode, setIntlOtpUssdCode] = useState<string | null>(null);
   const [intlSubmitting, setIntlSubmitting] = useState(false);
+  const [intlRecoveryMessage, setIntlRecoveryMessage] = useState<string | null>(null);
   const intlRequestId = useRef('');
+  const intlNotFoundCount = useRef(0);
   const selectedIntlCountry = intlCountries.find(country => country.code === intlCountry);
   const selectedIntlOperator = selectedIntlCountry?.operators.find(operator => operator.code === intlOperator);
 
+  const intlOrderReference = (id: string) => `dep_${user.id}_${id}`;
+
+  const savePendingIntlPayment = (id: string) => {
+    if (!pendingIntlStorageKey || !user?.id) return;
+    try {
+      localStorage.setItem(pendingIntlStorageKey, JSON.stringify({
+        requestId: id,
+        reference: intlOrderReference(id),
+      }));
+    } catch {
+      // The server still tracks the payment if browser storage is unavailable.
+    }
+  };
+
+  const clearPendingIntlPayment = () => {
+    if (!pendingIntlStorageKey) return;
+    try {
+      localStorage.removeItem(pendingIntlStorageKey);
+    } catch {
+      // Ignore storage errors; they must not hide a confirmed payment.
+    }
+  };
+
   const createDeposit = useCreateDeposit();
+
+  // Restore an international payment if Safari/PWA was reloaded after Mobile Money.
+  useEffect(() => {
+    if (!pendingIntlStorageKey || !user?.id) return;
+    try {
+      const raw = localStorage.getItem(pendingIntlStorageKey);
+      if (!raw) return;
+      const pending = JSON.parse(raw) as { requestId?: unknown; reference?: unknown };
+      if (
+        typeof pending.requestId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending.requestId) ||
+        pending.reference !== intlOrderReference(pending.requestId)
+      ) {
+        localStorage.removeItem(pendingIntlStorageKey);
+        return;
+      }
+      intlRequestId.current = pending.requestId;
+      setIntlTransactionId(pending.reference);
+      setIntlRecoveryMessage('Nous reprenons la vérification de votre dépôt. Ne relancez pas le paiement.');
+      setActiveTab('international');
+      setIntlStep('waiting');
+    } catch {
+      try { localStorage.removeItem(pendingIntlStorageKey); } catch { /* ignore */ }
+    }
+  }, [pendingIntlStorageKey, user?.id]);
 
   // Le serveur lit le catalogue actif publié par Ashtechpay.
   useEffect(() => {
@@ -157,13 +210,32 @@ export default function DepositPage() {
       try {
         const data = await apiFetch(`/api/ashtechpay/status/${encodeURIComponent(intlTransactionId)}`);
         if (typeof data.requestId === 'string') intlRequestId.current = data.requestId;
-        if (data.status === 'success') setIntlStep('done');
+        intlNotFoundCount.current = 0;
+        if (data.status === 'success') {
+          clearPendingIntlPayment();
+          setIntlRecoveryMessage(null);
+          setIntlStep('done');
+        }
         else if (data.status === 'otp_required') {
           setIntlOtpUssdCode(sanitizeDialableUssdCode(data.ussdCode));
+          setIntlRecoveryMessage(null);
           setIntlStep('otp');
-        } else if (data.status === 'failed') setIntlStep('failed');
+        } else if (data.status === 'failed') {
+          clearPendingIntlPayment();
+          setIntlRecoveryMessage(null);
+          setIntlStep('failed');
+        } else if (data.status === 'confirmation_required') {
+          setIntlRecoveryMessage('La réponse du paiement est encore incertaine. Nous continuons à vérifier. Si votre portefeuille est débité, ne recommencez pas le paiement.');
+        } else {
+          setIntlRecoveryMessage(null);
+        }
       } catch (error: any) {
-        if (error?.status === 404) setIntlStep('failed');
+        if (error?.status === 404) {
+          intlNotFoundCount.current += 1;
+          if (intlNotFoundCount.current >= 2) {
+            setIntlRecoveryMessage('Nous attendons encore la création de la demande côté serveur. Ne payez pas une deuxième fois.');
+          }
+        }
       }
     }, 5000);
     return () => clearInterval(interval);
@@ -235,6 +307,7 @@ export default function DepositPage() {
     setIntlDiagnosticId('');
     try {
       if (!intlRequestId.current) intlRequestId.current = createPaymentRequestId();
+      savePendingIntlPayment(intlRequestId.current);
       const res = await apiFetch('/api/ashtechpay/collect', { method: 'POST', body: {
         requestId: intlRequestId.current,
         amount: Number(intlAmount),
@@ -255,22 +328,38 @@ export default function DepositPage() {
         setIntlOtpCode('');
         setIntlStep('otp');
       } else if (res.status === 'success') {
+        clearPendingIntlPayment();
+        setIntlRecoveryMessage(null);
         intlRequestId.current = '';
         setIntlStep('done');
       } else if (res.type === 'wave') {
-        intlRequestId.current = '';
         setIntlTransactionId(res.transactionId);
         setIntlDiagnosticId('');
         setIntlWaveUrl(res.paymentUrl);
         setIntlStep('wave');
       } else {
-        intlRequestId.current = '';
         setIntlTransactionId(res.transactionId);
         setIntlDiagnosticId(res.diagnosticId ?? '');
         setIntlStep('waiting');
       }
     } catch (e: any) {
-      if (intlStep !== 'otp' && e?.status && e.status < 500) intlRequestId.current = '';
+      if (intlStep !== 'otp' && e?.status && e.status < 500) {
+        intlRequestId.current = '';
+        if (e.status !== 409) clearPendingIntlPayment();
+      }
+      if (
+        e instanceof TypeError ||
+        e?.message === 'Load failed' ||
+        e?.message === 'Failed to fetch'
+      ) {
+        if (user?.id && intlRequestId.current) {
+          setIntlTransactionId(intlOrderReference(intlRequestId.current));
+          setIntlRecoveryMessage('La connexion a coupé la réponse. Nous vérifions si le dépôt a été confirmé. Ne payez pas une deuxième fois.');
+          setActiveTab('international');
+          setIntlStep('waiting');
+          return;
+        }
+      }
       const message = e?.diagnosticId
         ? `${e.message} (référence ${e.diagnosticId})`
         : e?.message ?? 'Erreur lors du paiement.';
@@ -294,7 +383,9 @@ export default function DepositPage() {
   };
 
   const resetIntl = () => {
+    clearPendingIntlPayment();
     setIntlStep('form');
+    setIntlRecoveryMessage(null);
     setIntlOperator('');
     setIntlPhone('');
     setIntlOtpCode('');
@@ -589,6 +680,7 @@ export default function DepositPage() {
                     <Label className="text-gray-700 font-medium">Votre pays</Label>
                     <Select value={intlCountry} onValueChange={(value) => {
                       intlRequestId.current = '';
+                      clearPendingIntlPayment();
                       setIntlCountry(value);
                       setIntlOperator('');
                       setIntlPhone('');
@@ -620,6 +712,7 @@ export default function DepositPage() {
                               type="button"
                               onClick={() => {
                                 intlRequestId.current = '';
+                                clearPendingIntlPayment();
                                 setIntlOperator(op.code);
                                 setIntlOtpCode('');
                                 setIntlOtpUssdCode(null);
@@ -654,6 +747,7 @@ export default function DepositPage() {
                           value={intlPhone}
                           onChange={e => {
                             intlRequestId.current = '';
+                            clearPendingIntlPayment();
                             setIntlPhone(normalizeNationalPhoneInput(
                               e.target.value,
                               selectedIntlCountry!.callingCode,
@@ -682,6 +776,7 @@ export default function DepositPage() {
                         value={intlAmount}
                         onChange={e => {
                           intlRequestId.current = '';
+                          clearPendingIntlPayment();
                           setIntlAmount(e.target.value);
                         }}
                         placeholder="Ex: 5000"
@@ -701,6 +796,7 @@ export default function DepositPage() {
                       value={intlAccountId}
                       onChange={e => {
                         intlRequestId.current = '';
+                        clearPendingIntlPayment();
                         setIntlAccountId(e.target.value);
                       }}
                       placeholder="Votre ID de compte 1xbet"
@@ -786,6 +882,11 @@ export default function DepositPage() {
                   <p className="text-lg font-bold">Vérification en cours…</p>
                   <p className="text-sm text-gray-500">Nous attendons la confirmation de votre paiement. Cette page se met à jour automatiquement.</p>
                   <p className="text-sm font-medium text-amber-700">La confirmation du service mobile peut arriver avec un délai. Ne relancez pas le paiement pendant cette vérification.</p>
+                  {intlRecoveryMessage && (
+                    <p role="status" className="rounded-xl bg-amber-50 p-3 text-left text-sm text-amber-900">
+                      {intlRecoveryMessage}
+                    </p>
+                  )}
                   {intlDiagnosticId && (
                     <p className="break-all text-left text-xs text-gray-500">
                       Référence à transmettre au support : <strong>{intlDiagnosticId}</strong>
