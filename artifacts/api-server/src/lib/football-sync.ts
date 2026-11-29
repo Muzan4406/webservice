@@ -4,6 +4,7 @@ import {
   getFavoriteLiveFixtures,
   getFootballLiveSyncSettings,
   getFootballMatches,
+  checkFootballProviderIfDue,
   cleanupFootballCacheAndErrors,
   getFootballNotificationRecipients,
   getFootballPushTokens,
@@ -119,8 +120,10 @@ async function syncFootball() {
   if (running || !process.env.PG_URL || !process.env.API_FOOTBALL_KEY) return;
   running = true;
   try {
-    const settings = await getFootballLiveSyncSettings();
+    let settings = await getFootballLiveSyncSettings();
     if (!settings.enabled) return;
+    await checkFootballProviderIfDue();
+    settings = await getFootballLiveSyncSettings();
     const now = Date.now();
     if (now - lastRunAt < settings.intervalSeconds * 1000) return;
     lastRunAt = now;

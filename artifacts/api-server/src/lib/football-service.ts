@@ -219,7 +219,7 @@ async function makeProviderRequest(
   path: string,
   params: Record<string, string | number | undefined>,
   settings: Settings,
-): Promise<{ payload: unknown } | { error: FootballServiceError }> {
+): Promise<{ payload: unknown; quotaLimit: number | null } | { error: FootballServiceError }> {
   if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
     return { error: new FootballServiceError(
       "La limite de requêtes par minute est atteinte. Réessayez après quelques instants.",
@@ -264,7 +264,7 @@ async function makeProviderRequest(
       lastProviderStatus: "connected",
       updatedAt: new Date(),
     }).where(eq(footballProviderSettingsTable.id, 1));
-    return { payload: result.payload };
+    return { payload: result.payload, quotaLimit };
   } catch (error) {
     const mapped = mapError(error);
     if (mapped.code !== "local_rate_limit" && mapped.code !== "daily_budget_exhausted") {
@@ -297,7 +297,7 @@ async function fetchCached<T>(
   path: string,
   params: Record<string, string | number | undefined>,
   category: string,
-  ttlSeconds: number | ((payload: unknown) => number),
+  ttlSeconds: number | ((payload: unknown, latestSettings: Settings) => number),
   allowWhenDisabled = false,
 ): Promise<CachedResult<T>> {
   const settings = await ensureSettings();
@@ -330,7 +330,10 @@ async function fetchCached<T>(
         const request = await makeProviderRequest(tx, path, params, settings);
         if ("error" in request) return { error: request.error };
         const payload = request.payload as T;
-        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload);
+        const latestSettings = request.quotaLimit === null
+          ? settings
+          : { ...settings, providerQuotaLimit: request.quotaLimit };
+        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload, latestSettings);
         const fetchedAt = new Date();
         const expiresAt = new Date(fetchedAt.getTime() + Math.max(1, seconds) * 1000);
         await tx.insert(footballDataCacheTable).values({
@@ -378,7 +381,7 @@ export async function getFootballMatches(view: FootballView, date?: string) {
     ? { live: "all", timezone: settings.timezone }
     : { date: matchDate, timezone: settings.timezone };
   const ttl = view === "live" || view === "today"
-    ? liveTtlSeconds(settings)
+    ? (_payload: unknown, latestSettings: Settings) => liveTtlSeconds(latestSettings)
     : settings.upcomingCacheSeconds;
   const result = await fetchCached<ProviderEnvelope>(path, params, "fixtures", ttl);
   const featured = getFeaturedLeagueIds(settings);
@@ -401,9 +404,9 @@ function matchSpecificTtl(match: FootballMatch | undefined, settings: Settings):
 
 export async function getFootballMatch(fixtureId: number) {
   const settings = await ensureSettings();
-  const cached = await fetchCached<ProviderEnvelope>("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload) => {
+  const cached = await fetchCached<ProviderEnvelope>("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
     const match = normalizeMatches(payload)[0];
-    return matchSpecificTtl(match, settings);
+    return matchSpecificTtl(match, latestSettings);
   });
   return { data: normalizeMatches(cached.data)[0] ?? null, updatedAt: cached.updatedAt, isStale: cached.isStale };
 }
@@ -420,7 +423,7 @@ export async function getFootballEvents(fixtureId: number) {
     "/fixtures/events",
     { fixture: fixtureId },
     "events",
-    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600,
+    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600,
   );
   return { data: normalizeEvents(cached.data), updatedAt: cached.updatedAt, isStale: cached.isStale };
 }
@@ -433,7 +436,7 @@ export async function getFootballStatistics(fixtureId: number) {
     "/fixtures/statistics",
     { fixture: fixtureId },
     "statistics",
-    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600,
+    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600,
   );
   return {
     data: normalizeStatistics(cached.data, match.data?.home.id),
@@ -449,7 +452,7 @@ export async function getFootballLineups(fixtureId: number) {
     "/fixtures/lineups",
     { fixture: fixtureId },
     "lineups",
-    live ? Math.max(60, liveTtlSeconds(settings)) : settings.finishedCacheHours * 3600,
+    live ? (_payload, latestSettings) => Math.max(60, liveTtlSeconds(latestSettings)) : settings.finishedCacheHours * 3600,
   );
   return { data: normalizeLineups(cached.data), updatedAt: cached.updatedAt, isStale: cached.isStale };
 }
@@ -496,6 +499,9 @@ export async function checkFootballProvider() {
       lastErrorAt: null,
       updatedAt: new Date(),
     }).where(eq(footballProviderSettingsTable.id, 1));
+    await db.update(footballDataCacheTable)
+      .set({ expiresAt: new Date(0) })
+      .where(inArray(footballDataCacheTable.category, ["fixtures", "fixture", "events", "statistics"]));
     return {
       connected: true,
       enabled: settings.enabled,
@@ -528,6 +534,14 @@ export async function checkFootballProvider() {
       errorCode: mapped.code,
     };
   }
+}
+
+export async function checkFootballProviderIfDue() {
+  const settings = await ensureSettings();
+  if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
+  const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
+  if (lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
+  return checkFootballProvider();
 }
 
 export async function getFootballAdminSnapshot() {
