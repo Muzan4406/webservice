@@ -26,9 +26,9 @@ export const footballProviderSettingsTable = pgTable(
     liveRefreshSeconds: integer("live_refresh_seconds").notNull().default(45),
     upcomingCacheSeconds: integer("upcoming_cache_seconds").notNull().default(600),
     finishedCacheHours: integer("finished_cache_hours").notNull().default(24),
-    requestLimitPerMinute: integer("request_limit_per_minute").notNull().default(20),
+    requestLimitPerMinute: integer("request_limit_per_minute").notNull().default(10),
     requestLimitPerDay: integer("request_limit_per_day").notNull().default(0),
-    maxEventFixturesPerCycle: integer("max_event_fixtures_per_cycle").notNull().default(5),
+    maxEventFixturesPerCycle: integer("max_event_fixtures_per_cycle").notNull().default(2),
     featuredLeagueIds: jsonb("featured_league_ids").$type<number[]>().notNull().default(sql`'[]'::jsonb`),
     lastProviderCheckAt: timestamp("last_provider_check_at"),
     lastProviderStatus: text("last_provider_status"),
@@ -78,6 +78,15 @@ export const footballFavoritesTable = pgTable(
     uniqueIndex("football_favorites_user_entity_unique").on(table.userId, table.entityType, table.entityId),
     index("football_favorites_entity_idx").on(table.entityType, table.entityId),
   ],
+);
+
+export const footballUserPreferencesTable = pgTable(
+  "football_user_preferences",
+  {
+    userId: integer("user_id").primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+    pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(false),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
 );
 
 export const footballNotifiedEventsTable = pgTable(

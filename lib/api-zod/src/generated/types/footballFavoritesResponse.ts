@@ -8,4 +8,5 @@ import type { FootballFavorite } from './footballFavorite';
 
 export interface FootballFavoritesResponse {
   favorites: FootballFavorite[];
+  notificationsEnabled: boolean;
 }

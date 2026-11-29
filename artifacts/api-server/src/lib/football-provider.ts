@@ -45,7 +45,16 @@ export async function requestApiFootball<T>(
   params: Record<string, string | number | undefined>,
   settings: FootballProviderSettings,
 ): Promise<ApiFootballResult<T>> {
-  const apiKey = process.env.API_FOOTBALL_KEY;
+  return requestApiFootballWithKey<T>(process.env.API_FOOTBALL_KEY, path, params, settings);
+}
+
+export async function requestApiFootballWithKey<T>(
+  apiKey: string | undefined,
+  path: string,
+  params: Record<string, string | number | undefined>,
+  settings: FootballProviderSettings,
+  fetchImplementation: typeof fetch = fetch,
+): Promise<ApiFootballResult<T>> {
   if (!apiKey) {
     throw new FootballProviderError(
       "La clé API-Football n'est pas configurée sur ce serveur.",
@@ -54,26 +63,36 @@ export async function requestApiFootball<T>(
     );
   }
 
-  let url: URL;
+  let baseUrl: URL;
   try {
-    url = new URL(`${path.replace(/^\/+/, "")}`, `${settings.baseUrl.replace(/\/+$/, "")}/`);
+    baseUrl = new URL(settings.baseUrl);
   } catch {
     throw new FootballProviderError("L'URL du fournisseur est invalide.", 503, "invalid_base_url");
   }
-  if (url.protocol !== "https:" || url.hostname !== "v3.football.api-sports.io") {
+  if (
+    baseUrl.protocol !== "https:" ||
+    baseUrl.hostname !== "v3.football.api-sports.io" ||
+    baseUrl.port ||
+    baseUrl.username ||
+    baseUrl.password ||
+    baseUrl.search ||
+    baseUrl.hash ||
+    !["", "/"].includes(baseUrl.pathname)
+  ) {
     throw new FootballProviderError(
       "L'URL configurée n'est pas un hôte API-Football autorisé.",
       503,
       "invalid_base_url",
     );
   }
+  const url = new URL(path.replace(/^\/+/, ""), `${baseUrl.origin}/`);
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== "") url.searchParams.set(key, String(value));
   }
 
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetchImplementation(url, {
       method: "GET",
       headers: {
         accept: "application/json",
@@ -112,13 +131,23 @@ export async function requestApiFootball<T>(
   );
 
   if (!response.ok || hasProviderErrors) {
-    const message = summarizeProviderError(providerErrors || `HTTP ${response.status}`);
-    const code = response.status === 401 || response.status === 403
+    const message = summarizeProviderError(providerErrors || `HTTP ${response.status}`).replaceAll(apiKey, "[redacted]");
+    const normalizedError = message.toLowerCase();
+    const invalidKey = response.status === 401 || response.status === 403 ||
+      normalizedError.includes("application key") ||
+      normalizedError.includes("api key") ||
+      normalizedError.includes("token");
+    const rateLimited = response.status === 429 ||
+      normalizedError.includes("rate limit") ||
+      normalizedError.includes("too many request") ||
+      normalizedError.includes("requests limit");
+    const code = invalidKey
       ? "invalid_api_key_or_access"
-      : response.status === 429
+      : rateLimited
         ? "provider_rate_limit"
         : "provider_error";
-    throw new FootballProviderError(message, response.status || 502, code);
+    const statusCode = invalidKey ? 401 : rateLimited ? 429 : response.status || 502;
+    throw new FootballProviderError(message, statusCode, code);
   }
 
   return {

@@ -41,6 +41,7 @@ Set these in Replit Secrets before the backend will start:
 | Secret | Description |
 |--------|-------------|
 | `PG_URL` | PostgreSQL connection string (e.g. from Supabase or Neon) |
+| `API_FOOTBALL_KEY` | API-Football v3 key, required only when live scores are enabled |
 
 Optional secrets (silently skipped if absent):
 
@@ -88,6 +89,7 @@ guide (PM2, Nginx/Apache reverse proxy, SSL).
 | `NODE_ENV` | Must be `production` |
 | `PORT` | Server port (default: `3000`) |
 | `PG_URL` | PostgreSQL connection string |
+| `API_FOOTBALL_KEY` | API-Football key; set in the server environment before enabling live scores |
 
 ## Replit setup notes
 

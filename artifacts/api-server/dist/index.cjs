@@ -15761,8 +15761,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var { normalizeOptions, passthrough } = require_utils();
-    module2.exports = text2;
-    function text2(options) {
+    module2.exports = text3;
+    function text3(options) {
       const normalizedOptions = normalizeOptions(options, "text/plain");
       return function textParser(req, res, next) {
         read(req, res, next, passthrough, debug, normalizedOptions);
@@ -16529,11 +16529,11 @@ var require_sign = __commonJS({
   "../../node_modules/.pnpm/math-intrinsics@1.1.0/node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
-    module2.exports = function sign(number4) {
-      if ($isNaN(number4) || number4 === 0) {
-        return number4;
+    module2.exports = function sign(number5) {
+      if ($isNaN(number5) || number5 === 0) {
+        return number5;
       }
-      return number4 < 0 ? -1 : 1;
+      return number5 < 0 ? -1 : 1;
     };
   }
 });
@@ -17113,8 +17113,8 @@ var require_get_intrinsic = __commonJS({
         throw new $SyntaxError("invalid intrinsic syntax, expected opening `%`");
       }
       var result = [];
-      $replace(string4, rePropName, function(match, number4, quote, subString) {
-        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number4 || match;
+      $replace(string4, rePropName, function(match, number5, quote, subString) {
+        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number5 || match;
       });
       return result;
     };
@@ -17463,11 +17463,11 @@ var require_utils2 = __commonJS({
       return conflictChannel.get(obj);
     };
     var hexTable = (function() {
-      var array2 = [];
+      var array3 = [];
       for (var i = 0; i < 256; ++i) {
-        array2[array2.length] = "%" + ((i < 16 ? "0" : "") + i.toString(16)).toUpperCase();
+        array3[array3.length] = "%" + ((i < 16 ? "0" : "") + i.toString(16)).toUpperCase();
       }
-      return array2;
+      return array3;
     })();
     var compactQueue = function compactQueue2(queue) {
       while (queue.length > 1) {
@@ -17526,14 +17526,14 @@ var require_utils2 = __commonJS({
       return count2;
     };
     var limitedPair = function limitedPair2(first, second, options) {
-      var pair = [first, second];
-      if (options && typeof options.arrayLimit === "number" && pair.length > options.arrayLimit) {
+      var pair2 = [first, second];
+      if (options && typeof options.arrayLimit === "number" && pair2.length > options.arrayLimit) {
         if (options.throwOnLimitExceeded) {
           throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
         }
-        return markOverflow(arrayToObject(pair, options), 1);
+        return markOverflow(arrayToObject(pair2, options), 1);
       }
-      return pair;
+      return pair2;
     };
     var merge2 = function merge3(target, source, options) {
       if (!source) {
@@ -20191,11 +20191,11 @@ var require_dist2 = __commonJS({
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
       constructor(message, originalPath) {
-        let text2 = message;
+        let text3 = message;
         if (originalPath)
-          text2 += `: ${originalPath}`;
-        text2 += `; visit https://git.new/pathToRegexpError for info`;
-        super(text2);
+          text3 += `: ${originalPath}`;
+        text3 += `; visit https://git.new/pathToRegexpError for info`;
+        super(text3);
         this.originalPath = originalPath;
       }
     };
@@ -20813,27 +20813,27 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module2.exports = Router20;
+    module2.exports = Router21;
     module2.exports.Route = Route;
-    function Router20(options) {
-      if (!(this instanceof Router20)) {
-        return new Router20(options);
+    function Router21(options) {
+      if (!(this instanceof Router21)) {
+        return new Router21(options);
       }
       const opts = options || {};
-      function router20(req, res, next) {
-        router20.handle(req, res, next);
+      function router21(req, res, next) {
+        router21.handle(req, res, next);
       }
-      Object.setPrototypeOf(router20, this);
-      router20.caseSensitive = opts.caseSensitive;
-      router20.mergeParams = opts.mergeParams;
-      router20.params = {};
-      router20.strict = opts.strict;
-      router20.stack = [];
-      return router20;
+      Object.setPrototypeOf(router21, this);
+      router21.caseSensitive = opts.caseSensitive;
+      router21.mergeParams = opts.mergeParams;
+      router21.params = {};
+      router21.strict = opts.strict;
+      router21.stack = [];
+      return router21;
     }
-    Router20.prototype = function() {
+    Router21.prototype = function() {
     };
-    Router20.prototype.param = function param(name, fn) {
+    Router21.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -20853,7 +20853,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router20.prototype.handle = function handle(req, res, callback) {
+    Router21.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -20980,7 +20980,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router20.prototype.use = function use(handler) {
+    Router21.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21013,7 +21013,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router20.prototype.route = function route(path) {
+    Router21.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21028,7 +21028,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router20.prototype[method] = function(path) {
+      Router21.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21211,13 +21211,13 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve2 = require("node:path").resolve;
     var once = require_once();
-    var Router20 = require_router();
+    var Router21 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app2 = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
     app2.init = function init2() {
-      var router20 = null;
+      var router21 = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
       this.settings = /* @__PURE__ */ Object.create(null);
@@ -21226,13 +21226,13 @@ var require_application = __commonJS({
         configurable: true,
         enumerable: true,
         get: function getrouter() {
-          if (router20 === null) {
-            router20 = new Router20({
+          if (router21 === null) {
+            router21 = new Router21({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
           }
-          return router20;
+          return router21;
         }
       });
     };
@@ -21303,15 +21303,15 @@ var require_application = __commonJS({
       if (fns.length === 0) {
         throw new TypeError("app.use() requires a middleware function");
       }
-      var router20 = this.router;
+      var router21 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router20.use(path, fn2);
+          return router21.use(path, fn2);
         }
         debug(".use app under %s", path);
         fn2.mountpath = path;
         fn2.parent = this;
-        router20.use(path, function mounted_app(req, res, next) {
+        router21.use(path, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -21781,9 +21781,9 @@ var require_mediaType = __commonJS({
       if (match[3]) {
         var kvps = splitParameters(match[3]).map(splitKeyValuePair);
         for (var j = 0; j < kvps.length; j++) {
-          var pair = kvps[j];
-          var key = pair[0].toLowerCase();
-          var val = pair[1];
+          var pair2 = kvps[j];
+          var key = pair2[0].toLowerCase();
+          var val = pair2[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.slice(1, -1) : val;
           if (key === "q") {
             q = parseFloat(value);
@@ -23976,7 +23976,7 @@ var require_express = __commonJS({
     var EventEmitter = require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router20 = require_router();
+    var Router21 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -23998,8 +23998,8 @@ var require_express = __commonJS({
     exports2.application = proto;
     exports2.request = req;
     exports2.response = res;
-    exports2.Route = Router20.Route;
-    exports2.Router = Router20;
+    exports2.Route = Router21.Route;
+    exports2.Router = Router21;
     exports2.json = bodyParser.json;
     exports2.raw = bodyParser.raw;
     exports2.static = require_serve_static();
@@ -26222,7 +26222,7 @@ var require_wait = __commonJS({
         return;
       }
       let prior = current;
-      const check2 = (backoff) => {
+      const check3 = (backoff) => {
         if (Date.now() > max) {
           done(null, "timed-out");
         } else {
@@ -26230,7 +26230,7 @@ var require_wait = __commonJS({
             prior = current;
             current = Atomics.load(state, index2);
             if (current === prior) {
-              check2(backoff >= MAX_TIMEOUT ? MAX_TIMEOUT : backoff * 2);
+              check3(backoff >= MAX_TIMEOUT ? MAX_TIMEOUT : backoff * 2);
             } else {
               if (current === expected) done(null, "ok");
               else done(null, "not-equal");
@@ -26238,7 +26238,7 @@ var require_wait = __commonJS({
           }, backoff);
         }
       };
-      check2(1);
+      check3(1);
     }
     function waitDiff(state, index2, expected, timeout, done) {
       const max = Date.now() + timeout;
@@ -26247,7 +26247,7 @@ var require_wait = __commonJS({
         done(null, "ok");
         return;
       }
-      const check2 = (backoff) => {
+      const check3 = (backoff) => {
         if (Date.now() > max) {
           done(null, "timed-out");
         } else {
@@ -26256,12 +26256,12 @@ var require_wait = __commonJS({
             if (current !== expected) {
               done(null, "ok");
             } else {
-              check2(backoff >= MAX_TIMEOUT ? MAX_TIMEOUT : backoff * 2);
+              check3(backoff >= MAX_TIMEOUT ? MAX_TIMEOUT : backoff * 2);
             }
           }, backoff);
         }
       };
-      check2(1);
+      check3(1);
     }
     module2.exports = { wait, waitDiff };
   }
@@ -27644,20 +27644,20 @@ var require_safe_stable_stringify = __commonJS({
       }
       return JSON.stringify(str);
     }
-    function sort(array2, comparator) {
-      if (array2.length > 200 || comparator) {
-        return array2.sort(comparator);
+    function sort(array3, comparator) {
+      if (array3.length > 200 || comparator) {
+        return array3.sort(comparator);
       }
-      for (let i = 1; i < array2.length; i++) {
-        const currentValue = array2[i];
+      for (let i = 1; i < array3.length; i++) {
+        const currentValue = array3[i];
         let position = i;
-        while (position !== 0 && array2[position - 1] > currentValue) {
-          array2[position] = array2[position - 1];
+        while (position !== 0 && array3[position - 1] > currentValue) {
+          array3[position] = array3[position - 1];
           position--;
         }
-        array2[position] = currentValue;
+        array3[position] = currentValue;
       }
-      return array2;
+      return array3;
     }
     var typedArrayPrototypeGetSymbolToStringTag = Object.getOwnPropertyDescriptor(
       Object.getPrototypeOf(
@@ -27670,14 +27670,14 @@ var require_safe_stable_stringify = __commonJS({
     function isTypedArrayWithEntries(value) {
       return typedArrayPrototypeGetSymbolToStringTag.call(value) !== void 0 && value.length !== 0;
     }
-    function stringifyTypedArray(array2, separator, maximumBreadth) {
-      if (array2.length < maximumBreadth) {
-        maximumBreadth = array2.length;
+    function stringifyTypedArray(array3, separator, maximumBreadth) {
+      if (array3.length < maximumBreadth) {
+        maximumBreadth = array3.length;
       }
       const whitespace = separator === "," ? "" : " ";
-      let res = `"0":${whitespace}${array2[0]}`;
+      let res = `"0":${whitespace}${array3[0]}`;
       for (let i = 1; i < maximumBreadth; i++) {
-        res += `${separator}"${i}":${whitespace}${array2[i]}`;
+        res += `${separator}"${i}":${whitespace}${array3[i]}`;
       }
       return res;
     }
@@ -27737,11 +27737,11 @@ var require_safe_stable_stringify = __commonJS({
       }
       return value === void 0 ? Infinity : value;
     }
-    function getItemCount(number4) {
-      if (number4 === 1) {
+    function getItemCount(number5) {
+      if (number5 === 1) {
         return "1 item";
       }
-      return `${number4} items`;
+      return `${number5} items`;
     }
     function getUniqueReplacerSet(replacerArray) {
       const replacerSet = /* @__PURE__ */ new Set();
@@ -28334,9 +28334,9 @@ var require_multistream = __commonJS({
         this.minLevel = streams[0].level;
         return res;
       }
-      function remove(id) {
+      function remove(id2) {
         const { streams } = this;
-        const index2 = streams.findIndex((s) => s.id === id);
+        const index2 = streams.findIndex((s) => s.id === id2);
         if (index2 >= 0) {
           streams.splice(index2, 1);
           streams.sort(compareByLevel);
@@ -28469,8 +28469,8 @@ var require_pino = __commonJS({
         bindings(bindings) {
           return bindings;
         },
-        level(label, number4) {
-          return { level: number4 };
+        level(label, number5) {
+          return { level: number5 };
         }
       }),
       hooks: {
@@ -28955,12 +28955,12 @@ var require_postgres_array = __commonJS({
 // ../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/arrayParser.js
 var require_arrayParser = __commonJS({
   "../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/arrayParser.js"(exports2, module2) {
-    var array2 = require_postgres_array();
+    var array3 = require_postgres_array();
     module2.exports = {
       create: function(source, transform2) {
         return {
           parse: function() {
-            return array2.parse(source, transform2);
+            return array3.parse(source, transform2);
           }
         };
       }
@@ -29204,7 +29204,7 @@ var require_postgres_bytea = __commonJS({
 // ../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/textParsers.js
 var require_textParsers = __commonJS({
   "../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/textParsers.js"(exports2, module2) {
-    var array2 = require_postgres_array();
+    var array3 = require_postgres_array();
     var arrayParser = require_arrayParser();
     var parseDate = require_postgres_date();
     var parseInterval = require_postgres_interval();
@@ -29221,18 +29221,18 @@ var require_textParsers = __commonJS({
     }
     function parseBoolArray(value) {
       if (!value) return null;
-      return array2.parse(value, parseBool);
+      return array3.parse(value, parseBool);
     }
     function parseBaseTenInt(string4) {
       return parseInt(string4, 10);
     }
     function parseIntegerArray(value) {
       if (!value) return null;
-      return array2.parse(value, allowNull(parseBaseTenInt));
+      return array3.parse(value, allowNull(parseBaseTenInt));
     }
     function parseBigIntegerArray(value) {
       if (!value) return null;
-      return array2.parse(value, allowNull(function(entry) {
+      return array3.parse(value, allowNull(function(entry) {
         return parseBigInteger(entry).trim();
       }));
     }
@@ -29295,7 +29295,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      return array2.parse(value, allowNull(parseByteA));
+      return array3.parse(value, allowNull(parseByteA));
     };
     var parseInteger = function(value) {
       return parseInt(value, 10);
@@ -29311,7 +29311,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      return array2.parse(value, allowNull(JSON.parse));
+      return array3.parse(value, allowNull(JSON.parse));
     };
     var parsePoint = function(value) {
       if (value[0] !== "(") {
@@ -29633,20 +29633,20 @@ var require_binaryParsers = __commonJS({
         }
       };
       var parse3 = function(dimension, elementType2) {
-        var array2 = [];
+        var array3 = [];
         var i2;
         if (dimension.length > 1) {
           var count2 = dimension.shift();
           for (i2 = 0; i2 < count2; i2++) {
-            array2[i2] = parse3(dimension, elementType2);
+            array3[i2] = parse3(dimension, elementType2);
           }
           dimension.unshift(count2);
         } else {
           for (i2 = 0; i2 < dimension[0]; i2++) {
-            array2[i2] = parseElement(elementType2);
+            array3[i2] = parseElement(elementType2);
           }
         }
-        return array2;
+        return array3;
       };
       return parse3(dims, elementType);
     };
@@ -30040,11 +30040,11 @@ var require_utils5 = __commonJS({
       const outer = await md5(Buffer.concat([Buffer.from(inner), salt]));
       return "md5" + outer;
     }
-    async function sha256(text2) {
-      return await subtleCrypto.digest("SHA-256", text2);
+    async function sha256(text3) {
+      return await subtleCrypto.digest("SHA-256", text3);
     }
-    async function hashByName(hashName, text2) {
-      return await subtleCrypto.digest(hashName, text2);
+    async function hashByName(hashName, text3) {
+      return await subtleCrypto.digest(hashName, text3);
     }
     async function hmacSha256(keyBuffer, msg) {
       const key = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -30265,21 +30265,21 @@ var require_sasl = __commonJS({
         throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature does not match");
       }
     }
-    function isPrintableChars(text2) {
-      if (typeof text2 !== "string") {
+    function isPrintableChars(text3) {
+      if (typeof text3 !== "string") {
         throw new TypeError("SASL: text must be a string");
       }
-      return text2.split("").map((_, i) => text2.charCodeAt(i)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
+      return text3.split("").map((_, i) => text3.charCodeAt(i)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
     }
-    function isBase64(text2) {
-      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text2);
+    function isBase64(text3) {
+      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text3);
     }
-    function parseAttributePairs(text2) {
-      if (typeof text2 !== "string") {
+    function parseAttributePairs(text3) {
+      if (typeof text3 !== "string") {
         throw new TypeError("SASL: attribute pairs text must be a string");
       }
       return new Map(
-        text2.split(",").map((attrValue) => {
+        text3.split(",").map((attrValue) => {
           if (!/^.=/.test(attrValue)) {
             throw new Error("SASL: Invalid attribute pair entry");
           }
@@ -31158,9 +31158,9 @@ var require_messages = __commonJS({
     };
     exports2.ReadyForQueryMessage = ReadyForQueryMessage;
     var CommandCompleteMessage = class {
-      constructor(length, text2) {
+      constructor(length, text3) {
         this.length = length;
-        this.text = text2;
+        this.text = text3;
         this.name = "commandComplete";
       }
     };
@@ -31332,8 +31332,8 @@ var require_serializer = __commonJS({
         /* code.startup */
       );
     };
-    var query = (text2) => {
-      return writer.addCString(text2).flush(
+    var query = (text3) => {
+      return writer.addCString(text3).flush(
         81
         /* code.query */
       );
@@ -31458,8 +31458,8 @@ var require_serializer = __commonJS({
       return msg.name ? cstringMessage(68, `${msg.type}${msg.name || ""}`) : msg.type === "P" ? emptyDescribePortal : emptyDescribeStatement;
     };
     var close = (msg) => {
-      const text2 = `${msg.type}${msg.name || ""}`;
-      return cstringMessage(67, text2);
+      const text3 = `${msg.type}${msg.name || ""}`;
+      return cstringMessage(67, text3);
     };
     var copyData = (chunk) => {
       return writer.add(chunk).flush(
@@ -31731,8 +31731,8 @@ var require_parser = __commonJS({
       return new messages_1.ReadyForQueryMessage(LATEINIT_LENGTH, status);
     };
     var parseCommandCompleteMessage = (reader) => {
-      const text2 = reader.cstring();
-      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text2);
+      const text3 = reader.cstring();
+      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text3);
     };
     var parseCopyData = (reader, length) => {
       const chunk = reader.bytes(length - 4);
@@ -32113,8 +32113,8 @@ var require_connection = __commonJS({
         }
         return this.stream.write(buffer);
       }
-      query(text2) {
-        this._send(serialize.query(text2));
+      query(text3) {
+        this._send(serialize.query(text3));
       }
       // send parse message
       parse(query) {
@@ -33455,9 +33455,9 @@ var require_pg_pool = __commonJS({
         this._idle.push(new IdleItem(client, idleListener, tid));
         this._pulseQueue();
       }
-      query(text2, values, cb) {
-        if (typeof text2 === "function") {
-          const response2 = promisify(this.Promise, text2);
+      query(text3, values, cb) {
+        if (typeof text3 === "function") {
+          const response2 = promisify(this.Promise, text3);
           setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           });
@@ -33485,7 +33485,7 @@ var require_pg_pool = __commonJS({
           client.once("error", onError);
           this.log("dispatching query");
           try {
-            client.query(text2, values, (err2, res) => {
+            client.query(text3, values, (err2, res) => {
               this.log("query dispatched");
               client.removeListener("error", onError);
               if (clientReleased) {
@@ -34024,20 +34024,20 @@ var require_bn = __commonJS({
         ctor.prototype = new TempCtor();
         ctor.prototype.constructor = ctor;
       }
-      function BN(number4, base, endian) {
-        if (BN.isBN(number4)) {
-          return number4;
+      function BN(number5, base, endian) {
+        if (BN.isBN(number5)) {
+          return number5;
         }
         this.negative = 0;
         this.words = null;
         this.length = 0;
         this.red = null;
-        if (number4 !== null) {
+        if (number5 !== null) {
           if (base === "le" || base === "be") {
             endian = base;
             base = 10;
           }
-          this._init(number4 || 0, base || 10, endian || "be");
+          this._init(number5 || 0, base || 10, endian || "be");
         }
       }
       if (typeof module3 === "object") {
@@ -34070,53 +34070,53 @@ var require_bn = __commonJS({
         if (left.cmp(right) < 0) return left;
         return right;
       };
-      BN.prototype._init = function init2(number4, base, endian) {
-        if (typeof number4 === "number") {
-          return this._initNumber(number4, base, endian);
+      BN.prototype._init = function init2(number5, base, endian) {
+        if (typeof number5 === "number") {
+          return this._initNumber(number5, base, endian);
         }
-        if (typeof number4 === "object") {
-          return this._initArray(number4, base, endian);
+        if (typeof number5 === "object") {
+          return this._initArray(number5, base, endian);
         }
         if (base === "hex") {
           base = 16;
         }
         assert2(base === (base | 0) && base >= 2 && base <= 36);
-        number4 = number4.toString().replace(/\s+/g, "");
+        number5 = number5.toString().replace(/\s+/g, "");
         var start = 0;
-        if (number4[0] === "-") {
+        if (number5[0] === "-") {
           start++;
           this.negative = 1;
         }
-        if (start < number4.length) {
+        if (start < number5.length) {
           if (base === 16) {
-            this._parseHex(number4, start, endian);
+            this._parseHex(number5, start, endian);
           } else {
-            this._parseBase(number4, base, start);
+            this._parseBase(number5, base, start);
             if (endian === "le") {
               this._initArray(this.toArray(), base, endian);
             }
           }
         }
       };
-      BN.prototype._initNumber = function _initNumber(number4, base, endian) {
-        if (number4 < 0) {
+      BN.prototype._initNumber = function _initNumber(number5, base, endian) {
+        if (number5 < 0) {
           this.negative = 1;
-          number4 = -number4;
+          number5 = -number5;
         }
-        if (number4 < 67108864) {
-          this.words = [number4 & 67108863];
+        if (number5 < 67108864) {
+          this.words = [number5 & 67108863];
           this.length = 1;
-        } else if (number4 < 4503599627370496) {
+        } else if (number5 < 4503599627370496) {
           this.words = [
-            number4 & 67108863,
-            number4 / 67108864 & 67108863
+            number5 & 67108863,
+            number5 / 67108864 & 67108863
           ];
           this.length = 2;
         } else {
-          assert2(number4 < 9007199254740992);
+          assert2(number5 < 9007199254740992);
           this.words = [
-            number4 & 67108863,
-            number4 / 67108864 & 67108863,
+            number5 & 67108863,
+            number5 / 67108864 & 67108863,
             1
           ];
           this.length = 3;
@@ -34124,14 +34124,14 @@ var require_bn = __commonJS({
         if (endian !== "le") return;
         this._initArray(this.toArray(), base, endian);
       };
-      BN.prototype._initArray = function _initArray(number4, base, endian) {
-        assert2(typeof number4.length === "number");
-        if (number4.length <= 0) {
+      BN.prototype._initArray = function _initArray(number5, base, endian) {
+        assert2(typeof number5.length === "number");
+        if (number5.length <= 0) {
           this.words = [0];
           this.length = 1;
           return this;
         }
-        this.length = Math.ceil(number4.length / 3);
+        this.length = Math.ceil(number5.length / 3);
         this.words = new Array(this.length);
         for (var i = 0; i < this.length; i++) {
           this.words[i] = 0;
@@ -34139,8 +34139,8 @@ var require_bn = __commonJS({
         var j, w;
         var off = 0;
         if (endian === "be") {
-          for (i = number4.length - 1, j = 0; i >= 0; i -= 3) {
-            w = number4[i] | number4[i - 1] << 8 | number4[i - 2] << 16;
+          for (i = number5.length - 1, j = 0; i >= 0; i -= 3) {
+            w = number5[i] | number5[i - 1] << 8 | number5[i - 2] << 16;
             this.words[j] |= w << off & 67108863;
             this.words[j + 1] = w >>> 26 - off & 67108863;
             off += 24;
@@ -34150,8 +34150,8 @@ var require_bn = __commonJS({
             }
           }
         } else if (endian === "le") {
-          for (i = 0, j = 0; i < number4.length; i += 3) {
-            w = number4[i] | number4[i + 1] << 8 | number4[i + 2] << 16;
+          for (i = 0, j = 0; i < number5.length; i += 3) {
+            w = number5[i] | number5[i + 1] << 8 | number5[i + 2] << 16;
             this.words[j] |= w << off & 67108863;
             this.words[j + 1] = w >>> 26 - off & 67108863;
             off += 24;
@@ -34180,8 +34180,8 @@ var require_bn = __commonJS({
         }
         return r;
       }
-      BN.prototype._parseHex = function _parseHex(number4, start, endian) {
-        this.length = Math.ceil((number4.length - start) / 6);
+      BN.prototype._parseHex = function _parseHex(number5, start, endian) {
+        this.length = Math.ceil((number5.length - start) / 6);
         this.words = new Array(this.length);
         for (var i = 0; i < this.length; i++) {
           this.words[i] = 0;
@@ -34190,8 +34190,8 @@ var require_bn = __commonJS({
         var j = 0;
         var w;
         if (endian === "be") {
-          for (i = number4.length - 1; i >= start; i -= 2) {
-            w = parseHexByte(number4, start, i) << off;
+          for (i = number5.length - 1; i >= start; i -= 2) {
+            w = parseHexByte(number5, start, i) << off;
             this.words[j] |= w & 67108863;
             if (off >= 18) {
               off -= 18;
@@ -34202,9 +34202,9 @@ var require_bn = __commonJS({
             }
           }
         } else {
-          var parseLength = number4.length - start;
-          for (i = parseLength % 2 === 0 ? start + 1 : start; i < number4.length; i += 2) {
-            w = parseHexByte(number4, start, i) << off;
+          var parseLength = number5.length - start;
+          for (i = parseLength % 2 === 0 ? start + 1 : start; i < number5.length; i += 2) {
+            w = parseHexByte(number5, start, i) << off;
             this.words[j] |= w & 67108863;
             if (off >= 18) {
               off -= 18;
@@ -34233,7 +34233,7 @@ var require_bn = __commonJS({
         }
         return r;
       }
-      BN.prototype._parseBase = function _parseBase(number4, base, start) {
+      BN.prototype._parseBase = function _parseBase(number5, base, start) {
         this.words = [0];
         this.length = 1;
         for (var limbLen = 0, limbPow = 1; limbPow <= 67108863; limbPow *= base) {
@@ -34241,12 +34241,12 @@ var require_bn = __commonJS({
         }
         limbLen--;
         limbPow = limbPow / base | 0;
-        var total = number4.length - start;
+        var total = number5.length - start;
         var mod = total % limbLen;
         var end = Math.min(total, total - mod) + start;
         var word = 0;
         for (var i = start; i < end; i += limbLen) {
-          word = parseBase(number4, i, i + limbLen, base);
+          word = parseBase(number5, i, i + limbLen, base);
           this.imuln(limbPow);
           if (this.words[0] + word < 67108864) {
             this.words[0] += word;
@@ -34256,7 +34256,7 @@ var require_bn = __commonJS({
         }
         if (mod !== 0) {
           var pow = 1;
-          word = parseBase(number4, i, number4.length, base);
+          word = parseBase(number5, i, number5.length, base);
           for (i = 0; i < mod; i++) {
             pow *= base;
           }
@@ -37720,38 +37720,38 @@ var require_der2 = __commonJS({
         return this.reporter.error("Encoding of string type: " + tag + " unsupported");
       }
     };
-    DERNode.prototype._encodeObjid = function encodeObjid(id, values, relative) {
-      if (typeof id === "string") {
+    DERNode.prototype._encodeObjid = function encodeObjid(id2, values, relative) {
+      if (typeof id2 === "string") {
         if (!values)
           return this.reporter.error("string objid given, but no values map found");
-        if (!values.hasOwnProperty(id))
+        if (!values.hasOwnProperty(id2))
           return this.reporter.error("objid not found in values map");
-        id = values[id].split(/[\s.]+/g);
-        for (let i = 0; i < id.length; i++)
-          id[i] |= 0;
-      } else if (Array.isArray(id)) {
-        id = id.slice();
-        for (let i = 0; i < id.length; i++)
-          id[i] |= 0;
+        id2 = values[id2].split(/[\s.]+/g);
+        for (let i = 0; i < id2.length; i++)
+          id2[i] |= 0;
+      } else if (Array.isArray(id2)) {
+        id2 = id2.slice();
+        for (let i = 0; i < id2.length; i++)
+          id2[i] |= 0;
       }
-      if (!Array.isArray(id)) {
-        return this.reporter.error("objid() should be either array or string, got: " + JSON.stringify(id));
+      if (!Array.isArray(id2)) {
+        return this.reporter.error("objid() should be either array or string, got: " + JSON.stringify(id2));
       }
       if (!relative) {
-        if (id[1] >= 40)
+        if (id2[1] >= 40)
           return this.reporter.error("Second objid identifier OOB");
-        id.splice(0, 2, id[0] * 40 + id[1]);
+        id2.splice(0, 2, id2[0] * 40 + id2[1]);
       }
       let size = 0;
-      for (let i = 0; i < id.length; i++) {
-        let ident = id[i];
+      for (let i = 0; i < id2.length; i++) {
+        let ident = id2[i];
         for (size++; ident >= 128; ident >>= 7)
           size++;
       }
       const objid = Buffer2.alloc(size);
       let offset = objid.length - 1;
-      for (let i = id.length - 1; i >= 0; i--) {
-        let ident = id[i];
+      for (let i = id2.length - 1; i >= 0; i--) {
+        let ident = id2[i];
         objid[offset--] = ident & 127;
         while ((ident >>= 7) > 0)
           objid[offset--] = 128 | ident & 127;
@@ -40619,14 +40619,14 @@ var require_src2 = __commonJS({
 });
 
 // src/app.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express21 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
 var import_node_path4 = require("node:path");
 var import_node_url2 = require("node:url");
 
 // src/routes/index.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -40680,8 +40680,8 @@ var util;
     return void 0;
   };
   util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && Number.isFinite(val) && Math.floor(val) === val;
-  function joinValues2(array2, separator = " | ") {
-    return array2.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
+  function joinValues2(array3, separator = " | ") {
+    return array3.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
   util2.joinValues = joinValues2;
   util2.jsonStringifyReplacer = (_, value) => {
@@ -41058,9 +41058,9 @@ var ParseStatus = class _ParseStatus {
   }
   static async mergeObjectAsync(status, pairs) {
     const syncPairs = [];
-    for (const pair of pairs) {
-      const key = await pair.key;
-      const value = await pair.value;
+    for (const pair2 of pairs) {
+      const key = await pair2.key;
+      const value = await pair2.value;
       syncPairs.push({
         key,
         value
@@ -41070,8 +41070,8 @@ var ParseStatus = class _ParseStatus {
   }
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
-    for (const pair of pairs) {
-      const { key, value } = pair;
+    for (const pair2 of pairs) {
+      const { key, value } = pair2;
       if (key.status === "aborted")
         return INVALID;
       if (value.status === "aborted")
@@ -41080,7 +41080,7 @@ var ParseStatus = class _ParseStatus {
         status.dirty();
       if (value.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
+      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair2.alwaysSet)) {
         finalObject[key.value] = value.value;
       }
     }
@@ -41288,7 +41288,7 @@ var ZodType = class {
     const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
     return handleResult(ctx, result);
   }
-  refine(check2, message) {
+  refine(check3, message) {
     const getIssueProperties = (val) => {
       if (typeof message === "string" || typeof message === "undefined") {
         return { message };
@@ -41299,7 +41299,7 @@ var ZodType = class {
       }
     };
     return this._refinement((val, ctx) => {
-      const result = check2(val);
+      const result = check3(val);
       const setError = () => ctx.addIssue({
         code: ZodIssueCode.custom,
         ...getIssueProperties(val)
@@ -41322,9 +41322,9 @@ var ZodType = class {
       }
     });
   }
-  refinement(check2, refinementData) {
+  refinement(check3, refinementData) {
     return this._refinement((val, ctx) => {
-      if (!check2(val)) {
+      if (!check3(val)) {
         ctx.addIssue(typeof refinementData === "function" ? refinementData(val, ctx) : refinementData);
         return false;
       } else {
@@ -41546,70 +41546,70 @@ var ZodString = class _ZodString2 extends ZodType {
     }
     const status = new ParseStatus();
     let ctx = void 0;
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        if (input.data.length < check2.value) {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        if (input.data.length < check3.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "string",
             inclusive: true,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        if (input.data.length > check2.value) {
+      } else if (check3.kind === "max") {
+        if (input.data.length > check3.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "string",
             inclusive: true,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "length") {
-        const tooBig = input.data.length > check2.value;
-        const tooSmall = input.data.length < check2.value;
+      } else if (check3.kind === "length") {
+        const tooBig = input.data.length > check3.value;
+        const tooSmall = input.data.length < check3.value;
         if (tooBig || tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           if (tooBig) {
             addIssueToContext(ctx, {
               code: ZodIssueCode.too_big,
-              maximum: check2.value,
+              maximum: check3.value,
               type: "string",
               inclusive: true,
               exact: true,
-              message: check2.message
+              message: check3.message
             });
           } else if (tooSmall) {
             addIssueToContext(ctx, {
               code: ZodIssueCode.too_small,
-              minimum: check2.value,
+              minimum: check3.value,
               type: "string",
               inclusive: true,
               exact: true,
-              message: check2.message
+              message: check3.message
             });
           }
           status.dirty();
         }
-      } else if (check2.kind === "email") {
+      } else if (check3.kind === "email") {
         if (!emailRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "email",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "emoji") {
+      } else if (check3.kind === "emoji") {
         if (!emojiRegex) {
           emojiRegex = new RegExp(_emojiRegex, "u");
         }
@@ -41618,61 +41618,61 @@ var ZodString = class _ZodString2 extends ZodType {
           addIssueToContext(ctx, {
             validation: "emoji",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "uuid") {
+      } else if (check3.kind === "uuid") {
         if (!uuidRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "uuid",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "nanoid") {
+      } else if (check3.kind === "nanoid") {
         if (!nanoidRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "nanoid",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cuid") {
+      } else if (check3.kind === "cuid") {
         if (!cuidRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "cuid",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cuid2") {
+      } else if (check3.kind === "cuid2") {
         if (!cuid2Regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "cuid2",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "ulid") {
+      } else if (check3.kind === "ulid") {
         if (!ulidRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "ulid",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "url") {
+      } else if (check3.kind === "url") {
         try {
           new URL(input.data);
         } catch {
@@ -41680,153 +41680,153 @@ var ZodString = class _ZodString2 extends ZodType {
           addIssueToContext(ctx, {
             validation: "url",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "regex") {
-        check2.regex.lastIndex = 0;
-        const testResult = check2.regex.test(input.data);
+      } else if (check3.kind === "regex") {
+        check3.regex.lastIndex = 0;
+        const testResult = check3.regex.test(input.data);
         if (!testResult) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "regex",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "trim") {
+      } else if (check3.kind === "trim") {
         input.data = input.data.trim();
-      } else if (check2.kind === "includes") {
-        if (!input.data.includes(check2.value, check2.position)) {
+      } else if (check3.kind === "includes") {
+        if (!input.data.includes(check3.value, check3.position)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
-            validation: { includes: check2.value, position: check2.position },
-            message: check2.message
+            validation: { includes: check3.value, position: check3.position },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "toLowerCase") {
+      } else if (check3.kind === "toLowerCase") {
         input.data = input.data.toLowerCase();
-      } else if (check2.kind === "toUpperCase") {
+      } else if (check3.kind === "toUpperCase") {
         input.data = input.data.toUpperCase();
-      } else if (check2.kind === "startsWith") {
-        if (!input.data.startsWith(check2.value)) {
+      } else if (check3.kind === "startsWith") {
+        if (!input.data.startsWith(check3.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
-            validation: { startsWith: check2.value },
-            message: check2.message
+            validation: { startsWith: check3.value },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "endsWith") {
-        if (!input.data.endsWith(check2.value)) {
+      } else if (check3.kind === "endsWith") {
+        if (!input.data.endsWith(check3.value)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
-            validation: { endsWith: check2.value },
-            message: check2.message
+            validation: { endsWith: check3.value },
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "datetime") {
-        const regex = datetimeRegex(check2);
+      } else if (check3.kind === "datetime") {
+        const regex = datetimeRegex(check3);
         if (!regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: "datetime",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "date") {
+      } else if (check3.kind === "date") {
         const regex = dateRegex;
         if (!regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: "date",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "time") {
-        const regex = timeRegex(check2);
+      } else if (check3.kind === "time") {
+        const regex = timeRegex(check3);
         if (!regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_string,
             validation: "time",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "duration") {
+      } else if (check3.kind === "duration") {
         if (!durationRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "duration",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "ip") {
-        if (!isValidIP(input.data, check2.version)) {
+      } else if (check3.kind === "ip") {
+        if (!isValidIP(input.data, check3.version)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "ip",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "jwt") {
-        if (!isValidJWT(input.data, check2.alg)) {
+      } else if (check3.kind === "jwt") {
+        if (!isValidJWT(input.data, check3.alg)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "jwt",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "cidr") {
-        if (!isValidCidr(input.data, check2.version)) {
+      } else if (check3.kind === "cidr") {
+        if (!isValidCidr(input.data, check3.version)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "cidr",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "base64") {
+      } else if (check3.kind === "base64") {
         if (!base64Regex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "base64",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "base64url") {
+      } else if (check3.kind === "base64url") {
         if (!base64urlRegex.test(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             validation: "base64url",
             code: ZodIssueCode.invalid_string,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input.data };
@@ -41838,10 +41838,10 @@ var ZodString = class _ZodString2 extends ZodType {
       ...errorUtil.errToObj(message)
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodString2({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   email(message) {
@@ -42106,67 +42106,67 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     let ctx = void 0;
     const status = new ParseStatus();
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "int") {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "int") {
         if (!util.isInteger(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.invalid_type,
             expected: "integer",
             received: "float",
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "min") {
-        const tooSmall = check2.inclusive ? input.data < check2.value : input.data <= check2.value;
+      } else if (check3.kind === "min") {
+        const tooSmall = check3.inclusive ? input.data < check3.value : input.data <= check3.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "number",
-            inclusive: check2.inclusive,
+            inclusive: check3.inclusive,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        const tooBig = check2.inclusive ? input.data > check2.value : input.data >= check2.value;
+      } else if (check3.kind === "max") {
+        const tooBig = check3.inclusive ? input.data > check3.value : input.data >= check3.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "number",
-            inclusive: check2.inclusive,
+            inclusive: check3.inclusive,
             exact: false,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "multipleOf") {
-        if (floatSafeRemainder(input.data, check2.value) !== 0) {
+      } else if (check3.kind === "multipleOf") {
+        if (floatSafeRemainder(input.data, check3.value) !== 0) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
-            multipleOf: check2.value,
-            message: check2.message
+            multipleOf: check3.value,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "finite") {
+      } else if (check3.kind === "finite") {
         if (!Number.isFinite(input.data)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_finite,
-            message: check2.message
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input.data };
@@ -42197,10 +42197,10 @@ var ZodNumber = class _ZodNumber extends ZodType {
       ]
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodNumber({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   int(message) {
@@ -42335,45 +42335,45 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     }
     let ctx = void 0;
     const status = new ParseStatus();
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        const tooSmall = check2.inclusive ? input.data < check2.value : input.data <= check2.value;
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        const tooSmall = check3.inclusive ? input.data < check3.value : input.data <= check3.value;
         if (tooSmall) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
             type: "bigint",
-            minimum: check2.value,
-            inclusive: check2.inclusive,
-            message: check2.message
+            minimum: check3.value,
+            inclusive: check3.inclusive,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        const tooBig = check2.inclusive ? input.data > check2.value : input.data >= check2.value;
+      } else if (check3.kind === "max") {
+        const tooBig = check3.inclusive ? input.data > check3.value : input.data >= check3.value;
         if (tooBig) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
             type: "bigint",
-            maximum: check2.value,
-            inclusive: check2.inclusive,
-            message: check2.message
+            maximum: check3.value,
+            inclusive: check3.inclusive,
+            message: check3.message
           });
           status.dirty();
         }
-      } else if (check2.kind === "multipleOf") {
-        if (input.data % check2.value !== BigInt(0)) {
+      } else if (check3.kind === "multipleOf") {
+        if (input.data % check3.value !== BigInt(0)) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.not_multiple_of,
-            multipleOf: check2.value,
-            message: check2.message
+            multipleOf: check3.value,
+            message: check3.message
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return { status: status.value, value: input.data };
@@ -42413,10 +42413,10 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       ]
     });
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodBigInt({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   positive(message) {
@@ -42536,35 +42536,35 @@ var ZodDate = class _ZodDate extends ZodType {
     }
     const status = new ParseStatus();
     let ctx = void 0;
-    for (const check2 of this._def.checks) {
-      if (check2.kind === "min") {
-        if (input.data.getTime() < check2.value) {
+    for (const check3 of this._def.checks) {
+      if (check3.kind === "min") {
+        if (input.data.getTime() < check3.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_small,
-            message: check2.message,
+            message: check3.message,
             inclusive: true,
             exact: false,
-            minimum: check2.value,
+            minimum: check3.value,
             type: "date"
           });
           status.dirty();
         }
-      } else if (check2.kind === "max") {
-        if (input.data.getTime() > check2.value) {
+      } else if (check3.kind === "max") {
+        if (input.data.getTime() > check3.value) {
           ctx = this._getOrReturnCtx(input, ctx);
           addIssueToContext(ctx, {
             code: ZodIssueCode.too_big,
-            message: check2.message,
+            message: check3.message,
             inclusive: true,
             exact: false,
-            maximum: check2.value,
+            maximum: check3.value,
             type: "date"
           });
           status.dirty();
         }
       } else {
-        util.assertNever(check2);
+        util.assertNever(check3);
       }
     }
     return {
@@ -42572,10 +42572,10 @@ var ZodDate = class _ZodDate extends ZodType {
       value: new Date(input.data.getTime())
     };
   }
-  _addCheck(check2) {
+  _addCheck(check3) {
     return new _ZodDate({
       ...this._def,
-      checks: [...this._def.checks, check2]
+      checks: [...this._def.checks, check3]
     });
   }
   min(minDate, message) {
@@ -42963,13 +42963,13 @@ var ZodObject = class _ZodObject extends ZodType {
     if (ctx.common.async) {
       return Promise.resolve().then(async () => {
         const syncPairs = [];
-        for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
+        for (const pair2 of pairs) {
+          const key = await pair2.key;
+          const value = await pair2.value;
           syncPairs.push({
             key,
             value,
-            alwaysSet: pair.alwaysSet
+            alwaysSet: pair2.alwaysSet
           });
         }
         return syncPairs;
@@ -43654,9 +43654,9 @@ var ZodMap = class extends ZodType {
     if (ctx.common.async) {
       const finalMap = /* @__PURE__ */ new Map();
       return Promise.resolve().then(async () => {
-        for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
+        for (const pair2 of pairs) {
+          const key = await pair2.key;
+          const value = await pair2.value;
           if (key.status === "aborted" || value.status === "aborted") {
             return INVALID;
           }
@@ -43669,9 +43669,9 @@ var ZodMap = class extends ZodType {
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
-      for (const pair of pairs) {
-        const key = pair.key;
-        const value = pair.value;
+      for (const pair2 of pairs) {
+        const key = pair2.key;
+        const value = pair2.value;
         if (key.status === "aborted" || value.status === "aborted") {
           return INVALID;
         }
@@ -45286,6 +45286,436 @@ var UpdateAdminPointDepositRequestResponse = objectType({
   "userDisplayId": stringType(),
   "username": stringType()
 }));
+var GetFootballMatchesQueryParams = objectType({
+  "view": enumType(["live", "today", "yesterday", "tomorrow", "calendar"]),
+  "date": coerce.string().optional()
+});
+var GetFootballMatchesResponse = objectType({
+  "data": arrayType(objectType({
+    "id": numberType(),
+    "date": stringType().nullable(),
+    "timestamp": numberType().nullable(),
+    "timezone": stringType().nullable(),
+    "status": objectType({
+      "code": stringType(),
+      "label": stringType(),
+      "category": enumType(["upcoming", "live", "halftime", "finished", "delayed", "cancelled", "unknown"]),
+      "elapsed": numberType().nullable(),
+      "extra": numberType().nullable()
+    }),
+    "venue": stringType().nullable(),
+    "city": stringType().nullable(),
+    "referee": stringType().nullable(),
+    "league": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "country": stringType().nullable(),
+      "flag": stringType().nullable(),
+      "logo": stringType().nullable(),
+      "season": numberType().nullable(),
+      "round": stringType().nullable()
+    }),
+    "home": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "away": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "goals": objectType({
+      "home": numberType().nullable(),
+      "away": numberType().nullable()
+    }),
+    "score": objectType({
+      "halftime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "fulltime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "extratime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "penalty": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      })
+    })
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetFootballMatchParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var GetFootballMatchResponse = objectType({
+  "data": objectType({
+    "id": numberType(),
+    "date": stringType().nullable(),
+    "timestamp": numberType().nullable(),
+    "timezone": stringType().nullable(),
+    "status": objectType({
+      "code": stringType(),
+      "label": stringType(),
+      "category": enumType(["upcoming", "live", "halftime", "finished", "delayed", "cancelled", "unknown"]),
+      "elapsed": numberType().nullable(),
+      "extra": numberType().nullable()
+    }),
+    "venue": stringType().nullable(),
+    "city": stringType().nullable(),
+    "referee": stringType().nullable(),
+    "league": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "country": stringType().nullable(),
+      "flag": stringType().nullable(),
+      "logo": stringType().nullable(),
+      "season": numberType().nullable(),
+      "round": stringType().nullable()
+    }),
+    "home": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "away": objectType({
+      "id": numberType(),
+      "name": stringType(),
+      "logo": stringType().nullable(),
+      "winner": booleanType().nullable()
+    }),
+    "goals": objectType({
+      "home": numberType().nullable(),
+      "away": numberType().nullable()
+    }),
+    "score": objectType({
+      "halftime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "fulltime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "extratime": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      }),
+      "penalty": objectType({
+        "home": numberType().nullable(),
+        "away": numberType().nullable()
+      })
+    })
+  }).nullable(),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetFootballEventsParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var GetFootballEventsResponse = objectType({
+  "data": arrayType(objectType({
+    "id": stringType(),
+    "elapsed": numberType().nullable(),
+    "extra": numberType().nullable(),
+    "team": objectType({
+      "id": numberType().nullable(),
+      "name": stringType().nullable(),
+      "logo": stringType().nullable()
+    }),
+    "player": objectType({
+      "id": numberType().nullable(),
+      "name": stringType().nullable()
+    }),
+    "assist": objectType({
+      "id": numberType().nullable(),
+      "name": stringType().nullable()
+    }),
+    "type": stringType(),
+    "detail": stringType(),
+    "comments": stringType().nullable()
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetFootballStatisticsParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var GetFootballStatisticsResponse = objectType({
+  "data": arrayType(objectType({
+    "type": stringType(),
+    "home": unionType([stringType().nullable(), numberType()]),
+    "away": unionType([stringType().nullable(), numberType()])
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetFootballLineupsParams = objectType({
+  "fixtureId": coerce.number().min(1)
+});
+var GetFootballLineupsResponse = objectType({
+  "data": arrayType(objectType({
+    "team": objectType({
+      "id": numberType().nullable(),
+      "name": stringType().nullable(),
+      "logo": stringType().nullable()
+    }),
+    "formation": stringType().nullable(),
+    "coach": objectType({
+      "name": stringType().nullable(),
+      "photo": stringType().nullable()
+    }),
+    "startXI": arrayType(objectType({
+      "id": numberType().nullable(),
+      "name": stringType(),
+      "number": numberType().nullable(),
+      "position": stringType().nullable(),
+      "grid": stringType().nullable()
+    })),
+    "substitutes": arrayType(objectType({
+      "id": numberType().nullable(),
+      "name": stringType(),
+      "number": numberType().nullable(),
+      "position": stringType().nullable(),
+      "grid": stringType().nullable()
+    }))
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var GetFootballLeaguesResponse = objectType({
+  "data": arrayType(objectType({
+    "id": numberType(),
+    "name": stringType(),
+    "type": stringType().nullable(),
+    "logo": stringType().nullable(),
+    "country": stringType().nullable(),
+    "countryCode": stringType().nullable(),
+    "flag": stringType().nullable(),
+    "seasons": arrayType(objectType({
+      "year": numberType(),
+      "current": booleanType(),
+      "coverage": objectType({
+        "events": booleanType(),
+        "statistics": booleanType(),
+        "lineups": booleanType(),
+        "standings": booleanType()
+      })
+    }))
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var getFootballStandingsQuerySeasonMin = 1900;
+var GetFootballStandingsQueryParams = objectType({
+  "leagueId": coerce.number().min(1),
+  "season": coerce.number().min(getFootballStandingsQuerySeasonMin)
+});
+var GetFootballStandingsResponse = objectType({
+  "data": arrayType(objectType({
+    "rank": numberType().nullable(),
+    "team": objectType({
+      "id": numberType().nullable(),
+      "name": stringType(),
+      "logo": stringType().nullable()
+    }),
+    "points": numberType().nullable(),
+    "goalsDiff": numberType().nullable(),
+    "group": stringType().nullable(),
+    "form": stringType().nullable(),
+    "status": stringType().nullable(),
+    "played": numberType().nullable(),
+    "win": numberType().nullable(),
+    "draw": numberType().nullable(),
+    "lose": numberType().nullable(),
+    "goalsFor": numberType().nullable(),
+    "goalsAgainst": numberType().nullable()
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
+var getFootballFavoritesResponseFavoritesItemOneDisplayNameMax = 160;
+var getFootballFavoritesResponseFavoritesItemOneCountryMax = 100;
+var GetFootballFavoritesResponse = objectType({
+  "favorites": arrayType(objectType({
+    "type": enumType(["team", "league", "fixture", "hidden_league"]),
+    "entityId": numberType().min(1),
+    "displayName": stringType().min(1).max(getFootballFavoritesResponseFavoritesItemOneDisplayNameMax),
+    "country": stringType().max(getFootballFavoritesResponseFavoritesItemOneCountryMax).optional()
+  }).and(objectType({
+    "id": numberType(),
+    "createdAt": coerce.date()
+  }))),
+  "notificationsEnabled": booleanType()
+});
+var saveFootballFavoriteBodyDisplayNameMax = 160;
+var saveFootballFavoriteBodyCountryMax = 100;
+var SaveFootballFavoriteBody = objectType({
+  "type": enumType(["team", "league", "fixture", "hidden_league"]),
+  "entityId": numberType().min(1),
+  "displayName": stringType().min(1).max(saveFootballFavoriteBodyDisplayNameMax),
+  "country": stringType().max(saveFootballFavoriteBodyCountryMax).optional()
+});
+var saveFootballFavoriteResponseFavoriteOneDisplayNameMax = 160;
+var saveFootballFavoriteResponseFavoriteOneCountryMax = 100;
+var SaveFootballFavoriteResponse = objectType({
+  "favorite": objectType({
+    "type": enumType(["team", "league", "fixture", "hidden_league"]),
+    "entityId": numberType().min(1),
+    "displayName": stringType().min(1).max(saveFootballFavoriteResponseFavoriteOneDisplayNameMax),
+    "country": stringType().max(saveFootballFavoriteResponseFavoriteOneCountryMax).optional()
+  }).and(objectType({
+    "id": numberType(),
+    "createdAt": coerce.date()
+  }))
+});
+var RemoveFootballFavoriteParams = objectType({
+  "type": enumType(["team", "league", "fixture", "hidden_league"]),
+  "entityId": coerce.number().min(1)
+});
+var RemoveFootballFavoriteResponse = objectType({
+  "success": booleanType(),
+  "message": stringType().optional()
+});
+var UpdateFootballNotificationPreferenceBody = objectType({
+  "enabled": booleanType()
+});
+var UpdateFootballNotificationPreferenceResponse = objectType({
+  "notificationsEnabled": booleanType()
+});
+var GetAdminFootballConfigResponse = objectType({
+  "enabled": booleanType(),
+  "provider": stringType(),
+  "baseUrl": stringType(),
+  "timezone": stringType(),
+  "liveRefreshSeconds": numberType(),
+  "effectiveLiveRefreshSeconds": numberType(),
+  "upcomingCacheSeconds": numberType(),
+  "finishedCacheHours": numberType(),
+  "requestLimitPerMinute": numberType(),
+  "requestLimitPerDay": numberType(),
+  "maxEventFixturesPerCycle": numberType(),
+  "featuredLeagueIds": arrayType(numberType()),
+  "keyConfigured": booleanType(),
+  "lastProviderCheckAt": coerce.date().nullish(),
+  "lastProviderStatus": stringType().nullable(),
+  "providerQuotaCurrent": numberType().nullable(),
+  "providerQuotaLimit": numberType().nullable(),
+  "lastSuccessAt": coerce.date().nullable(),
+  "lastError": stringType().nullable(),
+  "lastErrorAt": coerce.date().nullable(),
+  "requestsToday": numberType(),
+  "errorsToday": numberType(),
+  "dailyBudget": numberType(),
+  "cacheEntries": numberType(),
+  "errors": arrayType(objectType({
+    "id": numberType(),
+    "route": stringType(),
+    "statusCode": numberType().nullable(),
+    "message": stringType(),
+    "createdAt": coerce.date()
+  }))
+});
+var updateAdminFootballConfigBodyLiveRefreshSecondsMin = 30;
+var updateAdminFootballConfigBodyLiveRefreshSecondsMax = 60;
+var updateAdminFootballConfigBodyUpcomingCacheSecondsMin = 60;
+var updateAdminFootballConfigBodyUpcomingCacheSecondsMax = 86400;
+var updateAdminFootballConfigBodyFinishedCacheHoursMax = 720;
+var updateAdminFootballConfigBodyRequestLimitPerMinuteMax = 120;
+var updateAdminFootballConfigBodyRequestLimitPerDayMin = 0;
+var updateAdminFootballConfigBodyRequestLimitPerDayMax = 1e6;
+var updateAdminFootballConfigBodyMaxEventFixturesPerCycleMin = 0;
+var updateAdminFootballConfigBodyMaxEventFixturesPerCycleMax = 30;
+var updateAdminFootballConfigBodyFeaturedLeagueIdsMax = 100;
+var UpdateAdminFootballConfigBody = objectType({
+  "enabled": booleanType().optional(),
+  "baseUrl": stringType().optional(),
+  "timezone": stringType().optional(),
+  "liveRefreshSeconds": numberType().min(updateAdminFootballConfigBodyLiveRefreshSecondsMin).max(updateAdminFootballConfigBodyLiveRefreshSecondsMax).optional(),
+  "upcomingCacheSeconds": numberType().min(updateAdminFootballConfigBodyUpcomingCacheSecondsMin).max(updateAdminFootballConfigBodyUpcomingCacheSecondsMax).optional(),
+  "finishedCacheHours": numberType().min(1).max(updateAdminFootballConfigBodyFinishedCacheHoursMax).optional(),
+  "requestLimitPerMinute": numberType().min(1).max(updateAdminFootballConfigBodyRequestLimitPerMinuteMax).optional(),
+  "requestLimitPerDay": numberType().min(updateAdminFootballConfigBodyRequestLimitPerDayMin).max(updateAdminFootballConfigBodyRequestLimitPerDayMax).optional().describe("0 means use the provider quota with a conservative local fallback."),
+  "maxEventFixturesPerCycle": numberType().min(updateAdminFootballConfigBodyMaxEventFixturesPerCycleMin).max(updateAdminFootballConfigBodyMaxEventFixturesPerCycleMax).optional(),
+  "featuredLeagueIds": arrayType(numberType().min(1)).max(updateAdminFootballConfigBodyFeaturedLeagueIdsMax).optional()
+});
+var UpdateAdminFootballConfigResponse = objectType({
+  "enabled": booleanType(),
+  "provider": stringType(),
+  "baseUrl": stringType(),
+  "timezone": stringType(),
+  "liveRefreshSeconds": numberType(),
+  "effectiveLiveRefreshSeconds": numberType(),
+  "upcomingCacheSeconds": numberType(),
+  "finishedCacheHours": numberType(),
+  "requestLimitPerMinute": numberType(),
+  "requestLimitPerDay": numberType(),
+  "maxEventFixturesPerCycle": numberType(),
+  "featuredLeagueIds": arrayType(numberType()),
+  "keyConfigured": booleanType(),
+  "lastProviderCheckAt": coerce.date().nullish(),
+  "lastProviderStatus": stringType().nullable(),
+  "providerQuotaCurrent": numberType().nullable(),
+  "providerQuotaLimit": numberType().nullable(),
+  "lastSuccessAt": coerce.date().nullable(),
+  "lastError": stringType().nullable(),
+  "lastErrorAt": coerce.date().nullable(),
+  "requestsToday": numberType(),
+  "errorsToday": numberType(),
+  "dailyBudget": numberType(),
+  "cacheEntries": numberType(),
+  "errors": arrayType(objectType({
+    "id": numberType(),
+    "route": stringType(),
+    "statusCode": numberType().nullable(),
+    "message": stringType(),
+    "createdAt": coerce.date()
+  }))
+});
+var CheckAdminFootballProviderResponse = objectType({
+  "connected": booleanType(),
+  "enabled": booleanType(),
+  "keyConfigured": booleanType(),
+  "baseUrl": stringType(),
+  "plan": stringType().nullable(),
+  "quotaCurrent": numberType().nullable(),
+  "quotaLimit": numberType().nullable(),
+  "lastCheckedAt": coerce.date(),
+  "error": stringType().optional(),
+  "errorCode": stringType().optional()
+});
+var GetAdminFootballLeaguesResponse = objectType({
+  "data": arrayType(objectType({
+    "id": numberType(),
+    "name": stringType(),
+    "type": stringType().nullable(),
+    "logo": stringType().nullable(),
+    "country": stringType().nullable(),
+    "countryCode": stringType().nullable(),
+    "flag": stringType().nullable(),
+    "seasons": arrayType(objectType({
+      "year": numberType(),
+      "current": booleanType(),
+      "coverage": objectType({
+        "events": booleanType(),
+        "statistics": booleanType(),
+        "lineups": booleanType(),
+        "standings": booleanType()
+      })
+    }))
+  })),
+  "updatedAt": coerce.date(),
+  "isStale": booleanType()
+});
 var GetNotificationsResponse = objectType({
   "notifications": arrayType(objectType({
     "id": numberType(),
@@ -45925,8 +46355,8 @@ function parsePgArray(arrayString) {
   const [result] = parsePgNestedArray(arrayString, 1);
   return result;
 }
-function makePgArray(array2) {
-  return `{${array2.map((item) => {
+function makePgArray(array3) {
+  return `{${array3.map((item) => {
     if (Array.isArray(item)) {
       return makePgArray(item);
     }
@@ -48432,6 +48862,33 @@ function pgTableWithSchema(name, columns, extraConfig, schema, baseName = name) 
 var pgTable = (name, columns, extraConfig) => {
   return pgTableWithSchema(name, columns, extraConfig, void 0);
 };
+
+// ../../node_modules/.pnpm/drizzle-orm@0.45.2_@opentelemetry+api@1.9.1_@types+pg@8.20.0_pg@8.22.0/node_modules/drizzle-orm/pg-core/checks.js
+var CheckBuilder = class {
+  constructor(name, value) {
+    this.name = name;
+    this.value = value;
+  }
+  static [entityKind] = "PgCheckBuilder";
+  brand;
+  /** @internal */
+  build(table) {
+    return new Check(table, this);
+  }
+};
+var Check = class {
+  constructor(table, builder) {
+    this.table = table;
+    this.name = builder.name;
+    this.value = builder.value;
+  }
+  static [entityKind] = "PgCheck";
+  name;
+  value;
+};
+function check(name, value) {
+  return new CheckBuilder(name, value);
+}
 
 // ../../node_modules/.pnpm/drizzle-orm@0.45.2_@opentelemetry+api@1.9.1_@types+pg@8.20.0_pg@8.22.0/node_modules/drizzle-orm/pg-core/indexes.js
 var IndexBuilderOn = class {
@@ -52595,6 +53052,14 @@ __export(schema_exports, {
   contestsTable: () => contestsTable,
   couponsTable: () => couponsTable,
   depositsTable: () => depositsTable,
+  footballApiErrorsTable: () => footballApiErrorsTable,
+  footballApiUsageTable: () => footballApiUsageTable,
+  footballDataCacheTable: () => footballDataCacheTable,
+  footballFavoritesTable: () => footballFavoritesTable,
+  footballNotifiedEventsTable: () => footballNotifiedEventsTable,
+  footballProviderSettingsTable: () => footballProviderSettingsTable,
+  footballSyncFixturesTable: () => footballSyncFixturesTable,
+  footballUserPreferencesTable: () => footballUserPreferencesTable,
   insertAppSettingsSchema: () => insertAppSettingsSchema,
   insertChatMessageSchema: () => insertChatMessageSchema,
   insertContestSchema: () => insertContestSchema,
@@ -52708,7 +53173,7 @@ __export(external_exports, {
   bigint: () => bigint3,
   boolean: () => boolean3,
   catch: () => _catch2,
-  check: () => check,
+  check: () => check2,
   cidrv4: () => cidrv42,
   cidrv6: () => cidrv62,
   clone: () => clone,
@@ -53208,8 +53673,8 @@ function getEnumValues(entries) {
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
   return values;
 }
-function joinValues(array2, separator = "|") {
-  return array2.map((val) => stringifyPrimitive(val)).join(separator);
+function joinValues(array3, separator = "|") {
+  return array3.map((val) => stringifyPrimitive(val)).join(separator);
 }
 function jsonStringifyReplacer(_, value) {
   if (typeof value === "bigint")
@@ -55242,38 +55707,38 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     doc.write(`const newResult = {}`);
     for (const key of normalized.keys) {
       if (normalized.optionalKeys.has(key)) {
-        const id = ids[key];
-        doc.write(`const ${id} = ${parseStr(key)};`);
+        const id2 = ids[key];
+        doc.write(`const ${id2} = ${parseStr(key)};`);
         const k = esc(key);
         doc.write(`
-        if (${id}.issues.length) {
+        if (${id2}.issues.length) {
           if (input[${k}] === undefined) {
             if (${k} in input) {
               newResult[${k}] = undefined;
             }
           } else {
             payload.issues = payload.issues.concat(
-              ${id}.issues.map((iss) => ({
+              ${id2}.issues.map((iss) => ({
                 ...iss,
                 path: iss.path ? [${k}, ...iss.path] : [${k}],
               }))
             );
           }
-        } else if (${id}.value === undefined) {
+        } else if (${id2}.value === undefined) {
           if (${k} in input) newResult[${k}] = undefined;
         } else {
-          newResult[${k}] = ${id}.value;
+          newResult[${k}] = ${id2}.value;
         }
         `);
       } else {
-        const id = ids[key];
-        doc.write(`const ${id} = ${parseStr(key)};`);
+        const id2 = ids[key];
+        doc.write(`const ${id2} = ${parseStr(key)};`);
         doc.write(`
-          if (${id}.issues.length) payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
+          if (${id2}.issues.length) payload.issues = payload.issues.concat(${id2}.issues.map(iss => ({
             ...iss,
             path: iss.path ? [${esc(key)}, ...iss.path] : [${esc(key)}]
           })));`);
-        doc.write(`newResult[${esc(key)}] = ${id}.value`);
+        doc.write(`newResult[${esc(key)}] = ${id2}.value`);
       }
     }
     doc.write(`payload.value = newResult;`);
@@ -62416,13 +62881,13 @@ var JSONSchemaGenerator = class {
       const defsSegment = this.target === "draft-2020-12" ? "$defs" : "definitions";
       if (params.external) {
         const externalId = params.external.registry.get(entry[0])?.id;
-        const uriGenerator = params.external.uri ?? ((id2) => id2);
+        const uriGenerator = params.external.uri ?? ((id3) => id3);
         if (externalId) {
           return { ref: uriGenerator(externalId) };
         }
-        const id = entry[1].defId ?? entry[1].schema.id ?? `schema${this.counter++}`;
-        entry[1].defId = id;
-        return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id}` };
+        const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${this.counter++}`;
+        entry[1].defId = id2;
+        return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id2}` };
       }
       if (entry[1] === root) {
         return { ref: "#" };
@@ -62470,8 +62935,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
       }
-      const id = this.metadataRegistry.get(entry[0])?.id;
-      if (id) {
+      const id2 = this.metadataRegistry.get(entry[0])?.id;
+      if (id2) {
         extractToDef(entry);
         continue;
       }
@@ -62525,10 +62990,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       console.warn(`Invalid target: ${this.target}`);
     }
     if (params.external?.uri) {
-      const id = params.external.registry.get(schema)?.id;
-      if (!id)
+      const id2 = params.external.registry.get(schema)?.id;
+      if (!id2)
         throw new Error("Schema is missing an `id` property");
-      result.$id = params.external.uri(id);
+      result.$id = params.external.uri(id2);
     }
     Object.assign(result, root.def);
     const defs = params.external?.defs ?? {};
@@ -62800,7 +63265,7 @@ var ZodType2 = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   inst.parseAsync = async (data, params) => parseAsync2(inst, data, params, { callee: inst.parseAsync });
   inst.safeParseAsync = async (data, params) => safeParseAsync2(inst, data, params);
   inst.spa = inst.safeParseAsync;
-  inst.refine = (check2, params) => inst.check(refine(check2, params));
+  inst.refine = (check3, params) => inst.check(refine(check3, params));
   inst.superRefine = (refinement) => inst.check(superRefine(refinement));
   inst.overwrite = (fn) => inst.check(_overwrite(fn));
   inst.optional = () => optional(inst);
@@ -63646,7 +64111,7 @@ var ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
   $ZodCustom.init(inst, def);
   ZodType2.init(inst, def);
 });
-function check(fn) {
+function check2(fn) {
   const ch = new $ZodCheck({
     check: "custom"
     // ...util.normalizeParams(params),
@@ -63661,7 +64126,7 @@ function refine(fn, _params = {}) {
   return _refine(ZodCustom, fn, _params);
 }
 function superRefine(fn) {
-  const ch = check((payload) => {
+  const ch = check2((payload) => {
     payload.addIssue = (issue2) => {
       if (typeof issue2 === "string") {
         payload.issues.push(util_exports.issue(issue2, payload.value, ch._zod.def));
@@ -64357,6 +64822,125 @@ var pointDepositRequestEventsTable = pgTable(
   (table) => [index("point_deposit_request_events_request_idx").on(table.requestId, table.createdAt)]
 );
 
+// ../../lib/db/src/schema/football.ts
+var footballProviderSettingsTable = pgTable(
+  "football_provider_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    enabled: boolean("enabled").notNull().default(false),
+    provider: text("provider").notNull().default("api-football-v3"),
+    baseUrl: text("base_url").notNull().default("https://v3.football.api-sports.io"),
+    timezone: text("timezone").notNull().default("Africa/Lome"),
+    liveRefreshSeconds: integer("live_refresh_seconds").notNull().default(45),
+    upcomingCacheSeconds: integer("upcoming_cache_seconds").notNull().default(600),
+    finishedCacheHours: integer("finished_cache_hours").notNull().default(24),
+    requestLimitPerMinute: integer("request_limit_per_minute").notNull().default(10),
+    requestLimitPerDay: integer("request_limit_per_day").notNull().default(0),
+    maxEventFixturesPerCycle: integer("max_event_fixtures_per_cycle").notNull().default(2),
+    featuredLeagueIds: jsonb("featured_league_ids").$type().notNull().default(sql`'[]'::jsonb`),
+    lastProviderCheckAt: timestamp("last_provider_check_at"),
+    lastProviderStatus: text("last_provider_status"),
+    providerQuotaCurrent: integer("provider_quota_current"),
+    providerQuotaLimit: integer("provider_quota_limit"),
+    lastSuccessAt: timestamp("last_success_at"),
+    lastError: text("last_error"),
+    lastErrorAt: timestamp("last_error_at"),
+    updatedAt: timestamp("updated_at").notNull().defaultNow()
+  },
+  (table) => [
+    check("football_provider_settings_singleton_id_check", sql`${table.id} = 1`),
+    check("football_live_refresh_seconds_check", sql`${table.liveRefreshSeconds} BETWEEN 30 AND 60`),
+    check("football_upcoming_cache_seconds_check", sql`${table.upcomingCacheSeconds} BETWEEN 60 AND 86400`),
+    check("football_finished_cache_hours_check", sql`${table.finishedCacheHours} BETWEEN 1 AND 720`),
+    check("football_request_limit_per_minute_check", sql`${table.requestLimitPerMinute} BETWEEN 1 AND 120`),
+    check("football_request_limit_per_day_check", sql`${table.requestLimitPerDay} >= 0`),
+    check("football_max_event_fixtures_check", sql`${table.maxEventFixturesPerCycle} BETWEEN 0 AND 30`)
+  ]
+);
+var footballDataCacheTable = pgTable(
+  "football_data_cache",
+  {
+    cacheKey: text("cache_key").primaryKey(),
+    category: text("category").notNull(),
+    payload: jsonb("payload").$type().notNull(),
+    fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull()
+  },
+  (table) => [index("football_data_cache_expiry_idx").on(table.expiresAt)]
+);
+var footballFavoritesTable = pgTable(
+  "football_favorites",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+    entityType: text("entity_type").notNull(),
+    entityId: integer("entity_id").notNull(),
+    displayName: text("display_name").notNull(),
+    country: text("country"),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [
+    check("football_favorite_type_check", sql`${table.entityType} IN ('team', 'league', 'fixture', 'hidden_league')`),
+    uniqueIndex("football_favorites_user_entity_unique").on(table.userId, table.entityType, table.entityId),
+    index("football_favorites_entity_idx").on(table.entityType, table.entityId)
+  ]
+);
+var footballUserPreferencesTable = pgTable(
+  "football_user_preferences",
+  {
+    userId: integer("user_id").primaryKey().references(() => usersTable.id, { onDelete: "cascade" }),
+    pushNotificationsEnabled: boolean("push_notifications_enabled").notNull().default(false),
+    updatedAt: timestamp("updated_at").notNull().defaultNow()
+  }
+);
+var footballNotifiedEventsTable = pgTable(
+  "football_notified_events",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+    dedupeKey: text("dedupe_key").notNull(),
+    fixtureId: integer("fixture_id").notNull(),
+    eventType: text("event_type").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex("football_notified_events_user_dedupe_unique").on(table.userId, table.dedupeKey),
+    index("football_notified_events_created_idx").on(table.createdAt)
+  ]
+);
+var footballSyncFixturesTable = pgTable("football_sync_fixtures", {
+  fixtureId: integer("fixture_id").primaryKey(),
+  payload: jsonb("payload").$type().notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow()
+});
+var footballApiUsageTable = pgTable(
+  "football_api_usage",
+  {
+    day: date("day").notNull(),
+    route: text("route").notNull(),
+    requestCount: integer("request_count").notNull().default(0),
+    errorCount: integer("error_count").notNull().default(0),
+    providerQuotaCurrent: integer("provider_quota_current"),
+    providerQuotaLimit: integer("provider_quota_limit"),
+    lastStatusCode: integer("last_status_code"),
+    lastRequestAt: timestamp("last_request_at").notNull().defaultNow()
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.route], name: "football_api_usage_day_route_pk" })
+  ]
+);
+var footballApiErrorsTable = pgTable(
+  "football_api_errors",
+  {
+    id: serial("id").primaryKey(),
+    route: text("route").notNull(),
+    statusCode: integer("status_code"),
+    message: text("message").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [index("football_api_errors_created_idx").on(table.createdAt)]
+);
+
 // ../../lib/db/src/index.ts
 var { Pool: Pool3 } = esm_default;
 if (!process.env.PG_URL) {
@@ -64461,16 +65045,16 @@ router.get("/healthz", async (_req, res) => {
         provider: depositsTable.paymentProvider
       }).from(depositsTable).limit(0)]
     ];
-    for (const [check2, run] of checks) {
+    for (const [check3, run] of checks) {
       try {
         await run();
       } catch (error40) {
         const issue2 = getDatabaseIssue(error40);
-        logger.error({ check: check2, reason: issue2?.code ?? "database_error" }, "Database readiness check failed");
+        logger.error({ check: check3, reason: issue2?.code ?? "database_error" }, "Database readiness check failed");
         res.status(503).json({
           status: "unavailable",
           reason: issue2?.code ?? "database_error",
-          check: check2
+          check: check3
         });
         return;
       }
@@ -66224,8 +66808,8 @@ var import_crypto2 = __toESM(require("crypto"), 1);
 function generateToken() {
   return import_crypto2.default.randomBytes(48).toString("hex");
 }
-function generateUserId(id) {
-  return `MS-${String(id).padStart(5, "0")}`;
+function generateUserId(id2) {
+  return `MS-${String(id2).padStart(5, "0")}`;
 }
 function generateReferralCode(username) {
   const rand = import_crypto2.default.randomBytes(3).toString("hex").toUpperCase();
@@ -66866,10 +67450,10 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   try {
     const result = await db.transaction(async (tx) => {
-      const [lockedDeposit] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
+      const [lockedDeposit] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id2)).for("update");
       if (!lockedDeposit) throw new Error("DEPOSIT_NOT_FOUND");
       if (lockedDeposit.status === "validated") {
         return { deposit: lockedDeposit, changed: false, commission: 0, referrerId: null };
@@ -66877,7 +67461,7 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
       if (lockedDeposit.status !== "pending" && lockedDeposit.status !== "rejected") {
         throw new Error("DEPOSIT_STATUS_NOT_APPROVABLE");
       }
-      const [deposit] = await tx.update(depositsTable).set({ status: "validated", rejectionReason: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
+      const [deposit] = await tx.update(depositsTable).set({ status: "validated", rejectionReason: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id2)).returning();
       const [owner] = await tx.select({ referredById: usersTable.referredById }).from(usersTable).where(eq(usersTable.id, deposit.userId));
       let commission = 0;
       let referrerId = null;
@@ -66966,7 +67550,7 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
       res.status(409).json({ error: "Ce d\xE9p\xF4t ne peut pas \xEAtre valid\xE9 dans son \xE9tat actuel." });
       return;
     }
-    logger.error({ error: error40, depositId: id }, "Failed to validate deposit with referral commission");
+    logger.error({ error: error40, depositId: id2 }, "Failed to validate deposit with referral commission");
     res.status(500).json({ error: "Impossible de valider le d\xE9p\xF4t." });
   }
 });
@@ -66976,7 +67560,7 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   const parsed = RejectDepositBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -66985,11 +67569,11 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
   let rejectionResult;
   try {
     rejectionResult = await db.transaction(async (tx) => {
-      const [locked] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
+      const [locked] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id2)).for("update");
       if (!locked) throw new Error("DEPOSIT_NOT_FOUND");
       if (locked.status === "rejected") return { deposit: locked, changed: false };
       if (locked.status !== "pending") throw new Error("DEPOSIT_STATUS_NOT_REJECTABLE");
-      const [updated] = await tx.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
+      const [updated] = await tx.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id2)).returning();
       await addInAppNotification(
         tx,
         updated.userId,
@@ -67008,7 +67592,7 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
       res.status(409).json({ error: "Seul un d\xE9p\xF4t en attente peut \xEAtre rejet\xE9." });
       return;
     }
-    logger.error({ error: error40, depositId: id }, "Failed to reject deposit");
+    logger.error({ error: error40, depositId: id2 }, "Failed to reject deposit");
     res.status(500).json({ error: "Impossible de rejeter le d\xE9p\xF4t." });
     return;
   }
@@ -67043,8 +67627,8 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
 });
 router4.delete("/deposits/:id", requireAuth, async (req, res) => {
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [existing] = await db.select().from(depositsTable).where(eq(depositsTable.id, id));
+  const id2 = parseInt(rawId, 10);
+  const [existing] = await db.select().from(depositsTable).where(eq(depositsTable.id, id2));
   if (!existing) {
     res.status(404).json({ error: "Deposit not found" });
     return;
@@ -67057,7 +67641,7 @@ router4.delete("/deposits/:id", requireAuth, async (req, res) => {
     res.status(409).json({ error: "Un d\xE9p\xF4t valid\xE9 est conserv\xE9 pour prot\xE9ger l\u2019historique et les points associ\xE9s." });
     return;
   }
-  await db.delete(depositsTable).where(eq(depositsTable.id, id));
+  await db.delete(depositsTable).where(eq(depositsTable.id, id2));
   res.json({ success: true });
 });
 var deposits_default = router4;
@@ -67121,8 +67705,8 @@ router5.put("/withdrawals/:id/process", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "processed", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id)).returning();
+  const id2 = parseInt(rawId, 10);
+  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "processed", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id2)).returning();
   if (!withdrawal) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -67149,9 +67733,9 @@ router5.put("/withdrawals/:id/reject", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   const reason = req.body?.reason ?? "Retrait rejet\xE9 par l'administrateur";
-  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "rejected", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id)).returning();
+  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "rejected", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id2)).returning();
   if (!withdrawal) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -67179,8 +67763,8 @@ router5.put("/withdrawals/:id/reject", requireAuth, async (req, res) => {
 });
 router5.delete("/withdrawals/:id", requireAuth, async (req, res) => {
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [existing] = await db.select().from(withdrawalsTable).where(eq(withdrawalsTable.id, id));
+  const id2 = parseInt(rawId, 10);
+  const [existing] = await db.select().from(withdrawalsTable).where(eq(withdrawalsTable.id, id2));
   if (!existing) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -67189,7 +67773,7 @@ router5.delete("/withdrawals/:id", requireAuth, async (req, res) => {
     res.status(403).json({ error: "R\xE9serv\xE9 aux administrateurs" });
     return;
   }
-  await db.delete(withdrawalsTable).where(eq(withdrawalsTable.id, id));
+  await db.delete(withdrawalsTable).where(eq(withdrawalsTable.id, id2));
   res.json({ success: true });
 });
 var withdrawals_default = router5;
@@ -67274,7 +67858,7 @@ router6.put("/coupons/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   const parsed = CreateCouponBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -67283,7 +67867,7 @@ router6.put("/coupons/:id", requireAuth, async (req, res) => {
   const { type, title, content, imageUrl, date: date6, odds } = parsed.data;
   const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
   const dateStr = date6 instanceof Date ? date6.toISOString().split("T")[0] : date6 ? String(date6) : today;
-  const [coupon] = await db.update(couponsTable).set({ type, title, content: content ?? "", imageUrl, date: dateStr, odds: odds != null ? String(odds) : null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(couponsTable.id, id)).returning();
+  const [coupon] = await db.update(couponsTable).set({ type, title, content: content ?? "", imageUrl, date: dateStr, odds: odds != null ? String(odds) : null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(couponsTable.id, id2)).returning();
   if (!coupon) {
     res.status(404).json({ error: "Coupon not found" });
     return;
@@ -67296,8 +67880,8 @@ router6.delete("/coupons/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [deleted] = await db.delete(couponsTable).where(eq(couponsTable.id, id)).returning();
+  const id2 = parseInt(rawId, 10);
+  const [deleted] = await db.delete(couponsTable).where(eq(couponsTable.id, id2)).returning();
   if (!deleted) {
     res.status(404).json({ error: "Coupon not found" });
     return;
@@ -67397,13 +67981,13 @@ router8.put("/promotions/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   const parsed = CreatePromotionBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [promotion] = await db.update(promotionsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(promotionsTable.id, id)).returning();
+  const [promotion] = await db.update(promotionsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(promotionsTable.id, id2)).returning();
   if (!promotion) {
     res.status(404).json({ error: "Promotion not found" });
     return;
@@ -67416,8 +68000,8 @@ router8.delete("/promotions/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [deleted] = await db.delete(promotionsTable).where(eq(promotionsTable.id, id)).returning();
+  const id2 = parseInt(rawId, 10);
+  const [deleted] = await db.delete(promotionsTable).where(eq(promotionsTable.id, id2)).returning();
   if (!deleted) {
     res.status(404).json({ error: "Promotion not found" });
     return;
@@ -67819,7 +68403,7 @@ router11.get("/admin/referral-points", requireAuth, async (req, res) => {
     ]).then(
       ([referrers, ledgers, balances]) => [...referrers, ...ledgers, ...balances].map((row) => ({ id: row.id }))
     );
-    const ids = [...new Set(candidateRows.map((row) => row.id).filter((id) => id != null))];
+    const ids = [...new Set(candidateRows.map((row) => row.id).filter((id2) => id2 != null))];
     const summaries = await buildReferralSummary(ids);
     summaries.sort((a, b) => b.totalPointsEarned - a.totalPointsEarned || a.username.localeCompare(b.username));
     const offset = (page - 1) * PAGE_SIZE;
@@ -67946,8 +68530,8 @@ router11.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
 });
 router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id2 = Number(req.params.id);
+  if (!Number.isInteger(id2) || id2 <= 0) {
     res.status(400).json({ error: "Identifiant invalide." });
     return;
   }
@@ -67956,12 +68540,12 @@ router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) 
       id: usersTable.id,
       userId: usersTable.userId,
       username: usersTable.username
-    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(eq(pointDepositRequestsTable.id, id));
+    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(eq(pointDepositRequestsTable.id, id2));
     if (!row) {
       res.status(404).json({ error: "Demande introuvable." });
       return;
     }
-    const events = await db.select().from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.requestId, id)).orderBy(desc(pointDepositRequestEventsTable.createdAt));
+    const events = await db.select().from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.requestId, id2)).orderBy(desc(pointDepositRequestEventsTable.createdAt));
     const actorIds = [...new Set(events.map((event) => event.actorUserId).filter((value) => value != null))];
     const actors = actorIds.length ? await db.select({ id: usersTable.id, username: usersTable.username }).from(usersTable).where(inArray(usersTable.id, actorIds)) : [];
     const actorNames = new Map(actors.map((actor) => [actor.id, actor.username]));
@@ -67983,8 +68567,8 @@ router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) 
 });
 router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id2 = Number(req.params.id);
+  if (!Number.isInteger(id2) || id2 <= 0) {
     res.status(400).json({ error: "Identifiant invalide." });
     return;
   }
@@ -68004,7 +68588,7 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
   }
   try {
     const outcome = await db.transaction(async (tx) => {
-      const [request] = await tx.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.id, id)).for("update");
+      const [request] = await tx.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.id, id2)).for("update");
       if (!request) throw new Error("REQUEST_NOT_FOUND");
       if (request.status === parsed.data.status) return { request, changed: false };
       if (!canTransitionPointDepositRequest(request.status, parsed.data.status)) {
@@ -68065,7 +68649,7 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
       void sendPushNotification([user?.pushToken], {
         title,
         body,
-        data: { type: "point_deposit_request_status", requestId: id, status: parsed.data.status }
+        data: { type: "point_deposit_request_status", requestId: id2, status: parsed.data.status }
       });
     }
     if (!user) {
@@ -68093,10 +68677,1176 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
 });
 var admin_referral_points_default = router11;
 
-// src/routes/notifications.ts
+// src/routes/football.ts
 var import_express12 = __toESM(require_express2(), 1);
+
+// src/lib/football-provider.ts
+var FootballProviderError = class extends Error {
+  constructor(message, statusCode, code) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.name = "FootballProviderError";
+  }
+};
+function readHeaderInt(headers, name) {
+  const value = headers.get(name);
+  if (!value) return null;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+function summarizeProviderError(value) {
+  if (typeof value === "string") return value.slice(0, 400);
+  if (Array.isArray(value)) return value.map(String).join("; ").slice(0, 400);
+  if (value && typeof value === "object") {
+    return Object.entries(value).map(([key, message]) => `${key}: ${String(message)}`).join("; ").slice(0, 400);
+  }
+  return "Le fournisseur a refus\xE9 la requ\xEAte.";
+}
+async function requestApiFootball(path, params, settings) {
+  return requestApiFootballWithKey(process.env.API_FOOTBALL_KEY, path, params, settings);
+}
+async function requestApiFootballWithKey(apiKey, path, params, settings, fetchImplementation = fetch) {
+  if (!apiKey) {
+    throw new FootballProviderError(
+      "La cl\xE9 API-Football n'est pas configur\xE9e sur ce serveur.",
+      503,
+      "missing_api_key"
+    );
+  }
+  let baseUrl;
+  try {
+    baseUrl = new URL(settings.baseUrl);
+  } catch {
+    throw new FootballProviderError("L'URL du fournisseur est invalide.", 503, "invalid_base_url");
+  }
+  if (baseUrl.protocol !== "https:" || baseUrl.hostname !== "v3.football.api-sports.io" || baseUrl.port || baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || !["", "/"].includes(baseUrl.pathname)) {
+    throw new FootballProviderError(
+      "L'URL configur\xE9e n'est pas un h\xF4te API-Football autoris\xE9.",
+      503,
+      "invalid_base_url"
+    );
+  }
+  const url2 = new URL(path.replace(/^\/+/, ""), `${baseUrl.origin}/`);
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== void 0 && value !== "") url2.searchParams.set(key, String(value));
+  }
+  let response;
+  try {
+    response = await fetchImplementation(url2, {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        "x-apisports-key": apiKey
+      },
+      signal: AbortSignal.timeout(12e3)
+    });
+  } catch (error40) {
+    const message = error40 instanceof Error && error40.name === "TimeoutError" ? "Le fournisseur de scores n'a pas r\xE9pondu \xE0 temps." : "Impossible de joindre le fournisseur de scores.";
+    throw new FootballProviderError(message, 502, "provider_unreachable");
+  }
+  const quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
+  const quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    throw new FootballProviderError(
+      "Le fournisseur a renvoy\xE9 une r\xE9ponse illisible.",
+      response.status || 502,
+      "invalid_provider_response"
+    );
+  }
+  const envelope = body && typeof body === "object" ? body : {};
+  const providerErrors = envelope.errors;
+  const hasProviderErrors = providerErrors && (Array.isArray(providerErrors) && providerErrors.length > 0 || typeof providerErrors === "object" && Object.keys(providerErrors).length > 0 || typeof providerErrors === "string" && providerErrors.length > 0);
+  if (!response.ok || hasProviderErrors) {
+    const message = summarizeProviderError(providerErrors || `HTTP ${response.status}`).replaceAll(apiKey, "[redacted]");
+    const normalizedError = message.toLowerCase();
+    const invalidKey = response.status === 401 || response.status === 403 || normalizedError.includes("application key") || normalizedError.includes("api key") || normalizedError.includes("token");
+    const rateLimited = response.status === 429 || normalizedError.includes("rate limit") || normalizedError.includes("too many request") || normalizedError.includes("requests limit");
+    const code = invalidKey ? "invalid_api_key_or_access" : rateLimited ? "provider_rate_limit" : "provider_error";
+    const statusCode = invalidKey ? 401 : rateLimited ? 429 : response.status || 502;
+    throw new FootballProviderError(message, statusCode, code);
+  }
+  return {
+    payload: body,
+    statusCode: response.status,
+    quotaCurrent,
+    quotaLimit
+  };
+}
+
+// src/lib/football-normalize.ts
+function record2(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function array2(value) {
+  return Array.isArray(value) ? value : [];
+}
+function text2(value) {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+function number4(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+function id(value) {
+  return number4(value) ?? 0;
+}
+function team(value) {
+  const source = record2(value);
+  const winner = source.winner;
+  return {
+    id: id(source.id),
+    name: text2(source.name) ?? "\xC9quipe inconnue",
+    logo: text2(source.logo),
+    winner: typeof winner === "boolean" ? winner : null
+  };
+}
+function pair(value) {
+  const source = record2(value);
+  return { home: number4(source.home), away: number4(source.away) };
+}
+function classifyFootballStatus(code) {
+  if (["1H", "2H", "ET", "P", "LIVE", "BT"].includes(code)) return "live";
+  if (code === "HT") return "halftime";
+  if (["FT", "AET", "PEN"].includes(code)) return "finished";
+  if (["PST", "SUSP", "INT", "TBD"].includes(code)) return "delayed";
+  if (["CANC", "ABD"].includes(code)) return "cancelled";
+  if (["AWD", "WO"].includes(code)) return "finished";
+  if (code === "NS") return "upcoming";
+  return "unknown";
+}
+function normalizeMatch(value) {
+  const source = record2(value);
+  const fixture = record2(source.fixture);
+  const status = record2(fixture.status);
+  const league = record2(source.league);
+  const venue = record2(fixture.venue);
+  const goals = pair(source.goals);
+  const score = record2(source.score);
+  const short = text2(status.short) ?? "UNK";
+  return {
+    id: id(fixture.id),
+    date: text2(fixture.date),
+    timestamp: number4(fixture.timestamp),
+    timezone: text2(fixture.timezone),
+    status: {
+      code: short,
+      label: text2(status.long) ?? "Statut inconnu",
+      category: classifyFootballStatus(short),
+      elapsed: number4(status.elapsed),
+      extra: number4(status.extra)
+    },
+    venue: text2(venue.name),
+    city: text2(venue.city),
+    referee: text2(fixture.referee),
+    league: {
+      id: id(league.id),
+      name: text2(league.name) ?? "Comp\xE9tition inconnue",
+      country: text2(league.country),
+      flag: text2(league.flag),
+      logo: text2(league.logo),
+      season: number4(league.season),
+      round: text2(league.round)
+    },
+    home: team(record2(source.teams).home),
+    away: team(record2(source.teams).away),
+    goals,
+    score: {
+      halftime: pair(score.halftime),
+      fulltime: pair(score.fulltime),
+      extratime: pair(score.extratime),
+      penalty: pair(score.penalty)
+    }
+  };
+}
+function normalizeMatches(payload) {
+  return array2(record2(payload).response).map(normalizeMatch).filter((match) => match.id > 0);
+}
+function normalizeEvents(payload) {
+  return array2(record2(payload).response).map((raw) => {
+    const source = record2(raw);
+    const time4 = record2(source.time);
+    const team2 = record2(source.team);
+    const player = record2(source.player);
+    const assist = record2(source.assist);
+    const elapsed = number4(time4.elapsed);
+    const type = text2(source.type) ?? "\xC9v\xE9nement";
+    const detail = text2(source.detail) ?? "";
+    return {
+      id: [
+        elapsed ?? "x",
+        number4(time4.extra) ?? "x",
+        id(team2.id),
+        text2(player.name) ?? "",
+        type,
+        detail
+      ].join(":"),
+      elapsed,
+      extra: number4(time4.extra),
+      team: { id: number4(team2.id), name: text2(team2.name), logo: text2(team2.logo) },
+      player: { id: number4(player.id), name: text2(player.name) },
+      assist: { id: number4(assist.id), name: text2(assist.name) },
+      type,
+      detail,
+      comments: text2(source.comments)
+    };
+  });
+}
+function normalizeStatistics(payload, homeTeamId) {
+  const rows = array2(record2(payload).response);
+  if (rows.length < 2) return [];
+  const homeRow = homeTeamId === void 0 ? rows[0] : rows.find((row) => number4(record2(record2(row).team).id) === homeTeamId) ?? rows[0];
+  const awayRow = rows.find((row) => row !== homeRow) ?? rows[1];
+  const home = array2(record2(homeRow).statistics);
+  const away = array2(record2(awayRow).statistics);
+  const awayValues = new Map(away.map((item) => {
+    const stat = record2(item);
+    return [text2(stat.type) ?? "", stat.value];
+  }));
+  return home.flatMap((item) => {
+    const stat = record2(item);
+    const type = text2(stat.type);
+    if (!type) return [];
+    const cleanValue = (value) => typeof value === "string" || typeof value === "number" ? value : null;
+    return [{ type, home: cleanValue(stat.value), away: cleanValue(awayValues.get(type)) }];
+  });
+}
+function normalizePlayer(value) {
+  const player = record2(record2(value).player);
+  return {
+    id: number4(player.id),
+    name: text2(player.name) ?? "Joueur inconnu",
+    number: number4(player.number),
+    position: text2(player.pos),
+    grid: text2(player.grid)
+  };
+}
+function normalizeLineups(payload) {
+  return array2(record2(payload).response).map((raw) => {
+    const source = record2(raw);
+    const team2 = record2(source.team);
+    const coach = record2(source.coach);
+    return {
+      team: { id: number4(team2.id), name: text2(team2.name), logo: text2(team2.logo) },
+      formation: text2(source.formation),
+      coach: { name: text2(coach.name), photo: text2(coach.photo) },
+      startXI: array2(source.startXI).map(normalizePlayer),
+      substitutes: array2(source.substitutes).map(normalizePlayer)
+    };
+  });
+}
+function normalizeStandings(payload) {
+  const leagues = array2(record2(payload).response);
+  const league = record2(record2(leagues[0]).league);
+  const groups = array2(league.standings);
+  return groups.flatMap((group) => array2(group)).map((raw) => {
+    const row = record2(raw);
+    const all = record2(row.all);
+    const goals = record2(all.goals);
+    const team2 = record2(row.team);
+    return {
+      rank: number4(row.rank),
+      team: { id: number4(team2.id), name: text2(team2.name) ?? "\xC9quipe inconnue", logo: text2(team2.logo) },
+      points: number4(row.points),
+      goalsDiff: number4(row.goalsDiff),
+      group: text2(row.group),
+      form: text2(row.form),
+      status: text2(row.status),
+      played: number4(all.played),
+      win: number4(all.win),
+      draw: number4(all.draw),
+      lose: number4(all.lose),
+      goalsFor: number4(goals.for),
+      goalsAgainst: number4(goals.against)
+    };
+  });
+}
+function normalizeLeagues(payload) {
+  return array2(record2(payload).response).flatMap((raw) => {
+    const source = record2(raw);
+    const league = record2(source.league);
+    const country = record2(source.country);
+    const leagueId = number4(league.id);
+    if (!leagueId) return [];
+    return [{
+      id: leagueId,
+      name: text2(league.name) ?? "Comp\xE9tition inconnue",
+      type: text2(league.type),
+      logo: text2(league.logo),
+      country: text2(country.name),
+      countryCode: text2(country.code),
+      flag: text2(country.flag),
+      seasons: array2(source.seasons).flatMap((rawSeason) => {
+        const season = record2(rawSeason);
+        const coverage = record2(season.coverage);
+        const fixtures = record2(coverage.fixtures);
+        const statistics = record2(fixtures.statistics);
+        const year = number4(season.year);
+        if (!year) return [];
+        return [{
+          year,
+          current: season.current === true,
+          coverage: {
+            events: fixtures.events === true,
+            statistics: statistics.hasOwnProperty("0") || Object.values(statistics).some((value) => value === true),
+            lineups: fixtures.lineups === true,
+            standings: coverage.standings === true
+          }
+        }];
+      })
+    }];
+  });
+}
+
+// src/lib/football-service.ts
+var inFlight = /* @__PURE__ */ new Map();
+var recentRequests = [];
+var lastCacheCleanupAt = 0;
+var FootballServiceError = class extends Error {
+  constructor(message, statusCode, code) {
+    super(message);
+    this.statusCode = statusCode;
+    this.code = code;
+    this.name = "FootballServiceError";
+  }
+};
+function cleanString(value, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+function asInteger(value) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : null;
+}
+function buildCacheKey(path, params) {
+  const normalized = Object.fromEntries(
+    Object.entries(params).filter((entry) => entry[1] !== void 0 && entry[1] !== "").sort(([a], [b]) => a.localeCompare(b))
+  );
+  return `${path}?${JSON.stringify(normalized)}`;
+}
+function utcDay() {
+  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+}
+function dateInTimezone(timeZone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(/* @__PURE__ */ new Date());
+  const part = (type) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+function shiftDate(date6, days) {
+  const value = /* @__PURE__ */ new Date(`${date6}T12:00:00.000Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+function minuteBudgetAvailable(limit) {
+  const now = Date.now();
+  while (recentRequests.length && recentRequests[0] < now - 6e4) recentRequests.shift();
+  if (recentRequests.length >= limit) return false;
+  recentRequests.push(now);
+  return true;
+}
+async function ensureSettings() {
+  const [current] = await db.select().from(footballProviderSettingsTable).where(eq(footballProviderSettingsTable.id, 1)).limit(1);
+  if (current) return current;
+  const [created] = await db.insert(footballProviderSettingsTable).values({ id: 1 }).returning();
+  return created;
+}
+function configuredDailyBudget(settings) {
+  const providerLimit = settings.providerQuotaLimit;
+  const providerCap = providerLimit && providerLimit > 0 ? Math.max(1, Math.floor(providerLimit * 0.85)) : null;
+  if (settings.requestLimitPerDay > 0) {
+    return providerCap ? Math.min(settings.requestLimitPerDay, providerCap) : settings.requestLimitPerDay;
+  }
+  return providerCap ?? 80;
+}
+function liveTtlSeconds(settings) {
+  const dailyBudget = configuredDailyBudget(settings);
+  const worstCaseRequestsPerCycle = 2 + settings.maxEventFixturesPerCycle;
+  const dailyShareSeconds = Math.ceil(86400 * worstCaseRequestsPerCycle / dailyBudget);
+  return Math.max(settings.liveRefreshSeconds, dailyShareSeconds);
+}
+function mapError(error40) {
+  if (error40 instanceof FootballServiceError) return error40;
+  if (error40 instanceof FootballProviderError) return new FootballServiceError(error40.message, error40.statusCode, error40.code);
+  return new FootballServiceError("Impossible de charger les scores pour le moment.", 502, "provider_error");
+}
+async function recordUsage(tx, route, statusCode, quotaCurrent, quotaLimit, error40) {
+  const day = utcDay();
+  await tx.insert(footballApiUsageTable).values({
+    day,
+    route,
+    requestCount: 1,
+    errorCount: error40 ? 1 : 0,
+    providerQuotaCurrent: quotaCurrent,
+    providerQuotaLimit: quotaLimit,
+    lastStatusCode: statusCode,
+    lastRequestAt: /* @__PURE__ */ new Date()
+  }).onConflictDoUpdate({
+    target: [footballApiUsageTable.day, footballApiUsageTable.route],
+    set: {
+      requestCount: sql`${footballApiUsageTable.requestCount} + 1`,
+      errorCount: sql`${footballApiUsageTable.errorCount} + ${error40 ? 1 : 0}`,
+      providerQuotaCurrent: quotaCurrent,
+      providerQuotaLimit: quotaLimit,
+      lastStatusCode: statusCode,
+      lastRequestAt: /* @__PURE__ */ new Date()
+    }
+  });
+}
+async function reserveRequestSlot(tx, route, settings) {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
+  const [usage] = await tx.select({
+    requests: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`
+  }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
+  const localRequests = Number(usage?.requests ?? 0);
+  const providerUsage = settings.providerQuotaCurrent ?? 0;
+  const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
+  const localBudget = Math.max(0, configuredDailyBudget(settings) - providerRequestsUsedOutsideApp);
+  if (localRequests >= localBudget) return false;
+  await recordUsage(tx, route, 0, null, null, false);
+  return true;
+}
+function providerStatus(payload) {
+  const envelope = payload && typeof payload === "object" ? payload : {};
+  const response = envelope.response && typeof envelope.response === "object" ? envelope.response : {};
+  const requests = response.requests && typeof response.requests === "object" ? response.requests : {};
+  const subscription = response.subscription && typeof response.subscription === "object" ? response.subscription : {};
+  return {
+    quotaCurrent: asInteger(requests.current),
+    quotaLimit: asInteger(requests.limit_day),
+    plan: cleanString(subscription.plan) || null
+  };
+}
+async function makeProviderRequest(tx, path, params, settings) {
+  if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
+    return { error: new FootballServiceError(
+      "La limite de requ\xEAtes par minute est atteinte. R\xE9essayez apr\xE8s quelques instants.",
+      429,
+      "local_rate_limit"
+    ) };
+  }
+  if (!process.env.API_FOOTBALL_KEY) {
+    return { error: new FootballServiceError("La cl\xE9 API-Football n'est pas configur\xE9e sur ce serveur.", 503, "missing_api_key") };
+  }
+  if (!await reserveRequestSlot(tx, path, settings)) {
+    return { error: new FootballServiceError(
+      "Le quota journalier configur\xE9 est atteint. Consultez la configuration des scores.",
+      429,
+      "daily_budget_exhausted"
+    ) };
+  }
+  try {
+    const result = await requestApiFootball(path, params, {
+      baseUrl: settings.baseUrl,
+      requestLimitPerMinute: settings.requestLimitPerMinute
+    });
+    const status = providerStatus(result.payload);
+    const quotaCurrent = result.quotaCurrent ?? status.quotaCurrent;
+    const quotaLimit = result.quotaLimit ?? status.quotaLimit;
+    await tx.update(footballApiUsageTable).set({
+      providerQuotaCurrent: quotaCurrent,
+      providerQuotaLimit: quotaLimit,
+      lastStatusCode: result.statusCode,
+      lastRequestAt: /* @__PURE__ */ new Date()
+    }).where(and(
+      eq(footballApiUsageTable.day, utcDay()),
+      eq(footballApiUsageTable.route, path)
+    ));
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
+      providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
+      lastSuccessAt: /* @__PURE__ */ new Date(),
+      lastError: null,
+      lastErrorAt: null,
+      lastProviderStatus: "connected",
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return { payload: result.payload };
+  } catch (error40) {
+    const mapped = mapError(error40);
+    if (mapped.code !== "local_rate_limit" && mapped.code !== "daily_budget_exhausted") {
+      await tx.update(footballApiUsageTable).set({
+        errorCount: sql`${footballApiUsageTable.errorCount} + 1`,
+        lastStatusCode: mapped.statusCode,
+        lastRequestAt: /* @__PURE__ */ new Date()
+      }).where(and(
+        eq(footballApiUsageTable.day, utcDay()),
+        eq(footballApiUsageTable.route, path)
+      ));
+      await tx.insert(footballApiErrorsTable).values({
+        route: path,
+        statusCode: mapped.statusCode,
+        message: mapped.message.slice(0, 400)
+      });
+      await tx.update(footballProviderSettingsTable).set({
+        lastError: mapped.message.slice(0, 400),
+        lastErrorAt: /* @__PURE__ */ new Date(),
+        lastProviderStatus: mapped.code,
+        updatedAt: /* @__PURE__ */ new Date()
+      }).where(eq(footballProviderSettingsTable.id, 1));
+      logger.warn({ route: path, statusCode: mapped.statusCode, code: mapped.code }, "Football provider request failed");
+    }
+    return { error: mapped };
+  }
+}
+async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled = false) {
+  const settings = await ensureSettings();
+  if (!allowWhenDisabled && !settings.enabled) {
+    throw new FootballServiceError("Les scores en direct ne sont pas encore activ\xE9s.", 503, "service_disabled");
+  }
+  const key = buildCacheKey(path, params);
+  const [existing] = await db.select().from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, key)).limit(1);
+  const now = /* @__PURE__ */ new Date();
+  if (existing && existing.expiresAt > now) {
+    return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: false };
+  }
+  const prior = inFlight.get(key);
+  if (prior) return prior;
+  const request = (async () => {
+    try {
+      const result = await db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`);
+        const [fresh] = await tx.select().from(footballDataCacheTable).where(and(eq(footballDataCacheTable.cacheKey, key), gt(footballDataCacheTable.expiresAt, /* @__PURE__ */ new Date()))).limit(1);
+        if (fresh) return { payload: fresh.payload, fetchedAt: fresh.fetchedAt, stale: false };
+        const request2 = await makeProviderRequest(tx, path, params, settings);
+        if ("error" in request2) return { error: request2.error };
+        const payload = request2.payload;
+        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload);
+        const fetchedAt = /* @__PURE__ */ new Date();
+        const expiresAt = new Date(fetchedAt.getTime() + Math.max(1, seconds) * 1e3);
+        await tx.insert(footballDataCacheTable).values({
+          cacheKey: key,
+          category,
+          payload,
+          fetchedAt,
+          expiresAt
+        }).onConflictDoUpdate({
+          target: footballDataCacheTable.cacheKey,
+          set: { category, payload, fetchedAt, expiresAt }
+        });
+        return { payload, fetchedAt, stale: false };
+      });
+      if ("error" in result) throw result.error;
+      return { data: result.payload, updatedAt: result.fetchedAt.toISOString(), isStale: result.stale };
+    } catch (error40) {
+      if (existing) {
+        return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: true };
+      }
+      throw mapError(error40);
+    } finally {
+      inFlight.delete(key);
+    }
+  })();
+  inFlight.set(key, request);
+  return request;
+}
+async function getFootballMatches(view, date6) {
+  const settings = await ensureSettings();
+  const today = dateInTimezone(settings.timezone);
+  const matchDate = view === "yesterday" ? shiftDate(today, -1) : view === "tomorrow" ? shiftDate(today, 1) : view === "calendar" ? date6 : today;
+  if (view === "calendar" && (!matchDate || !/^\d{4}-\d{2}-\d{2}$/.test(matchDate))) {
+    throw new FootballServiceError("La date s\xE9lectionn\xE9e est invalide.", 400, "invalid_date");
+  }
+  const path = "/fixtures";
+  const params = view === "live" ? { live: "all", timezone: settings.timezone } : { date: matchDate, timezone: settings.timezone };
+  const ttl = view === "live" || view === "today" ? liveTtlSeconds(settings) : settings.upcomingCacheSeconds;
+  const result = await fetchCached(path, params, "fixtures", ttl);
+  const featured = new Set(settings.featuredLeagueIds);
+  const matches = normalizeMatches(result.data).sort((a, b) => {
+    const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
+    const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
+    return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
+  });
+  return { data: matches, updatedAt: result.updatedAt, isStale: result.isStale };
+}
+function matchSpecificTtl(match, settings) {
+  if (!match) return settings.upcomingCacheSeconds;
+  if (match.status.category === "live" || match.status.category === "halftime") return liveTtlSeconds(settings);
+  if (match.status.category === "finished") return settings.finishedCacheHours * 3600;
+  return settings.upcomingCacheSeconds;
+}
+async function getFootballMatch(fixtureId) {
+  const settings = await ensureSettings();
+  const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload) => {
+    const match = normalizeMatches(payload)[0];
+    return matchSpecificTtl(match, settings);
+  });
+  return { data: normalizeMatches(cached2.data)[0] ?? null, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+}
+async function getFixtureLiveState(fixtureId) {
+  const result = await getFootballMatch(fixtureId);
+  return result.data?.status.category === "live" || result.data?.status.category === "halftime";
+}
+async function getFootballEvents(fixtureId) {
+  const settings = await ensureSettings();
+  const live = await getFixtureLiveState(fixtureId);
+  const cached2 = await fetchCached(
+    "/fixtures/events",
+    { fixture: fixtureId },
+    "events",
+    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600
+  );
+  return { data: normalizeEvents(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+}
+async function getFootballStatistics(fixtureId) {
+  const settings = await ensureSettings();
+  const match = await getFootballMatch(fixtureId);
+  const live = match.data?.status.category === "live" || match.data?.status.category === "halftime";
+  const cached2 = await fetchCached(
+    "/fixtures/statistics",
+    { fixture: fixtureId },
+    "statistics",
+    live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600
+  );
+  return {
+    data: normalizeStatistics(cached2.data, match.data?.home.id),
+    updatedAt: cached2.updatedAt,
+    isStale: cached2.isStale
+  };
+}
+async function getFootballLineups(fixtureId) {
+  const settings = await ensureSettings();
+  const live = await getFixtureLiveState(fixtureId);
+  const cached2 = await fetchCached(
+    "/fixtures/lineups",
+    { fixture: fixtureId },
+    "lineups",
+    live ? Math.max(60, liveTtlSeconds(settings)) : settings.finishedCacheHours * 3600
+  );
+  return { data: normalizeLineups(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+}
+async function getFootballStandings(leagueId, season) {
+  const settings = await ensureSettings();
+  const cached2 = await fetchCached(
+    "/standings",
+    { league: leagueId, season },
+    "standings",
+    settings.finishedCacheHours * 3600
+  );
+  return { data: normalizeStandings(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+}
+async function getFootballLeagues(allowWhenDisabled = false) {
+  const settings = await ensureSettings();
+  const cached2 = await fetchCached(
+    "/leagues",
+    { current: "true" },
+    "leagues",
+    12 * 3600,
+    allowWhenDisabled
+  );
+  const leagues = normalizeLeagues(cached2.data);
+  const featured = new Set(settings.featuredLeagueIds);
+  leagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
+  return { data: leagues, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+}
+async function checkFootballProvider() {
+  const settings = await ensureSettings();
+  try {
+    const result = await fetchCached("/status", {}, "provider-status", 0, true);
+    const status = providerStatus(result.data);
+    await db.update(footballProviderSettingsTable).set({
+      lastProviderCheckAt: /* @__PURE__ */ new Date(),
+      lastProviderStatus: "connected",
+      providerQuotaCurrent: status.quotaCurrent,
+      providerQuotaLimit: status.quotaLimit,
+      lastSuccessAt: /* @__PURE__ */ new Date(),
+      lastError: null,
+      lastErrorAt: null,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return {
+      connected: true,
+      enabled: settings.enabled,
+      keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
+      baseUrl: settings.baseUrl,
+      plan: status.plan,
+      quotaCurrent: status.quotaCurrent,
+      quotaLimit: status.quotaLimit,
+      lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  } catch (error40) {
+    const mapped = mapError(error40);
+    await db.update(footballProviderSettingsTable).set({
+      lastProviderCheckAt: /* @__PURE__ */ new Date(),
+      lastProviderStatus: mapped.code,
+      lastError: mapped.message.slice(0, 400),
+      lastErrorAt: /* @__PURE__ */ new Date(),
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return {
+      connected: false,
+      enabled: settings.enabled,
+      keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
+      baseUrl: settings.baseUrl,
+      plan: null,
+      quotaCurrent: settings.providerQuotaCurrent,
+      quotaLimit: settings.providerQuotaLimit,
+      lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      error: mapped.message,
+      errorCode: mapped.code
+    };
+  }
+}
+async function getFootballAdminSnapshot() {
+  const settings = await ensureSettings();
+  const day = utcDay();
+  const [usage, errors, cacheCount] = await Promise.all([
+    db.select({
+      requestCount: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
+      errorCount: sql`coalesce(sum(${footballApiUsageTable.errorCount}), 0)`
+    }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, day)),
+    db.select({
+      id: footballApiErrorsTable.id,
+      route: footballApiErrorsTable.route,
+      statusCode: footballApiErrorsTable.statusCode,
+      message: footballApiErrorsTable.message,
+      createdAt: footballApiErrorsTable.createdAt
+    }).from(footballApiErrorsTable).orderBy(desc(footballApiErrorsTable.createdAt)).limit(20),
+    db.$count(footballDataCacheTable)
+  ]);
+  return {
+    enabled: settings.enabled,
+    provider: settings.provider,
+    baseUrl: settings.baseUrl,
+    timezone: settings.timezone,
+    liveRefreshSeconds: settings.liveRefreshSeconds,
+    effectiveLiveRefreshSeconds: liveTtlSeconds(settings),
+    upcomingCacheSeconds: settings.upcomingCacheSeconds,
+    finishedCacheHours: settings.finishedCacheHours,
+    requestLimitPerMinute: settings.requestLimitPerMinute,
+    requestLimitPerDay: settings.requestLimitPerDay,
+    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
+    featuredLeagueIds: settings.featuredLeagueIds,
+    keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
+    lastProviderCheckAt: settings.lastProviderCheckAt,
+    lastProviderStatus: settings.lastProviderStatus,
+    providerQuotaCurrent: settings.providerQuotaCurrent,
+    providerQuotaLimit: settings.providerQuotaLimit,
+    lastSuccessAt: settings.lastSuccessAt,
+    lastError: settings.lastError,
+    lastErrorAt: settings.lastErrorAt,
+    requestsToday: Number(usage[0]?.requestCount ?? 0),
+    errorsToday: Number(usage[0]?.errorCount ?? 0),
+    dailyBudget: configuredDailyBudget(settings),
+    cacheEntries: cacheCount,
+    errors
+  };
+}
+async function updateFootballSettings(patch) {
+  const settings = await ensureSettings();
+  const baseUrl = patch.baseUrl ?? settings.baseUrl;
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(baseUrl);
+  } catch {
+    throw new FootballServiceError("L'URL de l'API est invalide.", 400, "invalid_base_url");
+  }
+  if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "v3.football.api-sports.io" || parsedUrl.port || parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash || !["", "/"].includes(parsedUrl.pathname)) {
+    throw new FootballServiceError("Seul l'h\xF4te HTTPS officiel API-Football est autoris\xE9 pour ce fournisseur.", 400, "invalid_base_url");
+  }
+  const timeZone = patch.timezone ?? settings.timezone;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone });
+  } catch {
+    throw new FootballServiceError("Le fuseau horaire est invalide.", 400, "invalid_timezone");
+  }
+  const ids = patch.featuredLeagueIds ?? settings.featuredLeagueIds;
+  if (!Array.isArray(ids) || ids.some((id2) => !Number.isInteger(id2) || id2 <= 0) || ids.length > 100) {
+    throw new FootballServiceError("La liste des comp\xE9titions mises en avant est invalide.", 400, "invalid_featured_leagues");
+  }
+  const update = {
+    ...patch,
+    baseUrl: parsedUrl.origin,
+    timezone: timeZone,
+    updatedAt: /* @__PURE__ */ new Date()
+  };
+  await db.update(footballProviderSettingsTable).set(update).where(eq(footballProviderSettingsTable.id, 1));
+  return getFootballAdminSnapshot();
+}
+async function getFootballUserFavorites(userId) {
+  const rows = await db.select({
+    id: footballFavoritesTable.id,
+    type: footballFavoritesTable.entityType,
+    entityId: footballFavoritesTable.entityId,
+    displayName: footballFavoritesTable.displayName,
+    country: footballFavoritesTable.country,
+    createdAt: footballFavoritesTable.createdAt
+  }).from(footballFavoritesTable).where(eq(footballFavoritesTable.userId, userId)).orderBy(asc(footballFavoritesTable.entityType), asc(footballFavoritesTable.displayName));
+  const [preferences] = await db.select({
+    pushNotificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled
+  }).from(footballUserPreferencesTable).where(eq(footballUserPreferencesTable.userId, userId)).limit(1);
+  return { favorites: rows, notificationsEnabled: preferences?.pushNotificationsEnabled ?? false };
+}
+async function updateFootballNotificationPreference(userId, enabled) {
+  const [preference] = await db.insert(footballUserPreferencesTable).values({
+    userId,
+    pushNotificationsEnabled: enabled,
+    updatedAt: /* @__PURE__ */ new Date()
+  }).onConflictDoUpdate({
+    target: footballUserPreferencesTable.userId,
+    set: { pushNotificationsEnabled: enabled, updatedAt: /* @__PURE__ */ new Date() }
+  }).returning({ notificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled });
+  return preference;
+}
+async function saveFootballFavorite(userId, value) {
+  const [row] = await db.insert(footballFavoritesTable).values({
+    userId,
+    entityType: value.type,
+    entityId: value.entityId,
+    displayName: value.displayName.slice(0, 160),
+    country: value.country?.slice(0, 100) ?? null
+  }).onConflictDoUpdate({
+    target: [footballFavoritesTable.userId, footballFavoritesTable.entityType, footballFavoritesTable.entityId],
+    set: {
+      displayName: value.displayName.slice(0, 160),
+      country: value.country?.slice(0, 100) ?? null
+    }
+  }).returning({
+    id: footballFavoritesTable.id,
+    type: footballFavoritesTable.entityType,
+    entityId: footballFavoritesTable.entityId,
+    displayName: footballFavoritesTable.displayName,
+    country: footballFavoritesTable.country,
+    createdAt: footballFavoritesTable.createdAt
+  });
+  return row;
+}
+async function removeFootballFavorite(userId, type, entityId) {
+  const [removed] = await db.delete(footballFavoritesTable).where(and(
+    eq(footballFavoritesTable.userId, userId),
+    eq(footballFavoritesTable.entityType, type),
+    eq(footballFavoritesTable.entityId, entityId)
+  )).returning({ id: footballFavoritesTable.id });
+  return Boolean(removed);
+}
+async function getFootballFavoriteMatches(matches) {
+  if (!matches.length) return [];
+  const teamIds = [...new Set(matches.flatMap((match) => [match.home.id, match.away.id]))];
+  const leagueIds = [...new Set(matches.map((match) => match.league.id))];
+  const fixtureIds = matches.map((match) => match.id);
+  const rows = await db.select({
+    userId: footballFavoritesTable.userId,
+    entityType: footballFavoritesTable.entityType,
+    entityId: footballFavoritesTable.entityId
+  }).from(footballFavoritesTable).where(or(
+    and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, teamIds)),
+    and(eq(footballFavoritesTable.entityType, "league"), inArray(footballFavoritesTable.entityId, leagueIds)),
+    and(eq(footballFavoritesTable.entityType, "fixture"), inArray(footballFavoritesTable.entityId, fixtureIds))
+  ));
+  return rows;
+}
+async function cleanupFootballCacheAndErrors() {
+  const now = Date.now();
+  if (now - lastCacheCleanupAt < 24 * 60 * 60 * 1e3) return;
+  lastCacheCleanupAt = now;
+  const olderThan = new Date(now - 2 * 24 * 60 * 60 * 1e3);
+  const notifiedRetention = new Date(now - 90 * 24 * 60 * 60 * 1e3);
+  await Promise.all([
+    db.delete(footballDataCacheTable).where(sql`${footballDataCacheTable.expiresAt} < ${olderThan}`),
+    db.delete(footballApiErrorsTable).where(sql`${footballApiErrorsTable.createdAt} < ${olderThan}`),
+    db.delete(footballSyncFixturesTable).where(sql`${footballSyncFixturesTable.updatedAt} < ${olderThan}`),
+    db.delete(footballNotifiedEventsTable).where(sql`${footballNotifiedEventsTable.createdAt} < ${notifiedRetention}`)
+  ]);
+}
+async function getFootballLiveSyncSettings() {
+  const settings = await ensureSettings();
+  return {
+    enabled: settings.enabled,
+    intervalSeconds: liveTtlSeconds(settings),
+    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle
+  };
+}
+async function getFavoriteLiveFixtures(limit, currentMatches) {
+  const matches = (currentMatches ?? (await getFootballMatches("live")).data).filter(
+    (match) => match.status.category === "live" || match.status.category === "halftime"
+  );
+  const favorites = await getFootballFavoriteMatches(matches);
+  const candidateIds = new Set(favorites.map((favorite) => {
+    if (favorite.entityType === "fixture") return favorite.entityId;
+    const match = matches.find(
+      (candidate) => favorite.entityType === "team" ? candidate.home.id === favorite.entityId || candidate.away.id === favorite.entityId : candidate.league.id === favorite.entityId
+    );
+    return match?.id;
+  }).filter((id2) => typeof id2 === "number"));
+  const candidates = matches.filter((match) => candidateIds.has(match.id)).slice(0, Math.max(0, limit));
+  return { matches: candidates, favorites };
+}
+async function storeLiveFixtureSnapshot(match) {
+  await db.insert(footballSyncFixturesTable).values({
+    fixtureId: match.id,
+    payload: match,
+    updatedAt: /* @__PURE__ */ new Date()
+  }).onConflictDoUpdate({
+    target: footballSyncFixturesTable.fixtureId,
+    set: {
+      payload: match,
+      updatedAt: /* @__PURE__ */ new Date()
+    }
+  });
+}
+async function getLiveFixtureSnapshot(fixtureId) {
+  const [row] = await db.select().from(footballSyncFixturesTable).where(eq(footballSyncFixturesTable.fixtureId, fixtureId)).limit(1);
+  return row?.payload;
+}
+async function sendFootballNotificationOnce(userId, dedupeKey, fixtureId, eventType, title, message) {
+  const [row] = await db.insert(footballNotifiedEventsTable).values({
+    userId,
+    dedupeKey,
+    fixtureId,
+    eventType
+  }).onConflictDoNothing({
+    target: [footballNotifiedEventsTable.userId, footballNotifiedEventsTable.dedupeKey]
+  }).returning({ id: footballNotifiedEventsTable.id });
+  if (!row) return false;
+  await db.insert(notificationsTable).values({
+    userId,
+    title,
+    message,
+    isRead: false
+  });
+  return true;
+}
+async function fetchFootballRedCardEvents(fixtureId) {
+  const result = await getFootballEvents(fixtureId);
+  return result.data.filter((event) => event.type.toLowerCase() === "card" && event.detail.toLowerCase().includes("red"));
+}
+async function getFootballNotificationRecipients(match) {
+  const rows = await db.select({
+    userId: footballFavoritesTable.userId,
+    entityType: footballFavoritesTable.entityType,
+    entityId: footballFavoritesTable.entityId
+  }).from(footballFavoritesTable).innerJoin(footballUserPreferencesTable, eq(footballFavoritesTable.userId, footballUserPreferencesTable.userId)).where(and(
+    eq(footballUserPreferencesTable.pushNotificationsEnabled, true),
+    or(
+      and(eq(footballFavoritesTable.entityType, "fixture"), eq(footballFavoritesTable.entityId, match.id)),
+      and(eq(footballFavoritesTable.entityType, "league"), eq(footballFavoritesTable.entityId, match.league.id)),
+      and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, [match.home.id, match.away.id]))
+    )
+  ));
+  return [...new Set(rows.map((row) => row.userId))];
+}
+async function getFootballPushTokens(userIds) {
+  if (!userIds.length) return [];
+  return db.select({ id: usersTable.id, pushToken: usersTable.pushToken }).from(usersTable).where(inArray(usersTable.id, userIds));
+}
+
+// src/routes/football.ts
 var router12 = (0, import_express12.Router)();
-router12.get("/notifications", requireAuth, async (req, res) => {
+var userRequestTimes = /* @__PURE__ */ new Map();
+function userRateLimit(req, res, next) {
+  const userId = req.userId;
+  if (!userId) {
+    res.status(401).json({ error: "Authentication required" });
+    return;
+  }
+  const now = Date.now();
+  const times = (userRequestTimes.get(userId) ?? []).filter((time4) => time4 > now - 6e4);
+  if (times.length >= 120) {
+    res.status(429).json({ error: "Trop de requ\xEAtes. R\xE9essayez dans une minute." });
+    return;
+  }
+  times.push(now);
+  userRequestTimes.set(userId, times);
+  next();
+}
+function adminOnly2(req, res) {
+  if (!req.isAdmin) {
+    res.status(403).json({ error: "Admin access required" });
+    return false;
+  }
+  return true;
+}
+function reportError(res, error40, message) {
+  if (error40 instanceof FootballServiceError) {
+    res.status(error40.statusCode).json({ error: error40.message, code: error40.code });
+    return;
+  }
+  logger.error({ error: error40 }, message);
+  res.status(500).json({ error: "Une erreur inattendue est survenue." });
+}
+function parsePositiveId(value) {
+  if (typeof value !== "string") return null;
+  const parsed = Number.parseInt(value, 10);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+router12.get("/football/matches", requireAuth, userRateLimit, async (req, res) => {
+  const parsed = GetFootballMatchesQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: "La p\xE9riode ou la date demand\xE9e est invalide." });
+    return;
+  }
+  try {
+    res.json(await getFootballMatches(parsed.data.view, parsed.data.date ?? void 0));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football matches");
+  }
+});
+router12.get("/football/matches/:fixtureId", requireAuth, userRateLimit, async (req, res) => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    const result = await getFootballMatch(fixtureId);
+    if (!result.data) {
+      res.status(404).json({ error: "Match introuvable." });
+      return;
+    }
+    res.json(result);
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football match");
+  }
+});
+router12.get("/football/matches/:fixtureId/events", requireAuth, userRateLimit, async (req, res) => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    res.json(await getFootballEvents(fixtureId));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football events");
+  }
+});
+router12.get("/football/matches/:fixtureId/statistics", requireAuth, userRateLimit, async (req, res) => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    res.json(await getFootballStatistics(fixtureId));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football statistics");
+  }
+});
+router12.get("/football/matches/:fixtureId/lineups", requireAuth, userRateLimit, async (req, res) => {
+  const fixtureId = parsePositiveId(req.params.fixtureId);
+  if (!fixtureId) {
+    res.status(400).json({ error: "Identifiant de match invalide." });
+    return;
+  }
+  try {
+    res.json(await getFootballLineups(fixtureId));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football lineups");
+  }
+});
+router12.get("/football/leagues", requireAuth, userRateLimit, async (_req, res) => {
+  try {
+    res.json(await getFootballLeagues());
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football leagues");
+  }
+});
+router12.get("/football/standings", requireAuth, userRateLimit, async (req, res) => {
+  const leagueId = parsePositiveId(req.query.leagueId);
+  const season = parsePositiveId(typeof req.query.season === "string" ? req.query.season : void 0);
+  if (!leagueId || !season) {
+    res.status(400).json({ error: "Comp\xE9tition ou saison invalide." });
+    return;
+  }
+  try {
+    res.json(await getFootballStandings(leagueId, season));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football standings");
+  }
+});
+router12.get("/football/favorites", requireAuth, userRateLimit, async (req, res) => {
+  try {
+    res.json(await getFootballUserFavorites(req.userId));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football favorites");
+  }
+});
+router12.put("/football/favorites", requireAuth, userRateLimit, async (req, res) => {
+  const parsed = SaveFootballFavoriteBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Les informations du favori sont invalides." });
+    return;
+  }
+  try {
+    const favorite = await saveFootballFavorite(req.userId, parsed.data);
+    res.json({ favorite });
+  } catch (error40) {
+    reportError(res, error40, "Failed to save football favorite");
+  }
+});
+router12.delete("/football/favorites/:type/:entityId", requireAuth, userRateLimit, async (req, res) => {
+  const type = typeof req.params.type === "string" ? req.params.type : "";
+  const entityId = parsePositiveId(req.params.entityId);
+  if (!["team", "league", "fixture", "hidden_league"].includes(type) || !entityId) {
+    res.status(400).json({ error: "Le favori demand\xE9 est invalide." });
+    return;
+  }
+  try {
+    await removeFootballFavorite(req.userId, type, entityId);
+    res.json({ success: true, message: "Pr\xE9f\xE9rence mise \xE0 jour." });
+  } catch (error40) {
+    reportError(res, error40, "Failed to remove football favorite");
+  }
+});
+router12.patch("/football/notifications", requireAuth, userRateLimit, async (req, res) => {
+  const parsed = UpdateFootballNotificationPreferenceBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "La pr\xE9f\xE9rence de notifications est invalide." });
+    return;
+  }
+  try {
+    res.json(await updateFootballNotificationPreference(req.userId, parsed.data.enabled));
+  } catch (error40) {
+    reportError(res, error40, "Failed to update football notifications");
+  }
+});
+router12.get("/admin/football/config", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    res.json(await getFootballAdminSnapshot());
+  } catch (error40) {
+    reportError(res, error40, "Failed to load football configuration");
+  }
+});
+router12.patch("/admin/football/config", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  const parsed = UpdateAdminFootballConfigBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "La configuration re\xE7ue est invalide." });
+    return;
+  }
+  try {
+    res.json(await updateFootballSettings(parsed.data));
+  } catch (error40) {
+    reportError(res, error40, "Failed to update football configuration");
+  }
+});
+router12.post("/admin/football/check", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    res.json(await checkFootballProvider());
+  } catch (error40) {
+    reportError(res, error40, "Failed to check football provider");
+  }
+});
+router12.get("/admin/football/leagues", requireAuth, async (req, res) => {
+  if (!adminOnly2(req, res)) return;
+  try {
+    res.json(await getFootballLeagues(true));
+  } catch (error40) {
+    reportError(res, error40, "Failed to load available football leagues");
+  }
+});
+var football_default = router12;
+
+// src/routes/notifications.ts
+var import_express13 = __toESM(require_express2(), 1);
+var router13 = (0, import_express13.Router)();
+router13.get("/notifications", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(notificationsTable).where(or(eq(notificationsTable.userId, userId), eq(notificationsTable.userId, -1))).orderBy(desc(notificationsTable.createdAt)).limit(50);
@@ -68124,7 +69874,7 @@ router12.get("/notifications", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }
 });
-router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
+router13.patch("/notifications/:id/read", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const notifId = parseInt(req.params.id, 10);
@@ -68150,7 +69900,7 @@ router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark notification as read" });
   }
 });
-router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
+router13.patch("/notifications/read-all", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     await db.update(notificationsTable).set({ isRead: true }).where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.isRead, false)));
@@ -68164,7 +69914,7 @@ router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
         )
       );
       const alreadyReadIds = new Set(alreadyRead.map((r) => r.notificationId));
-      const unreadBroadcasts = broadcastIds.filter((id) => !alreadyReadIds.has(id));
+      const unreadBroadcasts = broadcastIds.filter((id2) => !alreadyReadIds.has(id2));
       if (unreadBroadcasts.length > 0) {
         await db.insert(notificationReadsTable).values(
           unreadBroadcasts.map((nid) => ({ userId, notificationId: nid }))
@@ -68176,7 +69926,7 @@ router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark all as read" });
   }
 });
-router12.delete("/notifications/:id", requireAuth, async (req, res) => {
+router13.delete("/notifications/:id", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -68198,7 +69948,7 @@ router12.delete("/notifications/:id", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to delete notification" });
   }
 });
-router12.get("/push/vapid-public-key", (_req, res) => {
+router13.get("/push/vapid-public-key", (_req, res) => {
   const publicKey = process.env["VAPID_PUBLIC_KEY"];
   if (!publicKey) {
     res.status(503).json({ error: "Push notifications not configured" });
@@ -68206,7 +69956,7 @@ router12.get("/push/vapid-public-key", (_req, res) => {
   }
   res.json({ publicKey });
 });
-router12.post("/push-token", requireAuth, async (req, res) => {
+router13.post("/push-token", requireAuth, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token || typeof token !== "string") {
@@ -68219,7 +69969,7 @@ router12.post("/push-token", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to save push token" });
   }
 });
-router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
+router13.post("/notifications/broadcast", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -68242,12 +69992,12 @@ router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to broadcast notification" });
   }
 });
-var notifications_default = router12;
+var notifications_default = router13;
 
 // src/routes/admin.ts
-var import_express13 = __toESM(require_express2(), 1);
-var router13 = (0, import_express13.Router)();
-router13.get("/admin/stats", requireAuth, async (req, res) => {
+var import_express14 = __toESM(require_express2(), 1);
+var router14 = (0, import_express14.Router)();
+router14.get("/admin/stats", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68280,7 +70030,7 @@ router13.get("/admin/stats", requireAuth, async (req, res) => {
     totalReferrals
   });
 });
-router13.get("/admin/users", requireAuth, async (req, res) => {
+router14.get("/admin/users", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68325,24 +70075,24 @@ router13.get("/admin/users", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.put("/admin/users/:id", requireAuth, async (req, res) => {
+router14.put("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
+  const id2 = parseInt(rawId, 10);
   const parsed = UpdateAdminUserBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  if (parsed.data.isAdmin === false && id === req.userId) {
+  if (parsed.data.isAdmin === false && id2 === req.userId) {
     res.status(400).json({ error: "Vous ne pouvez pas retirer vos propres droits admin." });
     return;
   }
   const user = await db.transaction(async (tx) => {
-    const [current] = await tx.select().from(usersTable).where(eq(usersTable.id, id)).for("update");
+    const [current] = await tx.select().from(usersTable).where(eq(usersTable.id, id2)).for("update");
     if (!current) return null;
     const updateData = { updatedAt: /* @__PURE__ */ new Date() };
     if (parsed.data.isVip !== void 0) {
@@ -68351,7 +70101,7 @@ router13.put("/admin/users/:id", requireAuth, async (req, res) => {
     }
     if (parsed.data.isBanned !== void 0) updateData.isBanned = parsed.data.isBanned;
     if (parsed.data.isAdmin !== void 0) updateData.isAdmin = parsed.data.isAdmin;
-    const [updated] = await tx.update(usersTable).set(updateData).where(eq(usersTable.id, id)).returning();
+    const [updated] = await tx.update(usersTable).set(updateData).where(eq(usersTable.id, id2)).returning();
     return updated ?? null;
   });
   if (!user) {
@@ -68379,30 +70129,30 @@ router13.put("/admin/users/:id", requireAuth, async (req, res) => {
     createdAt: user.createdAt
   });
 });
-router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
+router14.delete("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
-  const id = parseInt(req.params.id, 10);
-  if (isNaN(id)) {
+  const id2 = parseInt(req.params.id, 10);
+  if (isNaN(id2)) {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
-  if (id === req.userId) {
+  if (id2 === req.userId) {
     res.status(400).json({ error: "Vous ne pouvez pas supprimer votre propre compte." });
     return;
   }
   const [balance, request, ledger, requestEvent, referredUsers] = await Promise.all([
-    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id)).limit(1),
-    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id)).limit(1),
+    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id2)).limit(1),
+    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id2)).limit(1),
     db.select({ id: referralPointsLedgerTable.id }).from(referralPointsLedgerTable).where(or(
-      eq(referralPointsLedgerTable.referrerId, id),
-      eq(referralPointsLedgerTable.referredUserId, id),
-      eq(referralPointsLedgerTable.adminId, id)
+      eq(referralPointsLedgerTable.referrerId, id2),
+      eq(referralPointsLedgerTable.referredUserId, id2),
+      eq(referralPointsLedgerTable.adminId, id2)
     )).limit(1),
-    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id)).limit(1),
-    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id)).limit(1)
+    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id2)).limit(1),
+    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id2)).limit(1)
   ]);
   if (balance.length || request.length || ledger.length || requestEvent.length || referredUsers.length) {
     res.status(409).json({
@@ -68410,14 +70160,14 @@ router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
     });
     return;
   }
-  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id)).returning();
+  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id2)).returning();
   if (!deleted) {
     res.status(404).json({ error: "User not found" });
     return;
   }
   res.json({ success: true });
 });
-router13.get("/admin/deposits", requireAuth, async (req, res) => {
+router14.get("/admin/deposits", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68449,7 +70199,7 @@ router13.get("/admin/deposits", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
+router14.get("/admin/withdrawals", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68478,7 +70228,7 @@ router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.get("/config/payment", async (_req, res) => {
+router14.get("/config/payment", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -68491,7 +70241,7 @@ router13.get("/config/payment", async (_req, res) => {
     res.json({ tmoneyEnabled: true, moovMoneyEnabled: false, moovMoneyNumber: null, moovMoneyUssdCode: null });
   }
 });
-router13.get("/config/withdrawal-location", async (_req, res) => {
+router14.get("/config/withdrawal-location", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -68502,7 +70252,7 @@ router13.get("/config/withdrawal-location", async (_req, res) => {
     res.json({ city: "Tsevie", street: "Kpali24" });
   }
 });
-router13.get("/admin/payment-config", requireAuth, async (req, res) => {
+router14.get("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68520,7 +70270,7 @@ router13.get("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: config2.withdrawStreet ?? "Kpali24"
   });
 });
-router13.put("/admin/payment-config", requireAuth, async (req, res) => {
+router14.put("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68551,7 +70301,7 @@ router13.put("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: existing.withdrawStreet ?? "Kpali24"
   });
 });
-router13.put("/admin/app-settings", requireAuth, async (req, res) => {
+router14.put("/admin/app-settings", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68595,13 +70345,13 @@ router13.put("/admin/app-settings", requireAuth, async (req, res) => {
     telegramSupportUrl: existing.telegramSupportUrl ?? null
   });
 });
-router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
+router14.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
-  const id = parseInt(req.params.id, 10);
-  if (isNaN(id)) {
+  const id2 = parseInt(req.params.id, 10);
+  if (isNaN(id2)) {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
@@ -68611,14 +70361,14 @@ router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) =
     return;
   }
   const passwordHash = await bcryptjs_default.hash(newPassword, 10);
-  const [user] = await db.update(usersTable).set({ passwordHash, updatedAt: /* @__PURE__ */ new Date() }).where(eq(usersTable.id, id)).returning({ id: usersTable.id });
+  const [user] = await db.update(usersTable).set({ passwordHash, updatedAt: /* @__PURE__ */ new Date() }).where(eq(usersTable.id, id2)).returning({ id: usersTable.id });
   if (!user) {
     res.status(404).json({ error: "User not found" });
     return;
   }
   res.json({ success: true });
 });
-router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
+router14.post("/admin/reset-counters", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -68633,10 +70383,10 @@ router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
     deletedWithdrawals: deletedWithdrawals.length
   });
 });
-var admin_default = router13;
+var admin_default = router14;
 
 // src/routes/upload.ts
-var import_express14 = __toESM(require_express2(), 1);
+var import_express15 = __toESM(require_express2(), 1);
 var import_node_crypto2 = require("node:crypto");
 var import_promises = require("node:fs/promises");
 var import_node_path2 = require("node:path");
@@ -68650,8 +70400,8 @@ var serverRoot = (0, import_node_path.basename)(currentDirectory) === "dist" ? (
 var UPLOADS_DIR = (0, import_node_path.join)(serverRoot, "uploads");
 
 // src/routes/upload.ts
-var router14 = (0, import_express14.Router)();
-router14.post("/upload", requireAuth, async (req, res) => {
+var router15 = (0, import_express15.Router)();
+router15.post("/upload", requireAuth, async (req, res) => {
   try {
     const { base64: base643, mimeType } = req.body;
     if (!base643 || !mimeType) {
@@ -68671,7 +70421,7 @@ router14.post("/upload", requireAuth, async (req, res) => {
     res.status(500).json({ error: msg });
   }
 });
-router14.get("/uploads/:filename", async (req, res) => {
+router15.get("/uploads/:filename", async (req, res) => {
   try {
     const filename = req.params.filename;
     if (filename.includes("..") || filename.includes("/")) {
@@ -68696,12 +70446,12 @@ router14.get("/uploads/:filename", async (req, res) => {
     res.status(500).json({ error: "Could not serve file" });
   }
 });
-var upload_default = router14;
+var upload_default = router15;
 
 // src/routes/app-settings.ts
-var import_express15 = __toESM(require_express2(), 1);
-var router15 = (0, import_express15.Router)();
-router15.get("/app-settings", async (_req, res) => {
+var import_express16 = __toESM(require_express2(), 1);
+var router16 = (0, import_express16.Router)();
+router16.get("/app-settings", async (_req, res) => {
   let [settings] = await db.select().from(appSettingsTable).limit(1);
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
@@ -68716,12 +70466,12 @@ router15.get("/app-settings", async (_req, res) => {
     telegramSupportUrl: settings.telegramSupportUrl ?? null
   });
 });
-var app_settings_default = router15;
+var app_settings_default = router16;
 
 // src/routes/transactions.ts
-var import_express16 = __toESM(require_express2(), 1);
-var router16 = (0, import_express16.Router)();
-router16.get("/transactions", requireAuth, async (req, res) => {
+var import_express17 = __toESM(require_express2(), 1);
+var router17 = (0, import_express17.Router)();
+router17.get("/transactions", requireAuth, async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = 20;
   const [deposits, withdrawals] = await Promise.all([
@@ -68750,10 +70500,10 @@ router16.get("/transactions", requireAuth, async (req, res) => {
   const transactions = all.slice((page - 1) * limit, page * limit);
   res.json({ transactions, total, page, limit });
 });
-var transactions_default = router16;
+var transactions_default = router17;
 
 // src/routes/ashtechpay.ts
-var import_express17 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 var import_node_crypto3 = require("node:crypto");
 
 // src/lib/ashtechpay.ts
@@ -69029,7 +70779,7 @@ async function settleAshtechPayPayment(payment) {
 }
 
 // src/routes/ashtechpay.ts
-var router17 = (0, import_express17.Router)();
+var router18 = (0, import_express18.Router)();
 var REQUEST_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 var MIN_AMOUNT = 50;
 var MAX_AMOUNT = 1e6;
@@ -69513,17 +71263,17 @@ async function collectPayment(req, res, flow) {
     sendPaymentError(res, error40, flow);
   }
 }
-router17.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
+router18.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
   try {
     res.json(await getCountries());
   } catch (error40) {
     sendPaymentError(res, error40, "countries");
   }
 });
-router17.post("/ashtechpay/collect", requireAuth, async (req, res) => {
+router18.post("/ashtechpay/collect", requireAuth, async (req, res) => {
   await collectPayment(req, res, "international");
 });
-router17.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
+router18.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
   await collectPayment(req, res, "vip");
 });
 async function resolveOrderStatus(userId, reference) {
@@ -69594,7 +71344,7 @@ async function resolveOrderStatus(userId, reference) {
     transactionId: pendingDeposit?.externalReference ?? vipPayment?.externalReference ?? reference
   };
 }
-router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
+router18.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
   const reference = Array.isArray(req.params.reference) ? req.params.reference[0] : req.params.reference;
   if (!reference || reference.length > 128) {
     res.status(400).json({ error: "R\xE9f\xE9rence de paiement invalide." });
@@ -69611,13 +71361,13 @@ router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
     sendPaymentError(res, error40, "status_check");
   }
 });
-var ashtechpay_default = router17;
+var ashtechpay_default = router18;
 
 // src/routes/chat.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 var import_promises2 = require("node:fs/promises");
 var import_node_path3 = require("node:path");
-var router18 = (0, import_express18.Router)();
+var router19 = (0, import_express19.Router)();
 async function removeMessageFile(fileUrl) {
   if (!fileUrl?.startsWith("/api/uploads/")) return;
   const filename = fileUrl.slice("/api/uploads/".length);
@@ -69625,7 +71375,7 @@ async function removeMessageFile(fileUrl) {
   await (0, import_promises2.unlink)((0, import_node_path3.join)(UPLOADS_DIR, filename)).catch(() => {
   });
 }
-router18.get("/chat", requireAuth, async (req, res) => {
+router19.get("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const messages = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.userId, userId)).orderBy(desc(chatMessagesTable.createdAt)).limit(100);
@@ -69641,7 +71391,7 @@ router18.get("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors du chargement des messages" });
   }
 });
-router18.post("/chat", requireAuth, async (req, res) => {
+router19.post("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const { content, type = "text", fileUrl } = req.body;
@@ -69674,7 +71424,7 @@ router18.post("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du message" });
   }
 });
-router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
+router19.delete("/chat/:messageId", requireAuth, async (req, res) => {
   try {
     const messageId = Number.parseInt(req.params.messageId, 10);
     if (Number.isNaN(messageId)) {
@@ -69697,7 +71447,7 @@ router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-router18.get("/chat/unread", requireAuth, async (req, res) => {
+router19.get("/chat/unread", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(chatMessagesTable).where(
@@ -69712,7 +71462,7 @@ router18.get("/chat/unread", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
+router19.get("/admin/chat/users", requireAdmin, async (_req, res) => {
   try {
     const rows = await db.selectDistinct({ userId: chatMessagesTable.userId }).from(chatMessagesTable).orderBy(chatMessagesTable.userId);
     const userIds = rows.map((r) => r.userId);
@@ -69748,7 +71498,7 @@ router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router19.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -69768,7 +71518,7 @@ router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router19.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -69800,7 +71550,7 @@ router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi" });
   }
 });
-router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
+router19.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
   try {
     const userId = Number.parseInt(req.params.userId, 10);
     const messageId = Number.parseInt(req.params.messageId, 10);
@@ -69824,29 +71574,30 @@ router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res)
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-var chat_default = router18;
+var chat_default = router19;
 
 // src/routes/index.ts
-var router19 = (0, import_express19.Router)();
-router19.use(health_default);
-router19.use(auth_default);
-router19.use(profile_default);
-router19.use(deposits_default);
-router19.use(withdrawals_default);
-router19.use(coupons_default);
-router19.use(vip_default);
-router19.use(promotions_default);
-router19.use(referrals_default);
-router19.use(referral_point_requests_default);
-router19.use(admin_referral_points_default);
-router19.use(notifications_default);
-router19.use(admin_default);
-router19.use(upload_default);
-router19.use(app_settings_default);
-router19.use(transactions_default);
-router19.use(ashtechpay_default);
-router19.use(chat_default);
-var routes_default = router19;
+var router20 = (0, import_express20.Router)();
+router20.use(health_default);
+router20.use(auth_default);
+router20.use(profile_default);
+router20.use(deposits_default);
+router20.use(withdrawals_default);
+router20.use(coupons_default);
+router20.use(vip_default);
+router20.use(promotions_default);
+router20.use(referrals_default);
+router20.use(referral_point_requests_default);
+router20.use(admin_referral_points_default);
+router20.use(football_default);
+router20.use(notifications_default);
+router20.use(admin_default);
+router20.use(upload_default);
+router20.use(app_settings_default);
+router20.use(transactions_default);
+router20.use(ashtechpay_default);
+router20.use(chat_default);
+var routes_default = router20;
 
 // src/middlewares/maintenance.ts
 var ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
@@ -69884,7 +71635,7 @@ async function maintenanceGate(req, res, next) {
 // src/app.ts
 var import_meta2 = {};
 var _dirname = typeof __dirname !== "undefined" ? __dirname : (0, import_node_path4.dirname)((0, import_node_url2.fileURLToPath)(import_meta2.url));
-var app = (0, import_express20.default)();
+var app = (0, import_express21.default)();
 app.use(
   (0, import_pino_http.default)({
     logger,
@@ -69911,14 +71662,14 @@ app.use(
     // allow all in dev / when not configured
   )
 );
-app.use(import_express20.default.json({ limit: "25mb" }));
-app.use(import_express20.default.urlencoded({ extended: true }));
-app.use("/api/uploads", import_express20.default.static(UPLOADS_DIR));
+app.use(import_express21.default.json({ limit: "25mb" }));
+app.use(import_express21.default.urlencoded({ extended: true }));
+app.use("/api/uploads", import_express21.default.static(UPLOADS_DIR));
 app.use("/api", maintenanceGate, routes_default);
 if (process.env.NODE_ENV === "production") {
   const frontendDist = (0, import_node_path4.join)(_dirname, "../../vitrine/dist");
   app.use(
-    import_express20.default.static(frontendDist, {
+    import_express21.default.static(frontendDist, {
       setHeaders(res, filePath) {
         if (filePath.endsWith("/index.html") || filePath.endsWith("/manifest.json") || filePath.endsWith("/sw.js")) {
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -70012,10 +71763,151 @@ function startAshtechPayReconciliation() {
     );
     return;
   }
-  const timer = setInterval(() => void reconcilePendingPayments(), RECONCILE_INTERVAL_MS);
-  timer.unref();
+  const timer2 = setInterval(() => void reconcilePendingPayments(), RECONCILE_INTERVAL_MS);
+  timer2.unref();
   void reconcilePendingPayments();
   logger.info("Ashtechpay background reconciliation started");
+}
+
+// src/lib/football-sync.ts
+var timer;
+var running2 = false;
+var lastRunAt = 0;
+var lastWarningAt = 0;
+function scoreLabel(match) {
+  const home = match.goals.home;
+  const away = match.goals.away;
+  return home === null || away === null ? "score indisponible" : `${home}\u2013${away}`;
+}
+async function notify(userId, match, type, dedupe, title, message) {
+  const created = await sendFootballNotificationOnce(userId, dedupe, match.id, type, title, message);
+  if (!created) return;
+  const users = await getFootballPushTokens([userId]);
+  void sendPushNotification(users.map((user) => user.pushToken), {
+    title,
+    body: message,
+    data: { type: "football_event", eventType: type, fixtureId: match.id, url: `/matches/${match.id}` }
+  });
+}
+async function notifyForMatch(match) {
+  const previous = await getLiveFixtureSnapshot(match.id);
+  await storeLiveFixtureSnapshot(match);
+  if (!previous) return;
+  const recipients = await getFootballNotificationRecipients(match);
+  if (!recipients.length) return;
+  const fixtureLabel = `${match.home.name} \u2013 ${match.away.name}`;
+  const wasStarted = previous.status.category === "live" || previous.status.category === "halftime";
+  const isStarted = match.status.category === "live" || match.status.category === "halftime";
+  const beforeHome = previous.goals.home;
+  const beforeAway = previous.goals.away;
+  const afterHome = match.goals.home;
+  const afterAway = match.goals.away;
+  const homeScored = beforeHome !== null && afterHome !== null && afterHome > beforeHome;
+  const awayScored = beforeAway !== null && afterAway !== null && afterAway > beforeAway;
+  const matchKey = `fixture:${match.id}`;
+  for (const userId of recipients) {
+    if (!wasStarted && isStarted) {
+      await notify(userId, match, "start", `${matchKey}:start`, "Coup d\u2019envoi", `${fixtureLabel} a commenc\xE9.`);
+    }
+    if (homeScored || awayScored) {
+      await notify(
+        userId,
+        match,
+        "goal",
+        `${matchKey}:goal:${afterHome}-${afterAway}`,
+        "But",
+        `${fixtureLabel} \xB7 ${scoreLabel(match)}${match.status.elapsed === null ? "" : ` \xB7 ${match.status.elapsed}\u2019`}`
+      );
+    }
+    if (match.status.category === "halftime" && previous.status.category !== "halftime") {
+      await notify(userId, match, "halftime", `${matchKey}:halftime`, "Mi-temps", `${fixtureLabel} \xB7 ${scoreLabel(match)}.`);
+    }
+    if (match.status.category === "finished" && previous.status.category !== "finished") {
+      await notify(userId, match, "fulltime", `${matchKey}:fulltime:${match.status.code}`, "Fin du match", `${fixtureLabel} \xB7 ${scoreLabel(match)}.`);
+    }
+  }
+}
+async function notifyForRedCards(matches) {
+  const settings = await getFootballLiveSyncSettings();
+  if (settings.maxEventFixturesPerCycle <= 0) return;
+  const { matches: favorites } = await getFavoriteLiveFixtures(settings.maxEventFixturesPerCycle, matches);
+  for (const match of favorites) {
+    try {
+      const recipients = await getFootballNotificationRecipients(match);
+      if (!recipients.length) continue;
+      const events = await fetchFootballRedCardEvents(match.id);
+      for (const event of events) {
+        const dedupe = `fixture:${match.id}:red:${event.id}`;
+        const player = event.player.name ? ` \xB7 ${event.player.name}` : "";
+        const minute = event.elapsed === null ? "" : ` \xB7 ${event.elapsed}\u2019`;
+        for (const userId of recipients) {
+          await notify(
+            userId,
+            match,
+            "red_card",
+            dedupe,
+            "Carton rouge",
+            `${event.team.name ?? "Une \xE9quipe"}${player}${minute} \xB7 ${match.home.name} \u2013 ${match.away.name}`
+          );
+        }
+      }
+    } catch (error40) {
+      logger.warn({ fixtureId: match.id }, "Could not check football events for a favorite fixture");
+    }
+  }
+}
+async function syncFootball() {
+  if (running2 || !process.env.PG_URL || !process.env.API_FOOTBALL_KEY) return;
+  running2 = true;
+  try {
+    const settings = await getFootballLiveSyncSettings();
+    if (!settings.enabled) return;
+    const now = Date.now();
+    if (now - lastRunAt < settings.intervalSeconds * 1e3) return;
+    lastRunAt = now;
+    const [liveResult, todayResult] = await Promise.allSettled([
+      getFootballMatches("live"),
+      getFootballMatches("today")
+    ]);
+    if (liveResult.status === "rejected" && todayResult.status === "rejected") {
+      throw liveResult.reason;
+    }
+    const indexed = /* @__PURE__ */ new Map();
+    if (liveResult.status === "fulfilled") {
+      for (const match of liveResult.value.data) indexed.set(match.id, match);
+    }
+    if (todayResult.status === "fulfilled") {
+      for (const match of todayResult.value.data) indexed.set(match.id, match);
+    }
+    const matches = [...indexed.values()];
+    for (const match of matches) {
+      try {
+        await notifyForMatch(match);
+      } catch (error40) {
+        logger.warn({ fixtureId: match.id }, "Could not process football score notifications");
+      }
+    }
+    await notifyForRedCards(matches);
+    await cleanupFootballCacheAndErrors();
+  } catch (error40) {
+    const now = Date.now();
+    if (now - lastWarningAt > 6e4) {
+      lastWarningAt = now;
+      logger.warn({ error: error40 }, "Football score sync cycle failed");
+    }
+  } finally {
+    running2 = false;
+  }
+}
+function startFootballSync() {
+  if (timer) return;
+  if (!process.env.PG_URL) {
+    logger.warn("Football score sync is idle because PG_URL is not set");
+  } else if (!process.env.API_FOOTBALL_KEY) {
+    logger.warn("Football score sync is idle because API_FOOTBALL_KEY is not set");
+  }
+  timer = setInterval(() => void syncFootball(), 15e3);
+  void syncFootball();
 }
 
 // src/index.ts
@@ -70031,6 +71923,7 @@ app_default.listen(port, (err) => {
   }
   logger.info({ port }, "Server listening");
   startAshtechPayReconciliation();
+  startFootballSync();
 });
 /*! Bundled license information:
 

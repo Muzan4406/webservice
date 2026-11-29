@@ -42,6 +42,7 @@ export default function DashboardPage() {
     { name: 'Promotions',    path: '/promotions',                           icon: 'promo.png'     },
     { name: 'Parrainage',    path: '/referral',                             icon: 'referral.png'  },
     { name: 'Dépôt avec points', path: '/referral#points-deposit',           icon: 'deposit.png'    },
+    { name: 'Matchs en direct', path: '/matches',                            icon: 'coupon.png'     },
     { name: 'Profil',        path: '/profile',                              icon: 'profile.png'   },
   ];
 
@@ -126,7 +127,7 @@ export default function DashboardPage() {
       {/* Services grid — fills remaining space, no scroll */}
       <div className="flex-1 min-h-0 px-4 pt-4 pb-20 flex flex-col">
         <p className="text-sm font-semibold text-gray-500 mb-3 shrink-0">Services rapides</p>
-        <div className="flex-1 min-h-0 grid grid-cols-2 gap-3" style={{ gridTemplateRows: 'repeat(4, 1fr)' }}>
+        <div className="flex-1 min-h-0 grid grid-cols-2 gap-3" style={{ gridTemplateRows: `repeat(${Math.ceil(services.length / 2)}, minmax(0, 1fr))` }}>
           {services.map((service, index) => (
             <Link key={service.name} href={service.path}>
               <motion.div

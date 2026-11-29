@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'wouter';
-import { Home, FileText, Bell, User, MessageCircle } from 'lucide-react';
+import { Home, FileText, Bell, User, MessageCircle, Goal } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 
 const navItems = [
   { path: '/',              icon: Home,          label: 'Accueil'  },
+  { path: '/matches',       icon: Goal,          label: 'Matchs'   },
   { path: '/coupons',       icon: FileText,       label: 'Coupons'  },
   { path: '/chat',          icon: MessageCircle,  label: 'Support'  },
   { path: '/notifications', icon: Bell,           label: 'Alertes'  },

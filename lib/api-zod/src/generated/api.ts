@@ -1070,7 +1070,7 @@ export const UpdateAdminPointDepositRequestResponse = zod.object({
  */
 export const GetFootballMatchesQueryParams = zod.object({
   "view": zod.enum(['live', 'today', 'yesterday', 'tomorrow', 'calendar']),
-  "date": zod.date().optional()
+  "date": zod.coerce.string().optional()
 })
 
 export const GetFootballMatchesResponse = zod.object({
@@ -1345,17 +1345,12 @@ export const GetFootballLeaguesResponse = zod.object({
  * @summary Get a league table for a season
  */
 
-
-
-export const GetFootballStandingsParams = zod.object({
-  "leagueId": zod.coerce.number().min(1)
-})
-
 export const getFootballStandingsQuerySeasonMin = 1900;
 
 
 
 export const GetFootballStandingsQueryParams = zod.object({
+  "leagueId": zod.coerce.number().min(1),
   "season": zod.coerce.number().min(getFootballStandingsQuerySeasonMin)
 })
 
@@ -1403,7 +1398,8 @@ export const GetFootballFavoritesResponse = zod.object({
 }).and(zod.object({
   "id": zod.number(),
   "createdAt": zod.coerce.date()
-})))
+}))),
+  "notificationsEnabled": zod.boolean()
 })
 
 
@@ -1458,6 +1454,18 @@ export const RemoveFootballFavoriteParams = zod.object({
 export const RemoveFootballFavoriteResponse = zod.object({
   "success": zod.boolean(),
   "message": zod.string().optional()
+})
+
+
+/**
+ * @summary Enable or disable optional football push notifications
+ */
+export const UpdateFootballNotificationPreferenceBody = zod.object({
+  "enabled": zod.boolean()
+})
+
+export const UpdateFootballNotificationPreferenceResponse = zod.object({
+  "notificationsEnabled": zod.boolean()
 })
 
 
@@ -1525,7 +1533,7 @@ export const updateAdminFootballConfigBodyFeaturedLeagueIdsMax = 100;
 
 export const UpdateAdminFootballConfigBody = zod.object({
   "enabled": zod.boolean().optional(),
-  "baseUrl": zod.url().optional(),
+  "baseUrl": zod.string().optional(),
   "timezone": zod.string().optional(),
   "liveRefreshSeconds": zod.number().min(updateAdminFootballConfigBodyLiveRefreshSecondsMin).max(updateAdminFootballConfigBodyLiveRefreshSecondsMax).optional(),
   "upcomingCacheSeconds": zod.number().min(updateAdminFootballConfigBodyUpcomingCacheSecondsMin).max(updateAdminFootballConfigBodyUpcomingCacheSecondsMax).optional(),

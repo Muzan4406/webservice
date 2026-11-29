@@ -7,6 +7,10 @@
 
 export type GetFootballStandingsParams = {
 /**
+ * @minimum 1
+ */
+leagueId: number;
+/**
  * @minimum 1900
  */
 season: number;

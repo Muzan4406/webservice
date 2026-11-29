@@ -925,7 +925,6 @@ paths:
           required: false
           schema:
             type: string
-            format: date
       responses:
         '200':
           description: Fixtures and cache freshness
@@ -1027,14 +1026,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/FootballLeagueListResponse'
 
-  /football/leagues/{leagueId}/standings:
+  /football/standings:
     get:
       operationId: getFootballStandings
       tags: [Football]
       summary: Get a league table for a season
       parameters:
         - name: leagueId
-          in: path
+          in: query
           required: true
           schema:
             type: integer
@@ -1108,6 +1107,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessResponse'
+
+  /football/notifications:
+    patch:
+      operationId: updateFootballNotificationPreference
+      tags: [Football]
+      summary: Enable or disable optional football push notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FootballNotificationPreferenceInput'
+      responses:
+        '200':
+          description: Saved notification preference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FootballNotificationPreferenceResponse'
 
   /admin/football/config:
     get:
@@ -2950,12 +2968,28 @@ components:
 
     FootballFavoritesResponse:
       type: object
-      required: [favorites]
+      required: [favorites, notificationsEnabled]
       properties:
         favorites:
           type: array
           items:
             $ref: '#/components/schemas/FootballFavorite'
+        notificationsEnabled:
+          type: boolean
+
+    FootballNotificationPreferenceInput:
+      type: object
+      required: [enabled]
+      properties:
+        enabled:
+          type: boolean
+
+    FootballNotificationPreferenceResponse:
+      type: object
+      required: [notificationsEnabled]
+      properties:
+        notificationsEnabled:
+          type: boolean
 
     FootballFavoriteResponse:
       type: object
@@ -3054,7 +3088,6 @@ components:
           type: boolean
         baseUrl:
           type: string
-          format: uri
         timezone:
           type: string
         liveRefreshSeconds:

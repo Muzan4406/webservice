@@ -57,7 +57,7 @@ const VIP_BENEFITS = [
   { icon: '⚽', text: 'Jeux virtuels FIFA (accès exclusif VIP)' },
   { icon: '📈', text: 'Coupon montante (gains progressifs)' },
   { icon: '🎁', text: 'Un coupon sûr offert chaque jour' },
-  { icon: '🏆', text: 'Accès aux concours VIP exclusifs' },
+  { icon: '🏆', text: 'Accès aux services réservés aux membres VIP' },
   { icon: '⭐', text: 'Badge Premium visible sur votre profil' },
   { icon: '🎧', text: 'Priorité sur le service client' },
 ];

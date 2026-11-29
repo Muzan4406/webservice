@@ -10,9 +10,9 @@ CREATE TABLE IF NOT EXISTS football_provider_settings (
   live_refresh_seconds integer NOT NULL DEFAULT 45 CHECK (live_refresh_seconds BETWEEN 30 AND 60),
   upcoming_cache_seconds integer NOT NULL DEFAULT 600 CHECK (upcoming_cache_seconds BETWEEN 60 AND 86400),
   finished_cache_hours integer NOT NULL DEFAULT 24 CHECK (finished_cache_hours BETWEEN 1 AND 720),
-  request_limit_per_minute integer NOT NULL DEFAULT 20 CHECK (request_limit_per_minute BETWEEN 1 AND 120),
+  request_limit_per_minute integer NOT NULL DEFAULT 10 CHECK (request_limit_per_minute BETWEEN 1 AND 120),
   request_limit_per_day integer NOT NULL DEFAULT 0 CHECK (request_limit_per_day >= 0),
-  max_event_fixtures_per_cycle integer NOT NULL DEFAULT 5 CHECK (max_event_fixtures_per_cycle BETWEEN 0 AND 30),
+  max_event_fixtures_per_cycle integer NOT NULL DEFAULT 2 CHECK (max_event_fixtures_per_cycle BETWEEN 0 AND 30),
   featured_league_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
   last_provider_check_at timestamp,
   last_provider_status text,
@@ -46,6 +46,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS football_favorites_user_entity_unique
   ON football_favorites (user_id, entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS football_favorites_entity_idx
   ON football_favorites (entity_type, entity_id);
+
+CREATE TABLE IF NOT EXISTS football_user_preferences (
+  user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  push_notifications_enabled boolean NOT NULL DEFAULT false,
+  updated_at timestamp NOT NULL DEFAULT now()
+);
 
 CREATE TABLE IF NOT EXISTS football_notified_events (
   id serial PRIMARY KEY,

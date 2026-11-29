@@ -132,12 +132,13 @@ function pair(value: unknown) {
   return { home: number(source.home), away: number(source.away) };
 }
 
-function statusCategory(code: string): FootballMatchStatus {
+export function classifyFootballStatus(code: string): FootballMatchStatus {
   if (["1H", "2H", "ET", "P", "LIVE", "BT"].includes(code)) return "live";
   if (code === "HT") return "halftime";
   if (["FT", "AET", "PEN"].includes(code)) return "finished";
   if (["PST", "SUSP", "INT", "TBD"].includes(code)) return "delayed";
-  if (code === "CANC") return "cancelled";
+  if (["CANC", "ABD"].includes(code)) return "cancelled";
+  if (["AWD", "WO"].includes(code)) return "finished";
   if (code === "NS") return "upcoming";
   return "unknown";
 }
@@ -160,7 +161,7 @@ export function normalizeMatch(value: unknown): FootballMatch {
     status: {
       code: short,
       label: text(status.long) ?? "Statut inconnu",
-      category: statusCategory(short),
+      category: classifyFootballStatus(short),
       elapsed: number(status.elapsed),
       extra: number(status.extra),
     },
@@ -223,11 +224,15 @@ export function normalizeEvents(payload: unknown): FootballEvent[] {
   });
 }
 
-export function normalizeStatistics(payload: unknown): FootballStatistic[] {
+export function normalizeStatistics(payload: unknown, homeTeamId?: number): FootballStatistic[] {
   const rows = array(record(payload).response);
   if (rows.length < 2) return [];
-  const home = array(record(rows[0]).statistics);
-  const away = array(record(rows[1]).statistics);
+  const homeRow = homeTeamId === undefined
+    ? rows[0]
+    : rows.find((row) => number(record(record(row).team).id) === homeTeamId) ?? rows[0];
+  const awayRow = rows.find((row) => row !== homeRow) ?? rows[1];
+  const home = array(record(homeRow).statistics);
+  const away = array(record(awayRow).statistics);
   const awayValues = new Map(away.map((item) => {
     const stat = record(item);
     return [text(stat.type) ?? "", stat.value];

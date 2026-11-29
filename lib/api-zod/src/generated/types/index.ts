@@ -75,6 +75,8 @@ export * from './footballMatchResponse';
 export * from './footballMatchScore';
 export * from './footballMatchStatus';
 export * from './footballMatchStatusCategory';
+export * from './footballNotificationPreferenceInput';
+export * from './footballNotificationPreferenceResponse';
 export * from './footballProviderCheck';
 export * from './footballScorePair';
 export * from './footballStanding';

@@ -25,6 +25,8 @@ import VipPurchasePage from '@/pages/vip-purchase';
 import PaymentConfirmationPage from '@/pages/payment-confirmation';
 import ChatPage from '@/pages/chat';
 import NotFound from '@/pages/not-found';
+import FootballMatchesPage from '@/pages/football/matches';
+import FootballMatchDetailPage from '@/pages/football/match-detail';
 
 // Admin pages
 import AdminChatPage from '@/pages/admin/chat';
@@ -39,6 +41,7 @@ import AdminReferralPointsPage from '@/pages/admin/referral-points';
 import AdminPointDepositRequestsPage from '@/pages/admin/point-deposit-requests';
 import AdminConfigPage from '@/pages/admin/config';
 import AdminDepositDetailPage from '@/pages/admin/deposit-detail';
+import AdminFootballSettingsPage from '@/pages/football/admin-settings';
 
 // Configure API client
 setBaseUrl(null);
@@ -99,6 +102,12 @@ function Router() {
       <Route path="/chat">
         <ProtectedRoute><ChatPage /></ProtectedRoute>
       </Route>
+      <Route path="/matches">
+        <ProtectedRoute><FootballMatchesPage /></ProtectedRoute>
+      </Route>
+      <Route path="/matches/:fixtureId">
+        <ProtectedRoute><FootballMatchDetailPage /></ProtectedRoute>
+      </Route>
 
       {/* Admin routes */}
       <Route path="/admin">
@@ -136,6 +145,9 @@ function Router() {
       </Route>
       <Route path="/admin/chat">
         <AdminRoute><AdminChatPage /></AdminRoute>
+      </Route>
+      <Route path="/admin/football">
+        <AdminRoute><AdminFootballSettingsPage /></AdminRoute>
       </Route>
 
       <Route component={NotFound} />

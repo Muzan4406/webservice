@@ -8,5 +8,5 @@ import type { GetFootballMatchesView } from './getFootballMatchesView';
 
 export type GetFootballMatchesParams = {
 view: GetFootballMatchesView;
-date?: Date;
+date?: string;
 };

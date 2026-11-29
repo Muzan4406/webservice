@@ -59,6 +59,8 @@ import type {
   FootballLineupsResponse,
   FootballMatchListResponse,
   FootballMatchResponse,
+  FootballNotificationPreferenceInput,
+  FootballNotificationPreferenceResponse,
   FootballProviderCheck,
   FootballStandingsResponse,
   FootballStatisticsResponse,
@@ -3944,8 +3946,7 @@ export function useGetFootballLeagues<TData = Awaited<ReturnType<typeof getFootb
 
 
 
-export const getGetFootballStandingsUrl = (leagueId: number,
-    params: GetFootballStandingsParams,) => {
+export const getGetFootballStandingsUrl = (params: GetFootballStandingsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3957,16 +3958,15 @@ export const getGetFootballStandingsUrl = (leagueId: number,
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/football/leagues/${leagueId}/standings?${stringifiedParams}` : `/api/football/leagues/${leagueId}/standings`
+  return stringifiedParams.length > 0 ? `/api/football/standings?${stringifiedParams}` : `/api/football/standings`
 }
 
 /**
  * @summary Get a league table for a season
  */
-export const getFootballStandings = async (leagueId: number,
-    params: GetFootballStandingsParams, options?: RequestInit): Promise<FootballStandingsResponse> => {
+export const getFootballStandings = async (params: GetFootballStandingsParams, options?: RequestInit): Promise<FootballStandingsResponse> => {
 
-  return customFetch<FootballStandingsResponse>(getGetFootballStandingsUrl(leagueId,params),
+  return customFetch<FootballStandingsResponse>(getGetFootballStandingsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -3979,31 +3979,29 @@ export const getFootballStandings = async (leagueId: number,
 
 
 
-export const getGetFootballStandingsQueryKey = (leagueId: number,
-    params?: GetFootballStandingsParams,) => {
+export const getGetFootballStandingsQueryKey = (params?: GetFootballStandingsParams,) => {
     return [
-    `/api/football/leagues/${leagueId}/standings`, ...(params ? [params] : [])
+    `/api/football/standings`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetFootballStandingsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballStandings>>, TError = ErrorType<unknown>>(leagueId: number,
-    params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
+export const getGetFootballStandingsQueryOptions = <TData = Awaited<ReturnType<typeof getFootballStandings>>, TError = ErrorType<unknown>>(params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetFootballStandingsQueryKey(leagueId,params);
+  const queryKey =  queryOptions?.queryKey ?? getGetFootballStandingsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballStandings>>> = ({ signal }) => getFootballStandings(leagueId,params, { signal });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFootballStandings>>> = ({ signal }) => getFootballStandings(params, { signal });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: leagueId !== null && leagueId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData> & { queryKey: QueryKey }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData> & { queryKey: QueryKey }
 }
 
 export type GetFootballStandingsQueryResult = NonNullable<Awaited<ReturnType<typeof getFootballStandings>>>
@@ -4015,12 +4013,11 @@ export type GetFootballStandingsQueryError = ErrorType<unknown>
  */
 
 export function useGetFootballStandings<TData = Awaited<ReturnType<typeof getFootballStandings>>, TError = ErrorType<unknown>>(
- leagueId: number,
-    params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
+ params: GetFootballStandingsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFootballStandings>>, TError, TData>, }
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetFootballStandingsQueryOptions(leagueId,params,options)
+  const queryOptions = getGetFootballStandingsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -4252,6 +4249,77 @@ export const useRemoveFootballFavorite = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRemoveFootballFavoriteMutationOptions(options));
+    }
+
+export const getUpdateFootballNotificationPreferenceUrl = () => {
+
+
+
+
+  return `/api/football/notifications`
+}
+
+/**
+ * @summary Enable or disable optional football push notifications
+ */
+export const updateFootballNotificationPreference = async (footballNotificationPreferenceInput: FootballNotificationPreferenceInput, options?: RequestInit): Promise<FootballNotificationPreferenceResponse> => {
+
+  return customFetch<FootballNotificationPreferenceResponse>(getUpdateFootballNotificationPreferenceUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(footballNotificationPreferenceInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateFootballNotificationPreferenceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFootballNotificationPreference>>, TError,{data: BodyType<FootballNotificationPreferenceInput>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateFootballNotificationPreference>>, TError,{data: BodyType<FootballNotificationPreferenceInput>}, TContext> => {
+
+const mutationKey = ['updateFootballNotificationPreference'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFootballNotificationPreference>>, {data: BodyType<FootballNotificationPreferenceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateFootballNotificationPreference(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFootballNotificationPreferenceMutationResult = NonNullable<Awaited<ReturnType<typeof updateFootballNotificationPreference>>>
+    export type UpdateFootballNotificationPreferenceMutationBody = BodyType<FootballNotificationPreferenceInput>
+    export type UpdateFootballNotificationPreferenceMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Enable or disable optional football push notifications
+ */
+export const useUpdateFootballNotificationPreference = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFootballNotificationPreference>>, TError,{data: BodyType<FootballNotificationPreferenceInput>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateFootballNotificationPreference>>,
+        TError,
+        {data: BodyType<FootballNotificationPreferenceInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateFootballNotificationPreferenceMutationOptions(options));
     }
 
 export const getGetAdminFootballConfigUrl = () => {

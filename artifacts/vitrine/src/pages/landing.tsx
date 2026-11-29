@@ -67,9 +67,9 @@ const features = [
   },
   {
     icon: Users,
-    title: 'Promotions, concours & parrainage',
+    title: 'Scores en direct & parrainage',
     description:
-      'Profite des offres, participe aux concours et invite tes proches avec ton lien de parrainage.',
+      'Suis les rencontres de football et invite tes proches avec ton lien de parrainage.',
     accent: 'from-orange-300/20 to-orange-400/5',
     iconColor: 'text-orange-300',
   },
@@ -89,7 +89,7 @@ const steps = [
   {
     number: '03',
     title: 'Profite de tous les services',
-    description: 'Coupons gratuits, VIP, Montante, retrait 1xBet, promotions, concours et parrainage.',
+    description: 'Coupons gratuits, VIP, Montante, retrait 1xBet, scores en direct, promotions et parrainage.',
   },
 ];
 

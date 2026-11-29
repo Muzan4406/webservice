@@ -6,6 +6,7 @@ import {
   footballDataCacheTable,
   footballFavoritesTable,
   footballNotifiedEventsTable,
+  footballUserPreferencesTable,
   footballProviderSettingsTable,
   footballSyncFixturesTable,
   notificationsTable,
@@ -106,14 +107,18 @@ async function ensureSettings() {
 }
 
 function configuredDailyBudget(settings: Settings): number {
-  if (settings.requestLimitPerDay > 0) return settings.requestLimitPerDay;
   const providerLimit = settings.providerQuotaLimit;
-  return providerLimit && providerLimit > 0 ? Math.max(1, Math.floor(providerLimit * 0.85)) : 80;
+  const providerCap = providerLimit && providerLimit > 0 ? Math.max(1, Math.floor(providerLimit * 0.85)) : null;
+  if (settings.requestLimitPerDay > 0) {
+    return providerCap ? Math.min(settings.requestLimitPerDay, providerCap) : settings.requestLimitPerDay;
+  }
+  return providerCap ?? 80;
 }
 
 function liveTtlSeconds(settings: Settings): number {
   const dailyBudget = configuredDailyBudget(settings);
-  const dailyShareSeconds = Math.ceil(86_400 / dailyBudget);
+  const worstCaseRequestsPerCycle = 2 + settings.maxEventFixturesPerCycle;
+  const dailyShareSeconds = Math.ceil(86_400 * worstCaseRequestsPerCycle / dailyBudget);
   return Math.max(settings.liveRefreshSeconds, dailyShareSeconds);
 }
 
@@ -154,6 +159,24 @@ async function recordUsage(
   });
 }
 
+async function reserveRequestSlot(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  route: string,
+  settings: Settings,
+): Promise<boolean> {
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
+  const [usage] = await tx.select({
+    requests: sql<number>`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
+  }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
+  const localRequests = Number(usage?.requests ?? 0);
+  const providerUsage = settings.providerQuotaCurrent ?? 0;
+  const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
+  const localBudget = Math.max(0, configuredDailyBudget(settings) - providerRequestsUsedOutsideApp);
+  if (localRequests >= localBudget) return false;
+  await recordUsage(tx, route, 0, null, null, false);
+  return true;
+}
+
 function providerStatus(payload: unknown) {
   const envelope = payload && typeof payload === "object" ? payload as ProviderEnvelope : {};
   const response = envelope.response && typeof envelope.response === "object"
@@ -173,28 +196,27 @@ function providerStatus(payload: unknown) {
 }
 
 async function makeProviderRequest(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   path: string,
   params: Record<string, string | number | undefined>,
   settings: Settings,
-): Promise<unknown> {
+): Promise<{ payload: unknown } | { error: FootballServiceError }> {
   if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
-    throw new FootballServiceError(
+    return { error: new FootballServiceError(
       "La limite de requêtes par minute est atteinte. Réessayez après quelques instants.",
       429,
       "local_rate_limit",
-    );
+    ) };
   }
-
-  const [usage] = await db.select({
-    requests: sql<number>`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
-  }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
-  const dailyBudget = configuredDailyBudget(settings);
-  if (Number(usage?.requests ?? 0) >= dailyBudget) {
-    throw new FootballServiceError(
+  if (!process.env.API_FOOTBALL_KEY) {
+    return { error: new FootballServiceError("La clé API-Football n'est pas configurée sur ce serveur.", 503, "missing_api_key") };
+  }
+  if (!await reserveRequestSlot(tx, path, settings)) {
+    return { error: new FootballServiceError(
       "Le quota journalier configuré est atteint. Consultez la configuration des scores.",
       429,
       "daily_budget_exhausted",
-    );
+    ) };
   }
 
   try {
@@ -205,49 +227,50 @@ async function makeProviderRequest(
     const status = providerStatus(result.payload);
     const quotaCurrent = result.quotaCurrent ?? status.quotaCurrent;
     const quotaLimit = result.quotaLimit ?? status.quotaLimit;
-    await db.transaction(async (tx) => {
-      await recordUsage(tx, path, result.statusCode, quotaCurrent, quotaLimit, false);
-      if (quotaLimit !== null || quotaCurrent !== null) {
-        await tx.update(footballProviderSettingsTable).set({
-          providerQuotaCurrent: quotaCurrent,
-          providerQuotaLimit: quotaLimit,
-          lastSuccessAt: new Date(),
-          lastError: null,
-          lastErrorAt: null,
-          updatedAt: new Date(),
-        }).where(eq(footballProviderSettingsTable.id, 1));
-      } else {
-        await tx.update(footballProviderSettingsTable).set({
-          lastSuccessAt: new Date(),
-          lastError: null,
-          lastErrorAt: null,
-          updatedAt: new Date(),
-        }).where(eq(footballProviderSettingsTable.id, 1));
-      }
-    });
-    return result.payload;
+    await tx.update(footballApiUsageTable).set({
+      providerQuotaCurrent: quotaCurrent,
+      providerQuotaLimit: quotaLimit,
+      lastStatusCode: result.statusCode,
+      lastRequestAt: new Date(),
+    }).where(and(
+      eq(footballApiUsageTable.day, utcDay()),
+      eq(footballApiUsageTable.route, path),
+    ));
+    await tx.update(footballProviderSettingsTable).set({
+      providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
+      providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
+      lastSuccessAt: new Date(),
+      lastError: null,
+      lastErrorAt: null,
+      lastProviderStatus: "connected",
+      updatedAt: new Date(),
+    }).where(eq(footballProviderSettingsTable.id, 1));
+    return { payload: result.payload };
   } catch (error) {
     const mapped = mapError(error);
     if (mapped.code !== "local_rate_limit" && mapped.code !== "daily_budget_exhausted") {
-      await db.transaction(async (tx) => {
-        if (mapped.code !== "missing_api_key" && mapped.code !== "invalid_base_url") {
-          await recordUsage(tx, path, mapped.statusCode, null, null, true);
-        }
-        await tx.insert(footballApiErrorsTable).values({
-          route: path,
-          statusCode: mapped.statusCode,
-          message: mapped.message.slice(0, 400),
-        });
-        await tx.update(footballProviderSettingsTable).set({
-          lastError: mapped.message.slice(0, 400),
-          lastErrorAt: new Date(),
-          lastProviderStatus: mapped.code,
-          updatedAt: new Date(),
-        }).where(eq(footballProviderSettingsTable.id, 1));
+      await tx.update(footballApiUsageTable).set({
+        errorCount: sql`${footballApiUsageTable.errorCount} + 1`,
+        lastStatusCode: mapped.statusCode,
+        lastRequestAt: new Date(),
+      }).where(and(
+        eq(footballApiUsageTable.day, utcDay()),
+        eq(footballApiUsageTable.route, path),
+      ));
+      await tx.insert(footballApiErrorsTable).values({
+        route: path,
+        statusCode: mapped.statusCode,
+        message: mapped.message.slice(0, 400),
       });
+      await tx.update(footballProviderSettingsTable).set({
+        lastError: mapped.message.slice(0, 400),
+        lastErrorAt: new Date(),
+        lastProviderStatus: mapped.code,
+        updatedAt: new Date(),
+      }).where(eq(footballProviderSettingsTable.id, 1));
       logger.warn({ route: path, statusCode: mapped.statusCode, code: mapped.code }, "Football provider request failed");
     }
-    throw mapped;
+    return { error: mapped };
   }
 }
 
@@ -281,7 +304,9 @@ async function fetchCached<T>(
           .limit(1);
         if (fresh) return { payload: fresh.payload as T, fetchedAt: fresh.fetchedAt, stale: false };
 
-        const payload = await makeProviderRequest(path, params, settings) as T;
+        const request = await makeProviderRequest(tx, path, params, settings);
+        if ("error" in request) return { error: request.error };
+        const payload = request.payload as T;
         const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload);
         const fetchedAt = new Date();
         const expiresAt = new Date(fetchedAt.getTime() + Math.max(1, seconds) * 1000);
@@ -297,6 +322,7 @@ async function fetchCached<T>(
         });
         return { payload, fetchedAt, stale: false };
       });
+      if ("error" in result) throw result.error;
       return { data: result.payload, updatedAt: result.fetchedAt.toISOString(), isStale: result.stale };
     } catch (error) {
       if (existing) {
@@ -328,13 +354,15 @@ export async function getFootballMatches(view: FootballView, date?: string) {
   const params = view === "live"
     ? { live: "all", timezone: settings.timezone }
     : { date: matchDate, timezone: settings.timezone };
-  const ttl = view === "live"
+  const ttl = view === "live" || view === "today"
     ? liveTtlSeconds(settings)
     : settings.upcomingCacheSeconds;
   const result = await fetchCached<ProviderEnvelope>(path, params, "fixtures", ttl);
+  const featured = new Set(settings.featuredLeagueIds);
   const matches = normalizeMatches(result.data).sort((a, b) => {
     const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
-    return liveDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
+    const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
+    return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
   });
   return { data: matches, updatedAt: result.updatedAt, isStale: result.isStale };
 }
@@ -374,14 +402,19 @@ export async function getFootballEvents(fixtureId: number) {
 
 export async function getFootballStatistics(fixtureId: number) {
   const settings = await ensureSettings();
-  const live = await getFixtureLiveState(fixtureId);
+  const match = await getFootballMatch(fixtureId);
+  const live = match.data?.status.category === "live" || match.data?.status.category === "halftime";
   const cached = await fetchCached<ProviderEnvelope>(
     "/fixtures/statistics",
     { fixture: fixtureId },
     "statistics",
     live ? liveTtlSeconds(settings) : settings.finishedCacheHours * 3600,
   );
-  return { data: normalizeStatistics(cached.data), updatedAt: cached.updatedAt, isStale: cached.isStale };
+  return {
+    data: normalizeStatistics(cached.data, match.data?.home.id),
+    updatedAt: cached.updatedAt,
+    isStale: cached.isStale,
+  };
 }
 
 export async function getFootballLineups(fixtureId: number) {
@@ -537,7 +570,16 @@ export async function updateFootballSettings(patch: Partial<{
   } catch {
     throw new FootballServiceError("L'URL de l'API est invalide.", 400, "invalid_base_url");
   }
-  if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "v3.football.api-sports.io") {
+  if (
+    parsedUrl.protocol !== "https:" ||
+    parsedUrl.hostname !== "v3.football.api-sports.io" ||
+    parsedUrl.port ||
+    parsedUrl.username ||
+    parsedUrl.password ||
+    parsedUrl.search ||
+    parsedUrl.hash ||
+    !["", "/"].includes(parsedUrl.pathname)
+  ) {
     throw new FootballServiceError("Seul l'hôte HTTPS officiel API-Football est autorisé pour ce fournisseur.", 400, "invalid_base_url");
   }
   const timeZone = patch.timezone ?? settings.timezone;
@@ -553,7 +595,7 @@ export async function updateFootballSettings(patch: Partial<{
 
   const update = {
     ...patch,
-    baseUrl,
+    baseUrl: parsedUrl.origin,
     timezone: timeZone,
     updatedAt: new Date(),
   };
@@ -572,7 +614,23 @@ export async function getFootballUserFavorites(userId: number) {
   }).from(footballFavoritesTable)
     .where(eq(footballFavoritesTable.userId, userId))
     .orderBy(asc(footballFavoritesTable.entityType), asc(footballFavoritesTable.displayName));
-  return rows;
+  const [preferences] = await db.select({
+    pushNotificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled,
+  }).from(footballUserPreferencesTable)
+    .where(eq(footballUserPreferencesTable.userId, userId)).limit(1);
+  return { favorites: rows, notificationsEnabled: preferences?.pushNotificationsEnabled ?? false };
+}
+
+export async function updateFootballNotificationPreference(userId: number, enabled: boolean) {
+  const [preference] = await db.insert(footballUserPreferencesTable).values({
+    userId,
+    pushNotificationsEnabled: enabled,
+    updatedAt: new Date(),
+  }).onConflictDoUpdate({
+    target: footballUserPreferencesTable.userId,
+    set: { pushNotificationsEnabled: enabled, updatedAt: new Date() },
+  }).returning({ notificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled });
+  return preference;
 }
 
 export async function saveFootballFavorite(
@@ -633,9 +691,12 @@ export async function cleanupFootballCacheAndErrors() {
   if (now - lastCacheCleanupAt < 24 * 60 * 60 * 1000) return;
   lastCacheCleanupAt = now;
   const olderThan = new Date(now - 2 * 24 * 60 * 60 * 1000);
+  const notifiedRetention = new Date(now - 90 * 24 * 60 * 60 * 1000);
   await Promise.all([
     db.delete(footballDataCacheTable).where(sql`${footballDataCacheTable.expiresAt} < ${olderThan}`),
     db.delete(footballApiErrorsTable).where(sql`${footballApiErrorsTable.createdAt} < ${olderThan}`),
+    db.delete(footballSyncFixturesTable).where(sql`${footballSyncFixturesTable.updatedAt} < ${olderThan}`),
+    db.delete(footballNotifiedEventsTable).where(sql`${footballNotifiedEventsTable.createdAt} < ${notifiedRetention}`),
   ]);
 }
 
@@ -647,7 +708,7 @@ export async function refreshLiveFixtures() {
   return result;
 }
 
-export async function getLiveSyncSettings() {
+export async function getFootballLiveSyncSettings() {
   const settings = await ensureSettings();
   return {
     enabled: settings.enabled,
@@ -656,9 +717,8 @@ export async function getLiveSyncSettings() {
   };
 }
 
-export async function getFavoriteLiveFixtures(limit: number) {
-  const result = await getFootballMatches("live");
-  const matches = result.data.filter((match) =>
+export async function getFavoriteLiveFixtures(limit: number, currentMatches?: FootballMatch[]) {
+  const matches = (currentMatches ?? (await getFootballMatches("live")).data).filter((match) =>
     match.status.category === "live" || match.status.category === "halftime",
   );
   const favorites = await getFootballFavoriteMatches(matches);
@@ -748,11 +808,16 @@ export async function getFootballNotificationRecipients(match: FootballMatch) {
     userId: footballFavoritesTable.userId,
     entityType: footballFavoritesTable.entityType,
     entityId: footballFavoritesTable.entityId,
-  }).from(footballFavoritesTable).where(or(
-    and(eq(footballFavoritesTable.entityType, "fixture"), eq(footballFavoritesTable.entityId, match.id)),
-    and(eq(footballFavoritesTable.entityType, "league"), eq(footballFavoritesTable.entityId, match.league.id)),
-    and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, [match.home.id, match.away.id])),
-  ));
+  }).from(footballFavoritesTable)
+    .innerJoin(footballUserPreferencesTable, eq(footballFavoritesTable.userId, footballUserPreferencesTable.userId))
+    .where(and(
+      eq(footballUserPreferencesTable.pushNotificationsEnabled, true),
+      or(
+        and(eq(footballFavoritesTable.entityType, "fixture"), eq(footballFavoritesTable.entityId, match.id)),
+        and(eq(footballFavoritesTable.entityType, "league"), eq(footballFavoritesTable.entityId, match.league.id)),
+        and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, [match.home.id, match.away.id])),
+      ),
+    ));
   return [...new Set(rows.map((row) => row.userId))];
 }
 

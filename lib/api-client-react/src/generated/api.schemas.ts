@@ -922,6 +922,15 @@ export type FootballFavorite = FootballFavoriteInput & {
 
 export interface FootballFavoritesResponse {
   favorites: FootballFavorite[];
+  notificationsEnabled: boolean;
+}
+
+export interface FootballNotificationPreferenceInput {
+  enabled: boolean;
+}
+
+export interface FootballNotificationPreferenceResponse {
+  notificationsEnabled: boolean;
 }
 
 export interface FootballFavoriteResponse {
@@ -1149,6 +1158,10 @@ export const GetFootballMatchesView = {
 } as const;
 
 export type GetFootballStandingsParams = {
+/**
+ * @minimum 1
+ */
+leagueId: number;
 /**
  * @minimum 1900
  */

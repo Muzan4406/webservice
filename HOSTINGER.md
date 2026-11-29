@@ -42,6 +42,7 @@ hPanel → **Node.js** → **Environment Variables** :
 |-----|--------|
 | `NODE_ENV` | `production` |
 | `PG_URL` | votre connection string PostgreSQL |
+| `API_FOOTBALL_KEY` | *(optionnel, requis pour activer les matchs en direct)* |
 | `TELEGRAM_BOT_TOKEN` | *(optionnel)* |
 | `TELEGRAM_CHAT_ID` | *(optionnel)* |
 
