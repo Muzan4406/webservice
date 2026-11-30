@@ -16,6 +16,13 @@ const initialForm: ConfigForm = {
   requestLimitPerDay: 0, maxEventFixturesPerCycle: 2, featuredLeagueIds: [],
 };
 const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const durationLabel = (seconds: number) => {
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.ceil(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return hours ? `${hours} h${remainingMinutes ? ` ${remainingMinutes} min` : ''}` : `${minutes} min`;
+};
 
 export default function AdminFootballSettingsPage() {
   const client = useQueryClient();
@@ -63,11 +70,12 @@ export default function AdminFootballSettingsPage() {
   return <FootballShell eyebrow="ADMINISTRATION · FOOTBALL" title="Configuration football" subtitle="Pilotez le fournisseur, le cache et le budget des données en direct. La clé d’accès reste côté serveur et n’est jamais affichée ici." showBottomNav={false}>
     {configQuery.isLoading ? <SkeletonRows count={4} /> : configQuery.isError ? <div className="space-y-3"><Notice tone="error">Impossible de charger la configuration football.</Notice><button type="button" onClick={() => configQuery.refetch()} className="rounded-xl bg-[#112b4d] px-4 py-2.5 text-xs font-bold text-white">Réessayer</button></div> : config && <>
       {config.providerQuotaBlockedUntil && <div className="mb-4"><Notice tone={Date.parse(config.providerQuotaBlockedUntil) > Date.now() ? 'warning' : 'neutral'}>{Date.parse(config.providerQuotaBlockedUntil) > Date.now() ? 'Les requêtes fournisseur sont en pause jusqu’au ' : 'Dernière mise en pause du fournisseur : '}{dateLabel(config.providerQuotaBlockedUntil)}{Date.parse(config.providerQuotaBlockedUntil) > Date.now() ? '. Les données disponibles en cache restent consultables.' : '.'}</Notice></div>}
+      {config.providerNextRequestAt && Date.parse(config.providerNextRequestAt) > Date.now() && <div className="mb-4"><Notice>Pour répartir le quota, la prochaine requête fournisseur est prévue à {dateLabel(config.providerNextRequestAt)}. Les données en cache restent accessibles.</Notice></div>}
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric icon={Server} label="Fournisseur" value={config.provider || 'Non défini'} detail={config.lastProviderStatus || 'État inconnu'} />
         <Metric icon={Activity} label="Requêtes aujourd’hui" value={String(config.requestsToday)} detail={`${config.errorsToday} erreur${config.errorsToday === 1 ? '' : 's'}`} />
         <Metric icon={Database} label="Entrées en cache" value={String(config.cacheEntries)} detail={`Budget journalier : ${config.dailyBudget || '—'}`} />
-        <Metric icon={Gauge} label="Actualisation effective" value={`${config.effectiveLiveRefreshSeconds}s`} detail={`Demandée : ${config.liveRefreshSeconds}s`} />
+        <Metric icon={Gauge} label="Intervalle du cycle live" value={durationLabel(config.effectiveLiveRefreshSeconds)} detail={`Demandé : ${config.liveRefreshSeconds}s`} />
       </section>
       <section className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(270px,.65fr)]">
         <div className="space-y-4">
@@ -81,7 +89,7 @@ export default function AdminFootballSettingsPage() {
             </div>
             {config.lastError && <div className="mt-3 flex gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11px] leading-5 text-rose-800"><AlertTriangle size={15} className="mt-0.5 shrink-0" /><div><strong>Dernier incident</strong><p>{config.lastError}</p><span className="text-rose-700/70">{dateLabel(config.lastErrorAt)}</span></div></div>}
             {checkProvider.isError && <div className="mt-3"><Notice tone="error">Le test de connexion a échoué. Consultez l’historique des erreurs pour les détails sûrs.</Notice></div>}
-            {checkProvider.isSuccess && <div className="mt-3"><Notice>Test de connexion terminé. Le statut du fournisseur a été actualisé.</Notice></div>}
+            {checkProvider.isSuccess && <div className="mt-3"><Notice tone={checkProvider.data.connected ? 'neutral' : 'warning'}>{checkProvider.data.connected ? 'Connexion au fournisseur confirmée.' : checkProvider.data.error || 'La vérification a été différée pour préserver le quota.'}</Notice></div>}
             <Field label="URL du fournisseur" hint="Adresse de base uniquement. La clé n’est pas saisie sur cette page."><input value={form.baseUrl} onChange={e => set('baseUrl', e.target.value)} placeholder="URL configurée par l’administrateur" className={inputClass} /></Field>
             <Field label="Fuseau horaire" hint="Fuseau utilisé pour les dates des rencontres."><input value={form.timezone} onChange={e => set('timezone', e.target.value)} placeholder="Africa/Lome" className={inputClass} /></Field>
           </Panel>
@@ -97,7 +105,7 @@ export default function AdminFootballSettingsPage() {
           <Panel title="Limites de requêtes" icon={Gauge}>
             <div className="grid gap-3 sm:grid-cols-2">
               <NumberField label="Maximum par minute" min={1} max={120} value={form.requestLimitPerMinute} onChange={value => setNumber('requestLimitPerMinute', value)} />
-              <NumberField label="Maximum par jour" min={0} max={1000000} value={form.requestLimitPerDay} onChange={value => setNumber('requestLimitPerDay', value)} hint="0 = quota fournisseur avec limite locale prudente" />
+              <NumberField label="Maximum par jour" min={0} max={1000000} value={form.requestLimitPerDay} onChange={value => setNumber('requestLimitPerDay', value)} hint="0 = automatique : 70 % du quota annoncé, ou 40 appels/jour si inconnu. La cadence est répartie sur 24 h." />
             </div>
             <div className="mt-4 border-t border-[#edf2f7] pt-3">
               <div className="flex items-center justify-between text-[11px]"><span className="font-bold text-[#526a85]">Utilisation déclarée aujourd’hui</span><span className="font-extrabold tabular-nums text-[#2c4f76]">{config.requestsToday} / {config.requestLimitPerDay || config.dailyBudget || '—'}</span></div>

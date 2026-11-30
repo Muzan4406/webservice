@@ -3280,7 +3280,7 @@ components:
 
     AdminFootballConfig:
       type: object
-      required: [enabled, provider, baseUrl, timezone, liveRefreshSeconds, effectiveLiveRefreshSeconds, upcomingCacheSeconds, finishedCacheHours, requestLimitPerMinute, requestLimitPerDay, maxEventFixturesPerCycle, featuredLeagueIds, keyConfigured, lastProviderStatus, providerQuotaCurrent, providerQuotaLimit, providerQuotaBlockedUntil, lastSuccessAt, lastError, lastErrorAt, requestsToday, errorsToday, dailyBudget, cacheEntries, errors]
+      required: [enabled, provider, baseUrl, timezone, liveRefreshSeconds, effectiveLiveRefreshSeconds, upcomingCacheSeconds, finishedCacheHours, requestLimitPerMinute, requestLimitPerDay, maxEventFixturesPerCycle, featuredLeagueIds, keyConfigured, lastProviderStatus, providerQuotaCurrent, providerQuotaLimit, providerQuotaBlockedUntil, providerNextRequestAt, lastSuccessAt, lastError, lastErrorAt, requestsToday, errorsToday, dailyBudget, cacheEntries, errors]
       properties:
         enabled:
           type: boolean
@@ -3324,6 +3324,10 @@ components:
           type: integer
           nullable: true
         providerQuotaBlockedUntil:
+          type: string
+          format: date-time
+          nullable: true
+        providerNextRequestAt:
           type: string
           format: date-time
           nullable: true

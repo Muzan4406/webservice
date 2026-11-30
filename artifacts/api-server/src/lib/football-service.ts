@@ -14,6 +14,11 @@ import {
 } from "@workspace/db";
 import { FootballProviderError, requestApiFootball } from "./football-provider.js";
 import {
+  getConfiguredFootballDailyBudget,
+  getFootballLiveRefreshSeconds,
+  reserveFootballQuotaToken,
+} from "./football-quota.js";
+import {
   normalizeEvents,
   normalizeLeagues,
   normalizeLineups,
@@ -39,7 +44,6 @@ type Settings = typeof footballProviderSettingsTable.$inferSelect;
 
 const inFlight = new Map<string, Promise<CachedResult<unknown>>>();
 const recentRequests: number[] = [];
-const statusCacheKey = "football-provider-status";
 let lastCacheCleanupAt = 0;
 
 // Curated fallback for a fresh installation. Admin-selected competitions
@@ -134,19 +138,15 @@ async function ensureSettings() {
 }
 
 function configuredDailyBudget(settings: Settings): number {
-  const providerLimit = settings.providerQuotaLimit;
-  const providerCap = providerLimit && providerLimit > 0 ? Math.max(1, Math.floor(providerLimit * 0.85)) : null;
-  if (settings.requestLimitPerDay > 0) {
-    return providerCap ? Math.min(settings.requestLimitPerDay, providerCap) : settings.requestLimitPerDay;
-  }
-  return providerCap ?? 80;
+  return getConfiguredFootballDailyBudget(settings.providerQuotaLimit, settings.requestLimitPerDay);
 }
 
 function liveTtlSeconds(settings: Settings): number {
-  const dailyBudget = configuredDailyBudget(settings);
-  const worstCaseRequestsPerCycle = 2 + settings.maxEventFixturesPerCycle;
-  const dailyShareSeconds = Math.ceil(86_400 * worstCaseRequestsPerCycle / dailyBudget);
-  return Math.max(settings.liveRefreshSeconds, dailyShareSeconds);
+  return getFootballLiveRefreshSeconds(
+    configuredDailyBudget(settings),
+    settings.maxEventFixturesPerCycle,
+    settings.liveRefreshSeconds,
+  );
 }
 
 function mapError(error: unknown): FootballServiceError {
@@ -190,32 +190,94 @@ async function reserveRequestSlot(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   route: string,
   settings: Settings,
-): Promise<boolean> {
+): Promise<{ allowed: true } | { allowed: false; error: FootballServiceError }> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
+  const [latestSettings] = await tx.select().from(footballProviderSettingsTable)
+    .where(eq(footballProviderSettingsTable.id, 1)).limit(1);
+  const currentSettings = latestSettings ?? settings;
+  const now = new Date();
+  if (currentSettings.providerQuotaBlockedUntil && currentSettings.providerQuotaBlockedUntil > now) {
+    return {
+      allowed: false,
+      error: new FootballServiceError(
+        "Le quota fournisseur est en pause jusqu’à son prochain renouvellement.",
+        429,
+        "provider_quota_paused",
+      ),
+    };
+  }
+  if (currentSettings.providerNextRequestAt && currentSettings.providerNextRequestAt > now) {
+    return {
+      allowed: false,
+      error: new FootballServiceError(
+        "La prochaine requête football sera autorisée à l’heure prévue.",
+        429,
+        "local_request_pacing",
+      ),
+    };
+  }
   const [usage] = await tx.select({
     requests: sql<number>`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
     providerQuotaCurrent: sql<number | null>`max(${footballApiUsageTable.providerQuotaCurrent})`,
   }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
   const localRequests = Number(usage?.requests ?? 0);
   const providerUsage = Number(usage?.providerQuotaCurrent ?? 0);
-  if (settings.providerQuotaLimit && providerUsage >= settings.providerQuotaLimit) {
+  if (currentSettings.providerQuotaLimit && providerUsage >= currentSettings.providerQuotaLimit) {
     await tx.update(footballProviderSettingsTable).set({
-      providerQuotaBlockedUntil: nextUtcDayStart(),
+      providerQuotaBlockedUntil: nextProviderQuotaWindow(now),
+      providerNextRequestAt: null,
+      providerQuotaTokens: 0,
+      providerQuotaTokensUpdatedAt: now,
       updatedAt: new Date(),
     }).where(eq(footballProviderSettingsTable.id, 1));
-    return false;
+    return {
+      allowed: false,
+      error: new FootballServiceError(
+        "Le quota journalier API-Football est atteint. Les requêtes reprendront après la pause de 24 heures.",
+        429,
+        "provider_quota_paused",
+      ),
+    };
   }
   const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
-  const localBudget = Math.max(0, configuredDailyBudget(settings) - providerRequestsUsedOutsideApp);
+  const localBudget = Math.max(0, configuredDailyBudget(currentSettings) - providerRequestsUsedOutsideApp);
   if (localRequests >= localBudget) {
     await tx.update(footballProviderSettingsTable).set({
       providerQuotaBlockedUntil: nextUtcDayStart(),
+      providerNextRequestAt: null,
       updatedAt: new Date(),
     }).where(eq(footballProviderSettingsTable.id, 1));
-    return false;
+    return {
+      allowed: false,
+      error: new FootballServiceError(
+        "Le budget journalier local est réparti sur toute la journée et sera renouvelé à minuit UTC.",
+        429,
+        "daily_budget_exhausted",
+      ),
+    };
+  }
+  const pacing = reserveFootballQuotaToken({
+    tokens: Number(currentSettings.providerQuotaTokens ?? 0),
+    updatedAt: currentSettings.providerQuotaTokensUpdatedAt,
+  }, localBudget, now);
+  await tx.update(footballProviderSettingsTable).set({
+    providerQuotaTokens: pacing.tokens,
+    providerQuotaTokensUpdatedAt: pacing.updatedAt,
+    providerNextRequestAt: pacing.nextRequestAt,
+    updatedAt: now,
+  }).where(eq(footballProviderSettingsTable.id, 1));
+  if (!pacing.allowed) {
+    return {
+      allowed: false,
+      error: new FootballServiceError(
+        "Le budget football est réparti sur 24 heures; les nouvelles données seront actualisées au prochain créneau.",
+        429,
+        "local_request_pacing",
+      ),
+    };
   }
   await recordUsage(tx, route, 0, null, null, false);
-  return true;
+  return { allowed: true };
 }
 
 function providerStatus(payload: unknown) {
@@ -249,6 +311,13 @@ async function makeProviderRequest(
       "provider_quota_paused",
     ) };
   }
+  if (settings.providerNextRequestAt && settings.providerNextRequestAt > new Date()) {
+    return { error: new FootballServiceError(
+      "La prochaine requête football sera autorisée à l’heure prévue.",
+      429,
+      "local_request_pacing",
+    ) };
+  }
   if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
     return { error: new FootballServiceError(
       "La limite de requêtes par minute est atteinte. Réessayez après quelques instants.",
@@ -259,13 +328,8 @@ async function makeProviderRequest(
   if (!process.env.API_FOOTBALL_KEY) {
     return { error: new FootballServiceError("La clé API-Football n'est pas configurée sur ce serveur.", 503, "missing_api_key") };
   }
-  if (!await reserveRequestSlot(tx, path, settings)) {
-    return { error: new FootballServiceError(
-      "Le quota journalier configuré est atteint. Consultez la configuration des scores.",
-      429,
-      "daily_budget_exhausted",
-    ) };
-  }
+  const reservation = await reserveRequestSlot(tx, path, settings);
+  if (!reservation.allowed) return { error: reservation.error };
 
   try {
     const result = await requestApiFootball<ProviderEnvelope>(path, params, {
@@ -288,6 +352,7 @@ async function makeProviderRequest(
       providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
       providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
       providerQuotaBlockedUntil: null,
+      providerNextRequestAt: null,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
@@ -333,6 +398,7 @@ async function makeProviderRequest(
               !/per minute|per-minute|minute limit|requests per minute|60 seconds/i.test(mapped.message)
               ? nextProviderQuotaWindow()
               : new Date(Date.now() + 60_000),
+          providerNextRequestAt: null,
         } : {}),
         updatedAt: new Date(),
       }).where(eq(footballProviderSettingsTable.id, 1));
@@ -362,6 +428,13 @@ async function fetchCached<T>(
   const now = new Date();
   if (existing && existing.expiresAt > now) {
     return { data: existing.payload as T, updatedAt: existing.fetchedAt.toISOString(), isStale: false };
+  }
+  const providerDeferred = Boolean(
+    settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > now ||
+    settings.providerNextRequestAt && settings.providerNextRequestAt > now,
+  );
+  if (existing && providerDeferred) {
+    return { data: existing.payload as T, updatedAt: existing.fetchedAt.toISOString(), isStale: true };
   }
 
   const prior = inFlight.get(key);
@@ -537,6 +610,13 @@ export async function checkFootballProvider() {
   const settings = await ensureSettings();
   try {
     const result = await fetchCached<ProviderEnvelope>("/status", {}, "provider-status", 0, true);
+    if (result.isStale) {
+      throw new FootballServiceError(
+        "La vérification du fournisseur a été différée par la répartition du quota.",
+        429,
+        "provider_check_paced",
+      );
+    }
     const status = providerStatus(result.data);
     const quotaCurrent = status.quotaCurrent ?? settings.providerQuotaCurrent;
     const quotaLimit = status.quotaLimit ?? settings.providerQuotaLimit;
@@ -547,14 +627,12 @@ export async function checkFootballProvider() {
       providerQuotaCurrent: quotaCurrent,
       providerQuotaLimit: quotaLimit,
       providerQuotaBlockedUntil: quotaBlocked ? nextProviderQuotaWindow() : null,
+      providerNextRequestAt: null,
       lastSuccessAt: new Date(),
       lastError: null,
       lastErrorAt: null,
       updatedAt: new Date(),
     }).where(eq(footballProviderSettingsTable.id, 1));
-    await db.update(footballDataCacheTable)
-      .set({ expiresAt: new Date(0) })
-      .where(inArray(footballDataCacheTable.category, ["fixtures", "fixture", "events", "statistics"]));
     return {
       connected: true,
       enabled: settings.enabled,
@@ -567,13 +645,15 @@ export async function checkFootballProvider() {
     };
   } catch (error) {
     const mapped = mapError(error);
-    await db.update(footballProviderSettingsTable).set({
-      lastProviderCheckAt: new Date(),
-      lastProviderStatus: mapped.code,
-      lastError: mapped.message.slice(0, 400),
-      lastErrorAt: new Date(),
-      updatedAt: new Date(),
-    }).where(eq(footballProviderSettingsTable.id, 1));
+    if (!["provider_check_paced", "local_request_pacing", "daily_budget_exhausted", "provider_quota_paused"].includes(mapped.code)) {
+      await db.update(footballProviderSettingsTable).set({
+        lastProviderCheckAt: new Date(),
+        lastProviderStatus: mapped.code,
+        lastError: mapped.message.slice(0, 400),
+        lastErrorAt: new Date(),
+        updatedAt: new Date(),
+      }).where(eq(footballProviderSettingsTable.id, 1));
+    }
     return {
       connected: false,
       enabled: settings.enabled,
@@ -589,14 +669,13 @@ export async function checkFootballProvider() {
   }
 }
 
-export async function checkFootballProviderIfDue(force = false) {
+export async function checkFootballProviderIfDue() {
   const settings = await ensureSettings();
   if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
   if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > new Date()) return null;
+  if (settings.providerNextRequestAt && settings.providerNextRequestAt > new Date()) return null;
   const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
-  const resetPassed = settings.providerQuotaBlockedUntil !== null &&
-    settings.providerQuotaBlockedUntil.getTime() <= Date.now();
-  if (!force && !resetPassed && lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
+  if (lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1000) return null;
   return checkFootballProvider();
 }
 
@@ -636,6 +715,7 @@ export async function getFootballAdminSnapshot() {
     providerQuotaCurrent: settings.providerQuotaCurrent,
     providerQuotaLimit: settings.providerQuotaLimit,
     providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
+    providerNextRequestAt: settings.providerNextRequestAt,
     lastSuccessAt: settings.lastSuccessAt,
     lastError: settings.lastError,
     lastErrorAt: settings.lastErrorAt,
@@ -812,6 +892,7 @@ export async function getFootballLiveSyncSettings() {
     intervalSeconds: liveTtlSeconds(settings),
     maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
     providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
+    providerNextRequestAt: settings.providerNextRequestAt,
   };
 }
 

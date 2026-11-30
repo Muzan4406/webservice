@@ -19,7 +19,6 @@ let timer: NodeJS.Timeout | undefined;
 let running = false;
 let lastRunAt = 0;
 let lastWarningAt = 0;
-let providerStatusCheckedThisProcess = false;
 
 function scoreLabel(match: FootballMatch): string {
   const home = match.goals.home;
@@ -127,17 +126,15 @@ async function syncFootball() {
     const quotaPauseStillActive = settings.providerQuotaBlockedUntil !== null &&
       settings.providerQuotaBlockedUntil.getTime() > Date.now();
     if (quotaPauseStillActive) return;
+    const requestPacingStillActive = settings.providerNextRequestAt !== null &&
+      settings.providerNextRequestAt.getTime() > Date.now();
+    if (requestPacingStillActive) return;
     const resumedAfterQuotaPause = wasQuotaPaused;
-    if (resumedAfterQuotaPause) providerStatusCheckedThisProcess = true;
-    if (!resumedAfterQuotaPause && !providerStatusCheckedThisProcess) {
-      providerStatusCheckedThisProcess = true;
-      await checkFootballProviderIfDue(true);
-    } else if (!resumedAfterQuotaPause) {
-      await checkFootballProviderIfDue();
-    }
+    if (!resumedAfterQuotaPause) await checkFootballProviderIfDue();
     settings = await getFootballLiveSyncSettings();
     const now = Date.now();
     if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil.getTime() > now) return;
+    if (settings.providerNextRequestAt && settings.providerNextRequestAt.getTime() > now) return;
     if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1000) return;
     lastRunAt = now;
 

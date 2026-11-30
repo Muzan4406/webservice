@@ -1085,6 +1085,8 @@ export interface AdminFootballConfig {
   /** @nullable */
   providerQuotaBlockedUntil: string | null;
   /** @nullable */
+  providerNextRequestAt: string | null;
+  /** @nullable */
   lastSuccessAt: string | null;
   /** @nullable */
   lastError: string | null;
