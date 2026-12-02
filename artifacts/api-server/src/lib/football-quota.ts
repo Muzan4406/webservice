@@ -71,11 +71,9 @@ export function reserveFootballQuotaToken(
 
 export function getFootballLiveRefreshSeconds(
   dailyBudget: number,
-  maxEventFixturesPerCycle: number,
   requestedSeconds: number,
 ): number {
   if (dailyBudget <= 0) return Math.max(24 * 60 * 60, requestedSeconds);
-  const requestsPerCycle = Math.min(dailyBudget, 2 + Math.max(0, Math.floor(maxEventFixturesPerCycle)) + 1);
-  const shareSeconds = Math.ceil(UTC_DAY_MS / 1000 * requestsPerCycle / dailyBudget);
-  return Math.max(requestedSeconds, shareSeconds);
+  const oneRequestShareSeconds = Math.ceil(UTC_DAY_MS / 1000 / dailyBudget);
+  return Math.max(requestedSeconds, oneRequestShareSeconds);
 }

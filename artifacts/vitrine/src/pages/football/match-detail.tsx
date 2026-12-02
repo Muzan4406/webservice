@@ -39,8 +39,8 @@ export default function MatchDetailPage() {
     queryKey: getGetFootballEventsQueryKey(fixtureId),
     enabled: validId && Boolean(matchQuery.data?.data) &&
       !['upcoming', 'cancelled'].includes(matchQuery.data?.data.status.category ?? '') &&
-      (tab === 'overview' || tab === 'events'),
-    refetchInterval: activeMatch && (tab === 'overview' || tab === 'events') ? 15_000 : false,
+      tab === 'events',
+    refetchInterval: activeMatch && tab === 'events' ? 15_000 : false,
   } });
   const statisticsQuery = useGetFootballStatistics(fixtureId, { query: {
     queryKey: getGetFootballStatisticsQueryKey(fixtureId), enabled: validId && tab === 'statistics',
@@ -158,7 +158,12 @@ export default function MatchDetailPage() {
       </div>
       <section className="mt-4 rounded-2xl border border-[#dce7f4] bg-white p-4 sm:p-5">
         <SectionHeading title={tabs.find(item => item.id === tab)?.label ?? 'Aperçu'} right={<Freshness updatedAt={currentUpdatedAt} stale={currentTabStale} />} />
-        {(tab === 'overview' || tab === 'events') && <>
+        {tab === 'overview' && <div className="rounded-xl bg-[#f7f9fc] px-4 py-7 text-center">
+          <p className="text-sm font-bold text-[#506985]">Le fil des événements est disponible</p>
+          <p className="mt-1 text-xs text-[#91a0b2]">Ouvre l’onglet Événements pour le charger sans ralentir l’actualisation des scores.</p>
+        </div>}
+        {tab === 'events' && <>
+          {!['upcoming', 'cancelled'].includes(match.status.category) ? <>
           {eventsQuery.isLoading ? <SkeletonRows count={2} /> : eventsQuery.isError ? <Notice tone="error">Les événements ne sont pas disponibles pour cette rencontre.</Notice> : events.length === 0 ? <div className="rounded-xl bg-[#f7f9fc] px-4 py-7 text-center"><p className="text-sm font-bold text-[#506985]">Aucun événement disponible</p><p className="mt-1 text-xs text-[#91a0b2]">Les événements n’ont pas été fournis pour ce match.</p></div> :
             <div className="divide-y divide-[#edf2f7]">
               {events.map((event, index) => <div key={event.id || index} className="flex items-start gap-3 py-3 first:pt-1 last:pb-1">
@@ -167,6 +172,7 @@ export default function MatchDetailPage() {
                 <div className="min-w-0 flex-1"><p className="text-xs font-extrabold text-[#36516f]">{[event.type, event.detail].filter(Boolean).join(' · ') || 'Événement'}</p><p className="mt-0.5 text-[11px] text-[#7f91a7]">{[event.player.name, event.assist.name ? `Passe : ${event.assist.name}` : null, event.team.name].filter(Boolean).join(' · ') || 'Détail non fourni'}</p>{event.comments && <p className="mt-1 text-[11px] text-[#8797aa]">{event.comments}</p>}</div>
               </div>)}
             </div>}
+          </> : <Notice>Les événements seront disponibles après le coup d’envoi.</Notice>}
         </>}
         {tab === 'statistics' && (statisticsQuery.isLoading ? <SkeletonRows count={3} /> : statisticsQuery.isError ? <Notice tone="error">Les statistiques ne sont pas disponibles pour cette rencontre.</Notice> : stats.length === 0 ? <Notice>Les statistiques ne sont pas fournies pour ce match.</Notice> :
           <div className="space-y-4">

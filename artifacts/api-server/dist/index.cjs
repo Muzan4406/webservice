@@ -85571,11 +85571,10 @@ function reserveFootballQuotaToken(state, dailyBudget, now = /* @__PURE__ */ new
     nextRequestAt: new Date(now.getTime() + Math.max(1, delayMs))
   };
 }
-function getFootballLiveRefreshSeconds(dailyBudget, maxEventFixturesPerCycle, requestedSeconds) {
+function getFootballLiveRefreshSeconds(dailyBudget, requestedSeconds) {
   if (dailyBudget <= 0) return Math.max(24 * 60 * 60, requestedSeconds);
-  const requestsPerCycle = Math.min(dailyBudget, 2 + Math.max(0, Math.floor(maxEventFixturesPerCycle)) + 1);
-  const shareSeconds = Math.ceil(UTC_DAY_MS / 1e3 * requestsPerCycle / dailyBudget);
-  return Math.max(requestedSeconds, shareSeconds);
+  const oneRequestShareSeconds = Math.ceil(UTC_DAY_MS / 1e3 / dailyBudget);
+  return Math.max(requestedSeconds, oneRequestShareSeconds);
 }
 
 // src/lib/football-normalize.ts
@@ -85802,15 +85801,20 @@ function normalizeLeagues(payload) {
 }
 
 // src/lib/football-match-cache.ts
-function findMatchInFixtureListCache(entries, fixtureId, now = /* @__PURE__ */ new Date()) {
+function getEffectiveFootballCacheExpiry(fetchedAt, persistedExpiresAt, ttlSeconds) {
+  const recalculatedExpiry = fetchedAt.getTime() + Math.max(1, ttlSeconds) * 1e3;
+  return new Date(Math.min(persistedExpiresAt.getTime(), recalculatedExpiry));
+}
+function findMatchInFixtureListCache(entries, fixtureId, now = /* @__PURE__ */ new Date(), maxAgeSeconds) {
   const newestFirst = [...entries].sort((a, b) => b.fetchedAt.getTime() - a.fetchedAt.getTime());
   for (const entry of newestFirst) {
     const match = normalizeMatches(entry.payload).find((candidate) => candidate.id === fixtureId);
     if (match) {
+      const expiresAt = maxAgeSeconds === void 0 ? entry.expiresAt : getEffectiveFootballCacheExpiry(entry.fetchedAt, entry.expiresAt, maxAgeSeconds);
       return {
         data: match,
         updatedAt: entry.fetchedAt.toISOString(),
-        isStale: entry.expiresAt <= now
+        isStale: expiresAt <= now
       };
     }
   }
@@ -85925,7 +85929,6 @@ function configuredDailyBudget(settings) {
 function liveTtlSeconds(settings) {
   return getFootballLiveRefreshSeconds(
     configuredDailyBudget(settings),
-    settings.maxEventFixturesPerCycle,
     settings.liveRefreshSeconds
   );
 }
@@ -86159,7 +86162,11 @@ async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled
   const key = buildCacheKey(path, params);
   const [existing] = await db.select().from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, key)).limit(1);
   const now = /* @__PURE__ */ new Date();
-  if (existing && existing.expiresAt > now) {
+  const effectiveExpiry = (entry) => {
+    const ttl = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(entry.payload, settings);
+    return getEffectiveFootballCacheExpiry(entry.fetchedAt, entry.expiresAt, ttl);
+  };
+  if (existing && effectiveExpiry(existing) > now) {
     return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: false };
   }
   const providerDeferred = Boolean(
@@ -86175,7 +86182,9 @@ async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled
       const result = await db.transaction(async (tx) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`);
         const [fresh] = await tx.select().from(footballDataCacheTable).where(and(eq(footballDataCacheTable.cacheKey, key), gt(footballDataCacheTable.expiresAt, /* @__PURE__ */ new Date()))).limit(1);
-        if (fresh) return { payload: fresh.payload, fetchedAt: fresh.fetchedAt, stale: false };
+        if (fresh && effectiveExpiry(fresh) > /* @__PURE__ */ new Date()) {
+          return { payload: fresh.payload, fetchedAt: fresh.fetchedAt, stale: false };
+        }
         const request2 = await makeProviderRequest(tx, path, params, settings);
         if ("error" in request2) return { error: request2.error };
         const payload = request2.payload;
@@ -86245,7 +86254,8 @@ async function getFootballMatch(fixtureId) {
   }).from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, cacheKey)).limit(1);
   if (specificCache && specificCache.expiresAt > now) {
     const match = normalizeMatches(specificCache.payload)[0];
-    if (match) {
+    const effectiveExpiry = match ? getEffectiveFootballCacheExpiry(specificCache.fetchedAt, specificCache.expiresAt, matchSpecificTtl(match, settings)) : null;
+    if (match && effectiveExpiry && effectiveExpiry > now) {
       return { data: match, updatedAt: specificCache.fetchedAt.toISOString(), isStale: false };
     }
   }
@@ -86254,7 +86264,7 @@ async function getFootballMatch(fixtureId) {
     fetchedAt: footballDataCacheTable.fetchedAt,
     expiresAt: footballDataCacheTable.expiresAt
   }).from(footballDataCacheTable).where(eq(footballDataCacheTable.category, "fixtures")).orderBy(desc(footballDataCacheTable.fetchedAt)).limit(100);
-  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now);
+  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now, liveTtlSeconds(settings));
   if (listCacheMatch && !listCacheMatch.isStale) return listCacheMatch;
   try {
     const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
@@ -89157,13 +89167,9 @@ async function syncFootball() {
     if (settings.providerNextRequestAt && settings.providerNextRequestAt.getTime() > now) return;
     if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1e3) return;
     lastRunAt = now;
-    const [liveResult, todayResult] = await Promise.allSettled([
-      getFootballMatches("live"),
-      getFootballMatches("today")
-    ]);
-    if (liveResult.status === "rejected" && todayResult.status === "rejected") {
-      throw liveResult.reason;
-    }
+    const liveResult = await getFootballMatches("live").then((value) => ({ status: "fulfilled", value }), (reason) => ({ status: "rejected", reason }));
+    const todayResult = await getFootballMatches("today").then((value) => ({ status: "fulfilled", value }), (reason) => ({ status: "rejected", reason }));
+    if (liveResult.status === "rejected" && todayResult.status === "rejected") throw liveResult.reason;
     const indexed = /* @__PURE__ */ new Map();
     if (liveResult.status === "fulfilled") {
       for (const match of liveResult.value.data) indexed.set(match.id, match);

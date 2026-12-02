@@ -54,7 +54,8 @@ test("a single daily request cannot be spent repeatedly before the next UTC day"
   assert.equal(second.nextRequestAt?.toISOString(), "2026-12-01T00:00:00.000Z");
 });
 
-test("calculates a refresh interval from the full worst-case cycle cost", () => {
-  assert.equal(getFootballLiveRefreshSeconds(40, 2, 45), 10_800);
-  assert.equal(getFootballLiveRefreshSeconds(70, 2, 45), 6_172);
+test("targets one score refresh per available daily request share", () => {
+  assert.equal(getFootballLiveRefreshSeconds(40, 45), 2_160);
+  assert.equal(getFootballLiveRefreshSeconds(70, 45), 1_235);
+  assert.equal(getFootballLiveRefreshSeconds(0, 45), 86_400);
 });

@@ -18,6 +18,7 @@ import {
   getFootballLiveRefreshSeconds,
   reserveFootballQuotaToken,
 } from "./football-quota.js";
+import { findMatchInFixtureListCache, getEffectiveFootballCacheExpiry } from "./football-match-cache.js";
 import {
   normalizeEvents,
   normalizeLeagues,
@@ -145,7 +146,6 @@ function configuredDailyBudget(settings: Settings): number {
 function liveTtlSeconds(settings: Settings): number {
   return getFootballLiveRefreshSeconds(
     configuredDailyBudget(settings),
-    settings.maxEventFixturesPerCycle,
     settings.liveRefreshSeconds,
   );
 }
@@ -427,7 +427,11 @@ async function fetchCached<T>(
   const key = buildCacheKey(path, params);
   const [existing] = await db.select().from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, key)).limit(1);
   const now = new Date();
-  if (existing && existing.expiresAt > now) {
+  const effectiveExpiry = (entry: { payload: unknown; fetchedAt: Date; expiresAt: Date }) => {
+    const ttl = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(entry.payload, settings);
+    return getEffectiveFootballCacheExpiry(entry.fetchedAt, entry.expiresAt, ttl);
+  };
+  if (existing && effectiveExpiry(existing) > now) {
     return { data: existing.payload as T, updatedAt: existing.fetchedAt.toISOString(), isStale: false };
   }
   const providerDeferred = Boolean(
@@ -448,7 +452,9 @@ async function fetchCached<T>(
         const [fresh] = await tx.select().from(footballDataCacheTable)
           .where(and(eq(footballDataCacheTable.cacheKey, key), gt(footballDataCacheTable.expiresAt, new Date())))
           .limit(1);
-        if (fresh) return { payload: fresh.payload as T, fetchedAt: fresh.fetchedAt, stale: false };
+        if (fresh && effectiveExpiry(fresh) > new Date()) {
+          return { payload: fresh.payload as T, fetchedAt: fresh.fetchedAt, stale: false };
+        }
 
         const request = await makeProviderRequest(tx, path, params, settings);
         if ("error" in request) return { error: request.error };
@@ -537,7 +543,10 @@ export async function getFootballMatch(fixtureId: number) {
 
   if (specificCache && specificCache.expiresAt > now) {
     const match = normalizeMatches(specificCache.payload)[0];
-    if (match) {
+    const effectiveExpiry = match
+      ? getEffectiveFootballCacheExpiry(specificCache.fetchedAt, specificCache.expiresAt, matchSpecificTtl(match, settings))
+      : null;
+    if (match && effectiveExpiry && effectiveExpiry > now) {
       return { data: match, updatedAt: specificCache.fetchedAt.toISOString(), isStale: false };
     }
   }
@@ -550,7 +559,7 @@ export async function getFootballMatch(fixtureId: number) {
     .where(eq(footballDataCacheTable.category, "fixtures"))
     .orderBy(desc(footballDataCacheTable.fetchedAt))
     .limit(100);
-  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now);
+  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now, liveTtlSeconds(settings));
   if (listCacheMatch && !listCacheMatch.isStale) return listCacheMatch;
 
   try {

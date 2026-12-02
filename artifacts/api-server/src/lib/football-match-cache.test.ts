@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findMatchInFixtureListCache } from "./football-match-cache.js";
+import { findMatchInFixtureListCache, getEffectiveFootballCacheExpiry } from "./football-match-cache.js";
 
 const fixturePayload = (id: number, homeName: string) => ({
   response: [{
@@ -52,4 +52,12 @@ test("prefers the newest matching fixture and marks expired cache stale", () => 
 
 test("returns no cache entry when the fixture is absent", () => {
   assert.equal(findMatchInFixtureListCache([], 123), null);
+});
+
+test("does not keep old cache fresh beyond a newly shortened quota interval", () => {
+  const fetchedAt = new Date("2026-12-02T18:00:00.000Z");
+  const persistedExpiry = new Date("2026-12-02T19:45:00.000Z");
+  const effectiveExpiry = getEffectiveFootballCacheExpiry(fetchedAt, persistedExpiry, 1_235);
+
+  assert.equal(effectiveExpiry.toISOString(), "2026-12-02T18:20:35.000Z");
 });

@@ -138,13 +138,11 @@ async function syncFootball() {
     if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1000) return;
     lastRunAt = now;
 
-    const [liveResult, todayResult] = await Promise.allSettled([
-      getFootballMatches("live"),
-      getFootballMatches("today"),
-    ]);
-    if (liveResult.status === "rejected" && todayResult.status === "rejected") {
-      throw liveResult.reason;
-    }
+    const liveResult = await getFootballMatches("live")
+      .then((value) => ({ status: "fulfilled" as const, value }), (reason) => ({ status: "rejected" as const, reason }));
+    const todayResult = await getFootballMatches("today")
+      .then((value) => ({ status: "fulfilled" as const, value }), (reason) => ({ status: "rejected" as const, reason }));
+    if (liveResult.status === "rejected" && todayResult.status === "rejected") throw liveResult.reason;
     const indexed = new Map<number, FootballMatch>();
     if (liveResult.status === "fulfilled") {
       for (const match of liveResult.value.data) indexed.set(match.id, match);
