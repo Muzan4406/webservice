@@ -36,7 +36,10 @@ export default function MatchDetailPage() {
   } });
   const activeMatch = ['live', 'halftime'].includes(matchQuery.data?.data?.status.category ?? '');
   const eventsQuery = useGetFootballEvents(fixtureId, { query: {
-    queryKey: getGetFootballEventsQueryKey(fixtureId), enabled: validId && (tab === 'overview' || tab === 'events'),
+    queryKey: getGetFootballEventsQueryKey(fixtureId),
+    enabled: validId && Boolean(matchQuery.data?.data) &&
+      !['upcoming', 'cancelled'].includes(matchQuery.data?.data.status.category ?? '') &&
+      (tab === 'overview' || tab === 'events'),
     refetchInterval: activeMatch && (tab === 'overview' || tab === 'events') ? 15_000 : false,
   } });
   const statisticsQuery = useGetFootballStatistics(fixtureId, { query: {
