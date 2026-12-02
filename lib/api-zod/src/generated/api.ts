@@ -2122,6 +2122,10 @@ export const UpdatePaymentConfigResponse = zod.object({
 export const GetAppSettingsResponse = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
+  "internationalDepositMaintenance": zod.boolean(),
+  "internationalDepositMaintenanceMessage": zod.string().nullish(),
+  "liveScoresMaintenance": zod.boolean(),
+  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2136,6 +2140,10 @@ export const GetAppSettingsResponse = zod.object({
 export const UpdateAppSettingsBody = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
+  "internationalDepositMaintenance": zod.boolean(),
+  "internationalDepositMaintenanceMessage": zod.string().nullish(),
+  "liveScoresMaintenance": zod.boolean(),
+  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2146,6 +2154,10 @@ export const UpdateAppSettingsBody = zod.object({
 export const UpdateAppSettingsResponse = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
+  "internationalDepositMaintenance": zod.boolean(),
+  "internationalDepositMaintenanceMessage": zod.string().nullish(),
+  "liveScoresMaintenance": zod.boolean(),
+  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),

@@ -62546,6 +62546,10 @@ var UpdatePaymentConfigResponse = objectType({
 var GetAppSettingsResponse = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
+  "internationalDepositMaintenance": booleanType(),
+  "internationalDepositMaintenanceMessage": stringType().nullish(),
+  "liveScoresMaintenance": booleanType(),
+  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62555,6 +62559,10 @@ var GetAppSettingsResponse = objectType({
 var UpdateAppSettingsBody = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
+  "internationalDepositMaintenance": booleanType(),
+  "internationalDepositMaintenanceMessage": stringType().nullish(),
+  "liveScoresMaintenance": booleanType(),
+  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62564,6 +62572,10 @@ var UpdateAppSettingsBody = objectType({
 var UpdateAppSettingsResponse = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
+  "internationalDepositMaintenance": booleanType(),
+  "internationalDepositMaintenanceMessage": stringType().nullish(),
+  "liveScoresMaintenance": booleanType(),
+  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -81324,6 +81336,10 @@ var appSettingsTable = pgTable("app_settings", {
   id: serial("id").primaryKey(),
   maintenanceMode: boolean("maintenance_mode").notNull().default(false),
   maintenanceMessage: text("maintenance_message"),
+  internationalDepositMaintenance: boolean("international_deposit_maintenance").notNull().default(false),
+  internationalDepositMaintenanceMessage: text("international_deposit_maintenance_message"),
+  liveScoresMaintenance: boolean("live_scores_maintenance").notNull().default(false),
+  liveScoresMaintenanceMessage: text("live_scores_maintenance_message"),
   vipPriceFcfa: numeric("vip_price_fcfa", { precision: 12, scale: 2 }).notNull().default("5000"),
   // Support links
   whatsappChannelUrl: text("whatsapp_channel_url"),
@@ -81716,7 +81732,14 @@ router.get("/healthz", async (_req, res) => {
   try {
     const checks = [
       ["accounts", () => db.select({ id: usersTable.id, vipExpiresAt: usersTable.vipExpiresAt }).from(usersTable).limit(0)],
-      ["app_settings", () => db.select({ id: appSettingsTable.id, vipPrice: appSettingsTable.vipPriceFcfa }).from(appSettingsTable).limit(0)],
+      ["app_settings", () => db.select({
+        id: appSettingsTable.id,
+        vipPrice: appSettingsTable.vipPriceFcfa,
+        internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
+        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage,
+        liveScoresMaintenance: appSettingsTable.liveScoresMaintenance,
+        liveScoresMaintenanceMessage: appSettingsTable.liveScoresMaintenanceMessage
+      }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,
         orderId: vipPaymentsTable.externalReference,
@@ -87606,6 +87629,10 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
   const {
     maintenanceMode,
     maintenanceMessage,
+    internationalDepositMaintenance,
+    internationalDepositMaintenanceMessage,
+    liveScoresMaintenance,
+    liveScoresMaintenanceMessage,
     vipPriceFcfa,
     whatsappChannelUrl,
     whatsappSupport1Url,
@@ -87615,6 +87642,10 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
   const patch = {
     maintenanceMode,
     maintenanceMessage,
+    internationalDepositMaintenance,
+    internationalDepositMaintenanceMessage,
+    liveScoresMaintenance,
+    liveScoresMaintenanceMessage,
     vipPriceFcfa: String(vipPriceFcfa),
     whatsappChannelUrl: whatsappChannelUrl ?? null,
     whatsappSupport1Url: whatsappSupport1Url ?? null,
@@ -87630,6 +87661,10 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
   res.json({
     maintenanceMode: existing.maintenanceMode,
     maintenanceMessage: existing.maintenanceMessage ?? null,
+    internationalDepositMaintenance: existing.internationalDepositMaintenance,
+    internationalDepositMaintenanceMessage: existing.internationalDepositMaintenanceMessage ?? null,
+    liveScoresMaintenance: existing.liveScoresMaintenance,
+    liveScoresMaintenanceMessage: existing.liveScoresMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(existing.vipPriceFcfa),
     whatsappChannelUrl: existing.whatsappChannelUrl ?? null,
     whatsappSupport1Url: existing.whatsappSupport1Url ?? null,
@@ -87751,6 +87786,10 @@ router16.get("/app-settings", async (_req, res) => {
   res.json({
     maintenanceMode: settings.maintenanceMode,
     maintenanceMessage: settings.maintenanceMessage ?? null,
+    internationalDepositMaintenance: settings.internationalDepositMaintenance,
+    internationalDepositMaintenanceMessage: settings.internationalDepositMaintenanceMessage ?? null,
+    liveScoresMaintenance: settings.liveScoresMaintenance,
+    liveScoresMaintenanceMessage: settings.liveScoresMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(settings.vipPriceFcfa),
     whatsappChannelUrl: settings.whatsappChannelUrl ?? null,
     whatsappSupport1Url: settings.whatsappSupport1Url ?? null,
@@ -88893,6 +88932,35 @@ var routes_default = router20;
 
 // src/middlewares/maintenance.ts
 var ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
+function getFeatureMaintenance(req, settings) {
+  if (req.path.startsWith("/football/")) {
+    return {
+      enabled: settings.liveScoresMaintenance,
+      message: settings.liveScoresMaintenanceMessage,
+      code: "live_scores_maintenance",
+      fallbackMessage: "Les scores en direct sont temporairement en maintenance. Veuillez r\xE9essayer plus tard."
+    };
+  }
+  const isInternationalDepositRequest = req.method === "GET" && req.path === "/ashtechpay/countries" || req.method === "POST" && req.path === "/ashtechpay/collect" || req.method === "POST" && req.path === "/deposits" && req.body?.type === "international";
+  if (isInternationalDepositRequest) {
+    return {
+      enabled: settings.internationalDepositMaintenance,
+      message: settings.internationalDepositMaintenanceMessage,
+      code: "international_deposit_maintenance",
+      fallbackMessage: "Les d\xE9p\xF4ts internationaux sont temporairement en maintenance. Vous pouvez r\xE9essayer plus tard."
+    };
+  }
+  return null;
+}
+async function isAdminSession(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) return false;
+  const token = authHeader.slice(7);
+  const [session] = await db.select().from(sessionsTable).where(and(eq(sessionsTable.token, token), gt(sessionsTable.expiresAt, /* @__PURE__ */ new Date())));
+  if (!session) return false;
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, session.userId));
+  return user?.isAdmin === true;
+}
 async function maintenanceGate(req, res, next) {
   if (ALWAYS_ALLOWED_PREFIXES.some((p) => req.path.startsWith(p))) {
     next();
@@ -88902,21 +88970,22 @@ async function maintenanceGate(req, res, next) {
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
   }
-  if (!settings.maintenanceMode) {
+  const featureMaintenance = getFeatureMaintenance(req, settings);
+  if (!settings.maintenanceMode && (!featureMaintenance || !featureMaintenance.enabled)) {
     next();
     return;
   }
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith("Bearer ")) {
-    const token = authHeader.slice(7);
-    const [session] = await db.select().from(sessionsTable).where(and(eq(sessionsTable.token, token), gt(sessionsTable.expiresAt, /* @__PURE__ */ new Date())));
-    if (session) {
-      const [user] = await db.select().from(usersTable).where(eq(usersTable.id, session.userId));
-      if (user?.isAdmin) {
-        next();
-        return;
-      }
-    }
+  if (await isAdminSession(req)) {
+    next();
+    return;
+  }
+  if (!settings.maintenanceMode && featureMaintenance?.enabled) {
+    res.status(503).json({
+      error: "maintenance",
+      code: featureMaintenance.code,
+      message: featureMaintenance.message ?? featureMaintenance.fallbackMessage
+    });
+    return;
   }
   res.status(503).json({
     error: "maintenance",

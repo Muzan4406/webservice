@@ -2499,11 +2499,25 @@ components:
 
     AppSettings:
       type: object
-      required: [maintenanceMode, vipPriceFcfa]
+      required:
+        - maintenanceMode
+        - internationalDepositMaintenance
+        - liveScoresMaintenance
+        - vipPriceFcfa
       properties:
         maintenanceMode:
           type: boolean
         maintenanceMessage:
+          type: string
+          nullable: true
+        internationalDepositMaintenance:
+          type: boolean
+        internationalDepositMaintenanceMessage:
+          type: string
+          nullable: true
+        liveScoresMaintenance:
+          type: boolean
+        liveScoresMaintenanceMessage:
           type: string
           nullable: true
         vipPriceFcfa:

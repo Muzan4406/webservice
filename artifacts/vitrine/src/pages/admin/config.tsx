@@ -31,6 +31,8 @@ export default function AdminConfigPage() {
   });
   const [appForm, setAppForm] = useState({
     maintenanceMode: false, maintenanceMessage: '',
+    internationalDepositMaintenance: false, internationalDepositMaintenanceMessage: '',
+    liveScoresMaintenance: false, liveScoresMaintenanceMessage: '',
     vipPriceFcfa: 5000,
     whatsappChannelUrl: '', whatsappSupport1Url: '', whatsappSupport2Url: '',
     telegramSupportUrl: '',
@@ -55,6 +57,10 @@ export default function AdminConfigPage() {
       setAppForm({
         maintenanceMode: appSettings.maintenanceMode,
         maintenanceMessage: appSettings.maintenanceMessage || '',
+        internationalDepositMaintenance: appSettings.internationalDepositMaintenance,
+        internationalDepositMaintenanceMessage: appSettings.internationalDepositMaintenanceMessage || '',
+        liveScoresMaintenance: appSettings.liveScoresMaintenance,
+        liveScoresMaintenanceMessage: appSettings.liveScoresMaintenanceMessage || '',
         vipPriceFcfa: appSettings.vipPriceFcfa,
         whatsappChannelUrl: appSettings.whatsappChannelUrl || '',
         whatsappSupport1Url: appSettings.whatsappSupport1Url || '',
@@ -76,6 +82,10 @@ export default function AdminConfigPage() {
       data: {
         maintenanceMode: appForm.maintenanceMode,
         maintenanceMessage: appForm.maintenanceMessage || undefined,
+        internationalDepositMaintenance: appForm.internationalDepositMaintenance,
+        internationalDepositMaintenanceMessage: appForm.internationalDepositMaintenanceMessage || undefined,
+        liveScoresMaintenance: appForm.liveScoresMaintenance,
+        liveScoresMaintenanceMessage: appForm.liveScoresMaintenanceMessage || undefined,
         vipPriceFcfa: appForm.vipPriceFcfa,
         whatsappChannelUrl: appForm.whatsappChannelUrl || undefined,
         whatsappSupport1Url: appForm.whatsappSupport1Url || undefined,
@@ -124,6 +134,54 @@ export default function AdminConfigPage() {
               <div className="space-y-1.5">
                 <Label>Message de maintenance</Label>
                 <Input value={appForm.maintenanceMessage} onChange={e => sa('maintenanceMessage', e.target.value)} placeholder="Message affiché aux utilisateurs" />
+              </div>
+            )}
+            <Separator />
+            <p className="text-sm font-medium text-muted-foreground">Maintenance par service</p>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold">Dépôt international</p>
+                <p className="text-xs text-muted-foreground">Le dépôt national reste disponible.</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={appForm.internationalDepositMaintenance}
+                onChange={e => sa('internationalDepositMaintenance', e.target.checked)}
+                aria-label="Mettre le dépôt international en maintenance"
+                className="w-5 h-5 rounded"
+              />
+            </div>
+            {appForm.internationalDepositMaintenance && (
+              <div className="space-y-1.5">
+                <Label>Message pour le dépôt international</Label>
+                <Input
+                  value={appForm.internationalDepositMaintenanceMessage}
+                  onChange={e => sa('internationalDepositMaintenanceMessage', e.target.value)}
+                  placeholder="Ex. Le dépôt international revient bientôt."
+                />
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold">Scores en direct</p>
+                <p className="text-xs text-muted-foreground">Masque les scores, matchs et détails football aux utilisateurs.</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={appForm.liveScoresMaintenance}
+                onChange={e => sa('liveScoresMaintenance', e.target.checked)}
+                aria-label="Mettre les scores en direct en maintenance"
+                className="w-5 h-5 rounded"
+              />
+            </div>
+            {appForm.liveScoresMaintenance && (
+              <div className="space-y-1.5">
+                <Label>Message pour les scores en direct</Label>
+                <Input
+                  value={appForm.liveScoresMaintenanceMessage}
+                  onChange={e => sa('liveScoresMaintenanceMessage', e.target.value)}
+                  placeholder="Ex. Le service des scores revient bientôt."
+                />
               </div>
             )}
             <Separator />

@@ -124,7 +124,7 @@ curl https://votre-domaine.tld/api/healthz
 La première commande doit retourner une page servie par l'application. La
 seconde doit retourner `{"status":"ok","database":"ready","schema":"vip-expiry-v1","paymentSchema":"ashtechpay-v1","footballSchema":"quota-streams-v1"}`.
 Cette réponse vérifie la connexion PostgreSQL ainsi que les colonnes nécessaires
-aux comptes VIP, aux paramètres de l'application, aux parcours Ashtechpay et au
+aux comptes VIP, aux paramètres de maintenance par service, aux parcours Ashtechpay et au
 football (scores, quota et diffusions). Elle confirme que la version récente
 du serveur est déployée. Si elle renvoie `503` avec `database_not_configured`,
 configurez `PG_URL`. Si elle renvoie `database_schema_outdated`, exécutez la

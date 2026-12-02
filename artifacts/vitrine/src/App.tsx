@@ -6,6 +6,7 @@ import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { setBaseUrl, setAuthTokenGetter } from '@workspace/api-client-react';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { FeatureMaintenanceGuard } from '@/components/FeatureMaintenanceGuard';
 import { AdminRoute } from '@/components/AdminRoute';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 
@@ -105,10 +106,10 @@ function Router() {
         <ProtectedRoute><ChatPage /></ProtectedRoute>
       </Route>
       <Route path="/matches">
-        <ProtectedRoute><FootballMatchesPage /></ProtectedRoute>
+        <ProtectedRoute><FeatureMaintenanceGuard><FootballMatchesPage /></FeatureMaintenanceGuard></ProtectedRoute>
       </Route>
       <Route path="/matches/:fixtureId">
-        <ProtectedRoute><FootballMatchDetailPage /></ProtectedRoute>
+        <ProtectedRoute><FeatureMaintenanceGuard><FootballMatchDetailPage /></FeatureMaintenanceGuard></ProtectedRoute>
       </Route>
 
       {/* Admin routes */}

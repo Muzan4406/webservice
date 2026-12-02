@@ -7,6 +7,10 @@ export const appSettingsTable = pgTable("app_settings", {
   id: serial("id").primaryKey(),
   maintenanceMode: boolean("maintenance_mode").notNull().default(false),
   maintenanceMessage: text("maintenance_message"),
+  internationalDepositMaintenance: boolean("international_deposit_maintenance").notNull().default(false),
+  internationalDepositMaintenanceMessage: text("international_deposit_maintenance_message"),
+  liveScoresMaintenance: boolean("live_scores_maintenance").notNull().default(false),
+  liveScoresMaintenanceMessage: text("live_scores_maintenance_message"),
   vipPriceFcfa: numeric("vip_price_fcfa", { precision: 12, scale: 2 }).notNull().default("5000"),
   // Support links
   whatsappChannelUrl: text("whatsapp_channel_url"),

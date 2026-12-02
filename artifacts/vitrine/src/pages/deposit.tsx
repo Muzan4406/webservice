@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useCreateDeposit } from '@workspace/api-client-react';
+import { useCreateDeposit, useGetAppSettings } from '@workspace/api-client-react';
 import { BottomNav } from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,6 +83,12 @@ const TMONEY_USSD = '*145*5*MONTANT*1181879*CODE SECRET#';
 export default function DepositPage() {
   const [, setLocation] = useLocation();
   const { user } = useAuth() as any;
+  const { data: appSettings, isFetched: appSettingsFetched } = useGetAppSettings({
+    query: { refetchInterval: 15_000, refetchOnWindowFocus: true },
+  });
+  const internationalMaintenanceActive = Boolean(
+    appSettings?.internationalDepositMaintenance && !user?.isAdmin,
+  );
   const pendingIntlStorageKey = user?.id
     ? `muzan_intl_deposit_pending:${user.id}`
     : null;
@@ -237,11 +243,16 @@ export default function DepositPage() {
 
   // Le serveur lit le catalogue actif publié par Ashtechpay.
   useEffect(() => {
+    if (!appSettingsFetched) return;
+    if (internationalMaintenanceActive) {
+      setIntlCountriesLoading(false);
+      return;
+    }
     apiFetch('/api/ashtechpay/countries')
       .then((countries: AshtechPayCountry[]) => setIntlCountries(countries))
       .catch(() => toast.error('Impossible de charger les opérateurs Mobile Money.'))
       .finally(() => setIntlCountriesLoading(false));
-  }, []);
+  }, [appSettingsFetched, internationalMaintenanceActive]);
 
   // Polling statut
   useEffect(() => {
@@ -690,6 +701,17 @@ export default function DepositPage() {
 
             {/* Step: form */}
             {intlStep === 'form' && (
+              internationalMaintenanceActive ? (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center shadow-sm">
+                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-amber-100">
+                  <Wrench className="h-7 w-7 text-amber-600" />
+                </div>
+                <p className="font-bold text-gray-900">Dépôt international en maintenance</p>
+                <p className="mt-2 text-sm leading-6 text-gray-600">
+                  {appSettings?.internationalDepositMaintenanceMessage || 'Le dépôt international est temporairement indisponible. Vous pouvez réessayer plus tard.'}
+                </p>
+              </div>
+              ) : (
               <div className="bg-white rounded-2xl p-5 shadow-sm">
                 <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-5">
                   <div className="flex items-center gap-2 text-purple-600 font-semibold text-sm mb-1">
@@ -840,6 +862,7 @@ export default function DepositPage() {
                   </Button>
                 </form>
               </div>
+              )
             )}
 
             {/* Step: provider requires an OTP */}

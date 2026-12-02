@@ -34,7 +34,14 @@ router.get("/healthz", async (_req, res): Promise<void> => {
     // Ashtechpay initiation/status flows without reading customer records.
     const checks: Array<[string, () => Promise<unknown>]> = [
       ["accounts", () => db.select({ id: usersTable.id, vipExpiresAt: usersTable.vipExpiresAt }).from(usersTable).limit(0)],
-      ["app_settings", () => db.select({ id: appSettingsTable.id, vipPrice: appSettingsTable.vipPriceFcfa }).from(appSettingsTable).limit(0)],
+      ["app_settings", () => db.select({
+        id: appSettingsTable.id,
+        vipPrice: appSettingsTable.vipPriceFcfa,
+        internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
+        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage,
+        liveScoresMaintenance: appSettingsTable.liveScoresMaintenance,
+        liveScoresMaintenanceMessage: appSettingsTable.liveScoresMaintenanceMessage,
+      }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,
         orderId: vipPaymentsTable.externalReference,
