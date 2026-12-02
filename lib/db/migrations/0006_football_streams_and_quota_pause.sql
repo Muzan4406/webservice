@@ -14,10 +14,8 @@ CREATE TABLE IF NOT EXISTS football_streams (
   source_name text NOT NULL,
   page_url text NOT NULL,
   embed_url text,
-  integration_type text NOT NULL DEFAULT 'external'
-    CHECK (integration_type IN ('embed', 'external')),
-  status text NOT NULL DEFAULT 'disabled'
-    CHECK (status IN ('active', 'disabled')),
+  integration_type text NOT NULL DEFAULT 'external',
+  status text NOT NULL DEFAULT 'disabled',
   start_time timestamp NOT NULL,
   end_time timestamp NOT NULL,
   created_by integer REFERENCES users(id) ON DELETE SET NULL,
