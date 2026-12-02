@@ -85801,6 +85801,22 @@ function normalizeLeagues(payload) {
   });
 }
 
+// src/lib/football-match-cache.ts
+function findMatchInFixtureListCache(entries, fixtureId, now = /* @__PURE__ */ new Date()) {
+  const newestFirst = [...entries].sort((a, b) => b.fetchedAt.getTime() - a.fetchedAt.getTime());
+  for (const entry of newestFirst) {
+    const match = normalizeMatches(entry.payload).find((candidate) => candidate.id === fixtureId);
+    if (match) {
+      return {
+        data: match,
+        updatedAt: entry.fetchedAt.toISOString(),
+        isStale: entry.expiresAt <= now
+      };
+    }
+  }
+  return null;
+}
+
 // src/lib/football-service.ts
 var inFlight = /* @__PURE__ */ new Map();
 var recentRequests = [];
@@ -86220,11 +86236,40 @@ function matchSpecificTtl(match, settings) {
 }
 async function getFootballMatch(fixtureId) {
   const settings = await ensureSettings();
-  const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
-    const match = normalizeMatches(payload)[0];
-    return matchSpecificTtl(match, latestSettings);
-  });
-  return { data: normalizeMatches(cached2.data)[0] ?? null, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+  const now = /* @__PURE__ */ new Date();
+  const cacheKey = buildCacheKey("/fixtures", { id: fixtureId, timezone: settings.timezone });
+  const [specificCache] = await db.select({
+    payload: footballDataCacheTable.payload,
+    fetchedAt: footballDataCacheTable.fetchedAt,
+    expiresAt: footballDataCacheTable.expiresAt
+  }).from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, cacheKey)).limit(1);
+  if (specificCache && specificCache.expiresAt > now) {
+    const match = normalizeMatches(specificCache.payload)[0];
+    if (match) {
+      return { data: match, updatedAt: specificCache.fetchedAt.toISOString(), isStale: false };
+    }
+  }
+  const fixtureListCaches = await db.select({
+    payload: footballDataCacheTable.payload,
+    fetchedAt: footballDataCacheTable.fetchedAt,
+    expiresAt: footballDataCacheTable.expiresAt
+  }).from(footballDataCacheTable).where(eq(footballDataCacheTable.category, "fixtures")).orderBy(desc(footballDataCacheTable.fetchedAt)).limit(100);
+  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now);
+  if (listCacheMatch && !listCacheMatch.isStale) return listCacheMatch;
+  try {
+    const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
+      const match2 = normalizeMatches(payload)[0];
+      return matchSpecificTtl(match2, latestSettings);
+    });
+    const match = normalizeMatches(cached2.data)[0];
+    if (match || !listCacheMatch) {
+      return { data: match ?? null, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
+    }
+    return { ...listCacheMatch, isStale: true };
+  } catch (error40) {
+    if (listCacheMatch) return { ...listCacheMatch, isStale: true };
+    throw error40;
+  }
 }
 async function getFixtureLiveState(fixtureId) {
   const result = await getFootballMatch(fixtureId);

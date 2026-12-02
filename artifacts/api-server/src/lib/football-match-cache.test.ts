@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findMatchInFixtureListCache } from "./football-match-cache";
+import { findMatchInFixtureListCache } from "./football-match-cache.js";
 
 const fixturePayload = (id: number, homeName: string) => ({
   response: [{
