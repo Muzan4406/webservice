@@ -2161,7 +2161,8 @@ export const HealthCheckResponse = zod.object({
   "status": zod.enum(['ok']),
   "database": zod.enum(['ready']),
   "schema": zod.enum(['vip-expiry-v1']),
-  "paymentSchema": zod.enum(['ashtechpay-v1'])
+  "paymentSchema": zod.enum(['ashtechpay-v1']),
+  "footballSchema": zod.enum(['quota-streams-v1'])
 })
 
 

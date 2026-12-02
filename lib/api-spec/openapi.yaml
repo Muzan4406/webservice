@@ -1678,6 +1678,8 @@ paths:
                       - database_unavailable
                       - database_schema_outdated
                       - database_error
+                  check:
+                    type: string
 
 components:
   schemas:
@@ -3467,7 +3469,7 @@ components:
 
     HealthStatus:
       type: object
-      required: [status, database, schema, paymentSchema]
+      required: [status, database, schema, paymentSchema, footballSchema]
       properties:
         status:
           type: string
@@ -3481,3 +3483,6 @@ components:
         paymentSchema:
           type: string
           enum: [ashtechpay-v1]
+        footballSchema:
+          type: string
+          enum: [quota-streams-v1]

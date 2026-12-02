@@ -10,4 +10,5 @@ import type { HealthCheck503Status } from './healthCheck503Status';
 export type HealthCheck503 = {
   status: HealthCheck503Status;
   reason: HealthCheck503Reason;
+  check?: string;
 };

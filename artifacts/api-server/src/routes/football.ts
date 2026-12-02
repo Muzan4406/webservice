@@ -9,6 +9,7 @@ import {
   AddAdminFootballBroadcastDomainBody,
 } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
+import { getDatabaseIssue } from "../lib/database-errors.js";
 import { logger } from "../lib/logger";
 import {
   FootballStreamError,
@@ -74,6 +75,12 @@ function reportError(res: Response, error: unknown, message: string) {
   }
   if (error instanceof FootballStreamError) {
     res.status(error.statusCode).json({ error: error.message });
+    return;
+  }
+  const databaseIssue = getDatabaseIssue(error);
+  if (databaseIssue) {
+    logger.error({ reason: databaseIssue.code }, message);
+    res.status(503).json({ error: databaseIssue.message, code: databaseIssue.code });
     return;
   }
   logger.error({ error }, message);

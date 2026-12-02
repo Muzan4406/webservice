@@ -104,9 +104,10 @@ Le dépôt national manuel T-Money/Moov ne dépend pas de la clé Ashtechpay.
    pnpm --filter @workspace/db run push
    ```
 
-   Cette commande ajoute les champs utilisés par les parcours Ashtechpay et VIP.
-   Examinez toute proposition de suppression ou de renommage avant de la
-   confirmer; n'utilisez jamais `push-force`.
+   Cette commande ajoute les champs des parcours Ashtechpay et VIP, ainsi que
+   les tables de scores, de quota et de diffusion. Examinez toute proposition
+   de suppression ou de renommage avant de la confirmer; n'utilisez jamais
+   `push-force`.
 
 8. Vérifiez que `artifacts/api-server/uploads` est accessible en écriture par
    l'utilisateur du site, puis cliquez sur **Save** et **Restart App**.
@@ -121,15 +122,16 @@ curl https://votre-domaine.tld/api/healthz
 ```
 
 La première commande doit retourner une page servie par l'application. La
-seconde doit retourner `{"status":"ok","database":"ready","schema":"vip-expiry-v1","paymentSchema":"ashtechpay-v1"}`.
+seconde doit retourner `{"status":"ok","database":"ready","schema":"vip-expiry-v1","paymentSchema":"ashtechpay-v1","footballSchema":"quota-streams-v1"}`.
 Cette réponse vérifie la connexion PostgreSQL ainsi que les colonnes nécessaires
-aux comptes VIP, aux paramètres de l'application et aux parcours Ashtechpay
-(dépôts internationaux et paiements VIP). Elle confirme que la version récente
+aux comptes VIP, aux paramètres de l'application, aux parcours Ashtechpay et au
+football (scores, quota et diffusions). Elle confirme que la version récente
 du serveur est déployée. Si elle renvoie `503` avec `database_not_configured`,
 configurez `PG_URL`. Si elle renvoie `database_schema_outdated`, exécutez la
 commande de mise à jour du schéma ci-dessus, puis redémarrez l'application. Le
 champ `check` précise quelle vérification a échoué (`accounts`, `app_settings`,
-`vip_payments`, `international_deposits` ou `deposits`).
+`vip_payments`, `international_deposits`, `deposits`, `football_provider_settings`,
+`football_streams` ou `football_stream_domains`).
 Consultez **Node.js → Logs** dans Plesk si l'application redémarre. Une erreur de
 démarrage de paiement affiche aussi une référence de diagnostic : recherchez
 cette référence dans les journaux Node.js, sans partager de clés ni de mots de

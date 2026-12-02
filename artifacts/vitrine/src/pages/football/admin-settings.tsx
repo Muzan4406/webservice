@@ -108,7 +108,7 @@ export default function AdminFootballSettingsPage() {
               <NumberField label="Maximum par jour" min={0} max={1000000} value={form.requestLimitPerDay} onChange={value => setNumber('requestLimitPerDay', value)} hint="0 = automatique : 70 % du quota annoncé, ou 40 appels/jour si inconnu. La cadence est répartie sur 24 h." />
             </div>
             <div className="mt-4 border-t border-[#edf2f7] pt-3">
-              <div className="flex items-center justify-between text-[11px]"><span className="font-bold text-[#526a85]">Utilisation déclarée aujourd’hui</span><span className="font-extrabold tabular-nums text-[#2c4f76]">{config.requestsToday} / {config.requestLimitPerDay || config.dailyBudget || '—'}</span></div>
+              <div className="flex items-center justify-between text-[11px]"><span className="font-bold text-[#526a85]">Utilisation aujourd’hui / budget effectif</span><span className="font-extrabold tabular-nums text-[#2c4f76]">{config.requestsToday} / {config.dailyBudget}</span></div>
               {quotaPercent !== null && <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#edf2f7]"><div className={cx('h-full rounded-full transition-all', quotaPercent > 85 ? 'bg-amber-500' : 'bg-[#3486df]')} style={{ width: `${quotaPercent}%` }} /></div>}
               <p className="mt-2 text-[10px] text-[#8798ac]">Quota fournisseur : {config.providerQuotaCurrent ?? '—'}{config.providerQuotaLimit !== null ? ` / ${config.providerQuotaLimit}` : ''}</p>
             </div>

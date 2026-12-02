@@ -1201,11 +1201,19 @@ export const HealthStatusPaymentSchema = {
   'ashtechpay-v1': 'ashtechpay-v1',
 } as const;
 
+export type HealthStatusFootballSchema = typeof HealthStatusFootballSchema[keyof typeof HealthStatusFootballSchema];
+
+
+export const HealthStatusFootballSchema = {
+  'quota-streams-v1': 'quota-streams-v1',
+} as const;
+
 export interface HealthStatus {
   status: HealthStatusStatus;
   database: HealthStatusDatabase;
   schema: HealthStatusSchema;
   paymentSchema: HealthStatusPaymentSchema;
+  footballSchema: HealthStatusFootballSchema;
 }
 
 export type ResetCounters200 = {
@@ -1355,5 +1363,6 @@ export const HealthCheck503Reason = {
 export type HealthCheck503 = {
   status: HealthCheck503Status;
   reason: HealthCheck503Reason;
+  check?: string;
 };
 

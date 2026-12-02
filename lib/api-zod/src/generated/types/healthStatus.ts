@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { HealthStatusDatabase } from './healthStatusDatabase';
+import type { HealthStatusFootballSchema } from './healthStatusFootballSchema';
 import type { HealthStatusPaymentSchema } from './healthStatusPaymentSchema';
 import type { HealthStatusSchema } from './healthStatusSchema';
 import type { HealthStatusStatus } from './healthStatusStatus';
@@ -14,4 +15,5 @@ export interface HealthStatus {
   database: HealthStatusDatabase;
   schema: HealthStatusSchema;
   paymentSchema: HealthStatusPaymentSchema;
+  footballSchema: HealthStatusFootballSchema;
 }

@@ -62574,7 +62574,8 @@ var HealthCheckResponse = objectType({
   "status": enumType(["ok"]),
   "database": enumType(["ready"]),
   "schema": enumType(["vip-expiry-v1"]),
-  "paymentSchema": enumType(["ashtechpay-v1"])
+  "paymentSchema": enumType(["ashtechpay-v1"]),
+  "footballSchema": enumType(["quota-streams-v1"])
 });
 
 // ../../node_modules/.pnpm/pg@8.22.0/node_modules/pg/esm/index.mjs
@@ -81734,7 +81735,17 @@ router.get("/healthz", async (_req, res) => {
         id: depositsTable.id,
         reference: depositsTable.providerReference,
         provider: depositsTable.paymentProvider
-      }).from(depositsTable).limit(0)]
+      }).from(depositsTable).limit(0)],
+      ["football_provider_settings", () => db.select().from(footballProviderSettingsTable).limit(0)],
+      ["football_data_cache", () => db.select().from(footballDataCacheTable).limit(0)],
+      ["football_api_usage", () => db.select().from(footballApiUsageTable).limit(0)],
+      ["football_api_errors", () => db.select().from(footballApiErrorsTable).limit(0)],
+      ["football_favorites", () => db.select().from(footballFavoritesTable).limit(0)],
+      ["football_user_preferences", () => db.select().from(footballUserPreferencesTable).limit(0)],
+      ["football_notified_events", () => db.select().from(footballNotifiedEventsTable).limit(0)],
+      ["football_sync_fixtures", () => db.select().from(footballSyncFixturesTable).limit(0)],
+      ["football_streams", () => db.select().from(footballStreamsTable).limit(0)],
+      ["football_stream_domains", () => db.select().from(footballStreamDomainsTable).limit(0)]
     ];
     for (const [check3, run] of checks) {
       try {
@@ -81754,7 +81765,8 @@ router.get("/healthz", async (_req, res) => {
       status: "ok",
       database: "ready",
       schema: "vip-expiry-v1",
-      paymentSchema: "ashtechpay-v1"
+      paymentSchema: "ashtechpay-v1",
+      footballSchema: "quota-streams-v1"
     }));
   } catch (error40) {
     const issue2 = getDatabaseIssue(error40);
@@ -86770,6 +86782,12 @@ function reportError(res, error40, message) {
   }
   if (error40 instanceof FootballStreamError) {
     res.status(error40.statusCode).json({ error: error40.message });
+    return;
+  }
+  const databaseIssue = getDatabaseIssue(error40);
+  if (databaseIssue) {
+    logger.error({ reason: databaseIssue.code }, message);
+    res.status(503).json({ error: databaseIssue.message, code: databaseIssue.code });
     return;
   }
   logger.error({ error: error40 }, message);

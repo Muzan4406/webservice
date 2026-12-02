@@ -54,6 +54,15 @@ function hostnameOf(raw: string) {
 function formatDate(value?: string | null) {
   return value ? new Date(value).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date à confirmer';
 }
+function apiErrorMessage(error: unknown, fallback: string) {
+  if (!error || typeof error !== 'object') return fallback;
+  const value = error as { data?: unknown; message?: unknown };
+  if (value.data && typeof value.data === 'object' && 'error' in value.data) {
+    const message = (value.data as { error?: unknown }).error;
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+  return typeof value.message === 'string' && value.message.trim() ? value.message : fallback;
+}
 
 export default function AdminFootballBroadcastsPage() {
   const client = useQueryClient();
@@ -125,7 +134,7 @@ export default function AdminFootballBroadcastsPage() {
         setFeedback('Programmation enregistrée.');
         setSelected(null);
       },
-      onError: () => setFormError('Enregistrement impossible. Vérifiez les informations puis réessayez.'),
+      onError: error => setFormError(apiErrorMessage(error, 'Enregistrement impossible. Vérifiez les informations puis réessayez.')),
     });
   };
   const removeBroadcast = (fixtureId: number) => {
@@ -149,7 +158,7 @@ export default function AdminFootballBroadcastsPage() {
         setAuthorized(false);
         setFeedback(`Domaine ${hostname} approuvé.`);
       },
-      onError: () => setFormError('Ce domaine n’a pas pu être ajouté. Vérifiez la liste puis réessayez.'),
+      onError: error => setFormError(apiErrorMessage(error, 'Ce domaine n’a pas pu être ajouté. Vérifiez la liste puis réessayez.')),
     });
   };
   const removeDomain = (hostname: string) => {
@@ -162,7 +171,7 @@ export default function AdminFootballBroadcastsPage() {
     });
   };
 
-  return <FootballShell eyebrow="ADMINISTRATION · DIFFUSION" title="Diffusions autorisées" subtitle="Associez une source officielle à une rencontre du cache partagé. Les recherches restent locales aux rencontres déjà chargées." showBottomNav={false}>
+  return <FootballShell eyebrow="ADMINISTRATION · DIFFUSION" title="Diffusions autorisées" subtitle="Approuvez d’abord l’hôte HTTPS du diffuseur, puis associez son lien officiel à une rencontre." showBottomNav={false}>
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
       <a href="/admin/football" className="rounded-xl border border-[#dce7f4] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#47617f] no-underline">Réglages football</a>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e9f4ef] px-3 py-1.5 text-[10px] font-extrabold text-[#367b5a]"><ShieldCheck size={13} /> Liens officiels uniquement</span>
@@ -170,7 +179,7 @@ export default function AdminFootballBroadcastsPage() {
     {feedback && <div className="mb-4" role="status"><Notice>{feedback}</Notice></div>}
     {formError && !selected && <div className="mb-4" role="alert"><Notice tone="error">{formError}</Notice></div>}
     {broadcastsQuery.isLoading && <div className="mb-4"><SkeletonRows count={1} /></div>}
-    {broadcastsQuery.isError && <div className="mb-4"><Notice tone="error">Les programmations existantes n’ont pas pu être chargées. <button type="button" onClick={() => broadcastsQuery.refetch()} className="ml-1 underline">Réessayer</button></Notice></div>}
+    {broadcastsQuery.isError && <div className="mb-4"><Notice tone="error">{apiErrorMessage(broadcastsQuery.error, 'Les programmations existantes n’ont pas pu être chargées.')} <button type="button" onClick={() => broadcastsQuery.refetch()} className="ml-1 underline">Réessayer</button></Notice></div>}
 
     <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(310px,.6fr)]">
       <section className="overflow-hidden rounded-2xl border border-[#dce7f4] bg-white">
@@ -189,7 +198,7 @@ export default function AdminFootballBroadcastsPage() {
           {fixturesQuery.data?.isStale && <div className="mt-3"><Notice tone="warning">Le fournisseur est temporairement indisponible ou en pause. Ces rencontres proviennent du dernier cache disponible.</Notice></div>}
         </div>
         <div className="divide-y divide-[#edf2f7]">
-          {fixturesQuery.isLoading ? <div className="p-4"><SkeletonRows count={3} /></div> : fixturesQuery.isError ? <div className="p-4"><Notice tone="error">Impossible de charger les rencontres depuis le cache partagé. <button type="button" onClick={() => fixturesQuery.refetch()} className="ml-1 underline">Réessayer</button></Notice></div> : filteredFixtures.length === 0 ? <div className="px-5 py-12 text-center"><CalendarDays size={25} className="mx-auto text-[#8ca2ba]" /><p className="mt-3 text-sm font-extrabold text-[#35516f]">{fixtures.length ? 'Aucun résultat' : 'Aucune rencontre chargée'}</p><p className="mt-1 text-xs text-[#8799ad]">{fixtures.length ? 'Essayez un autre nom ou identifiant.' : 'Changez la période pour consulter les données présentes dans le cache.'}</p></div> :
+          {fixturesQuery.isLoading ? <div className="p-4"><SkeletonRows count={3} /></div> : fixturesQuery.isError ? <div className="p-4"><Notice tone="error">{apiErrorMessage(fixturesQuery.error, 'Impossible de charger les rencontres depuis le cache partagé.')} <button type="button" onClick={() => fixturesQuery.refetch()} className="ml-1 underline">Réessayer</button></Notice></div> : filteredFixtures.length === 0 ? <div className="px-5 py-12 text-center"><CalendarDays size={25} className="mx-auto text-[#8ca2ba]" /><p className="mt-3 text-sm font-extrabold text-[#35516f]">{fixtures.length ? 'Aucun résultat' : 'Aucune rencontre chargée'}</p><p className="mt-1 text-xs text-[#8799ad]">{fixtures.length ? 'Essayez un autre nom ou identifiant.' : 'Changez la période pour consulter les données présentes dans le cache.'}</p></div> :
             filteredFixtures.map(fixture => {
               const configured = broadcastByFixture.get(fixture.id);
               return <article key={fixture.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -215,14 +224,14 @@ export default function AdminFootballBroadcastsPage() {
 
       <aside className="space-y-4">
         <section className="rounded-2xl border border-[#dce7f4] bg-white p-4 sm:p-5">
-          <SectionHeading title="Domaines approuvés" detail="Les URL doivent être en HTTPS et correspondre exactement à l’un de ces hôtes." right={<Globe2 size={17} className="text-[#4387d0]" />} />
-          {domainsQuery.isLoading ? <div className="space-y-2"><div className="h-10 animate-pulse rounded-lg bg-[#eef3fa]" /><div className="h-10 animate-pulse rounded-lg bg-[#eef3fa]" /></div> : domainsQuery.isError ? <Notice tone="error">La liste des domaines n’a pas pu être chargée. <button type="button" onClick={() => domainsQuery.refetch()} className="underline">Réessayer</button></Notice> : domains.length === 0 ? <p className="rounded-xl bg-[#f6f9fc] px-3 py-4 text-center text-[11px] text-[#8799ad]">Aucun domaine approuvé pour le moment.</p> :
+          <SectionHeading title="Domaines approuvés" detail="Ajoutez chaque hôte exact avant d’enregistrer un lien HTTPS de ce diffuseur." right={<Globe2 size={17} className="text-[#4387d0]" />} />
+          {domainsQuery.isLoading ? <div className="space-y-2"><div className="h-10 animate-pulse rounded-lg bg-[#eef3fa]" /><div className="h-10 animate-pulse rounded-lg bg-[#eef3fa]" /></div> : domainsQuery.isError ? <Notice tone="error">{apiErrorMessage(domainsQuery.error, 'La liste des domaines n’a pas pu être chargée.')} <button type="button" onClick={() => domainsQuery.refetch()} className="underline">Réessayer</button></Notice> : domains.length === 0 ? <p className="rounded-xl bg-[#f6f9fc] px-3 py-4 text-center text-[11px] text-[#8799ad]">Aucun domaine approuvé pour le moment.</p> :
             <ul className="divide-y divide-[#edf2f7]">{domains.map(domain => <li key={domain.hostname} className="flex items-center gap-2 py-2.5 first:pt-0"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[#edf5ff] text-[#4387d0]"><ShieldCheck size={14} /></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-extrabold text-[#35516f]">{domain.hostname}</p><p className="text-[9px] text-[#94a3b4]">Ajouté le {formatDate(domain.createdAt)}</p></div><button type="button" aria-label={`Retirer ${domain.hostname}`} onClick={() => removeDomain(domain.hostname)} disabled={deleteDomain.isPending} className="grid h-8 w-8 place-items-center rounded-lg text-[#a77979] hover:bg-rose-50 disabled:opacity-50"><Trash2 size={14} /></button></li>)}</ul>}
           <form onSubmit={addApprovedDomain} className="mt-4 border-t border-[#edf2f7] pt-4">
             <label className="block text-[10px] font-extrabold text-[#536b85]">Ajouter un hôte exact<input value={domainDraft} onChange={event => setDomainDraft(event.target.value)} placeholder="diffuseur.example" className={inputClass} /></label>
             <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[10px] leading-4 text-amber-900"><input type="checkbox" checked={authorized} onChange={event => setAuthorized(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#b87916]" /><span>J’atteste être autorisé à référencer ce diffuseur et ses liens officiels.</span></label>
             {formError && !selected && <p className="mt-2 text-[10px] font-semibold text-rose-700" role="alert">{formError}</p>}
-            {addDomain.isError && <p className="mt-2 text-[10px] text-rose-700" role="alert">Échec de l’ajout du domaine. Vérifiez puis réessayez.</p>}
+            {addDomain.isError && !formError && <p className="mt-2 text-[10px] text-rose-700" role="alert">{apiErrorMessage(addDomain.error, 'Échec de l’ajout du domaine. Vérifiez puis réessayez.')}</p>}
             <button type="submit" disabled={!authorized || !domainDraft.trim() || addDomain.isPending} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#12355a] text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50"><Plus size={14} />{addDomain.isPending ? 'Ajout en cours…' : 'Approuver le domaine'}</button>
           </form>
         </section>
@@ -249,7 +258,7 @@ export default function AdminFootballBroadcastsPage() {
           <label className="flex items-center justify-between gap-3 rounded-xl border border-[#e5edf6] p-3"><span><span className="block text-xs font-extrabold text-[#35516f]">Programmation active</span><span className="text-[10px] text-[#8799ad]">Désactivez le flux sans supprimer ses réglages.</span></span><input type="checkbox" checked={form.status === 'active'} onChange={event => setForm({ ...form, status: event.target.checked ? 'active' : 'disabled' })} className="h-5 w-5 accent-[#318363]" /></label>
           {previewAllowed ? <div className="rounded-xl border border-[#dce7f4] bg-[#f6f9fc] p-3"><div className="mb-2 flex items-center justify-between"><p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#526a85]"><CirclePlay size={14} /> Aperçu — domaine approuvé</p><a href={form.pageUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[9px] font-extrabold text-[#3478bd]">Lien officiel <ArrowUpRight size={12} /></a></div><iframe title={`Aperçu du lecteur ${form.sourceName || 'du diffuseur'}`} src={form.embedUrl} className="aspect-video w-full rounded-lg border border-[#dce7f4] bg-[#0e2034]" referrerPolicy="no-referrer" allowFullScreen /></div> : form.integrationType === 'embed' && <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[10px] leading-4 text-amber-900">L’aperçu s’affichera uniquement après approbation du domaine du lecteur. Le lien officiel restera affiché aux membres.</div>}
           {formError && <p className="rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800" role="alert">{formError}</p>}
-          {saveBroadcast.isError && <Notice tone="error">L’enregistrement a échoué. Vérifiez les champs requis.</Notice>}
+           {saveBroadcast.isError && !formError && <Notice tone="error">{apiErrorMessage(saveBroadcast.error, 'L’enregistrement a échoué. Vérifiez les champs requis.')}</Notice>}
           <div className="flex flex-col-reverse gap-2 border-t border-[#edf2f7] pt-4 sm:flex-row sm:justify-between">
             {broadcastByFixture.has(selected.id) ? <button type="button" onClick={() => removeBroadcast(selected.id)} disabled={deleteBroadcast.isPending} className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-rose-200 px-3 text-xs font-extrabold text-rose-700 disabled:opacity-50"><Trash2 size={14} />{deleteBroadcast.isPending ? 'Suppression…' : 'Supprimer la programmation'}</button> : <span />}
             <div className="flex gap-2"><button type="button" onClick={() => setSelected(null)} className="h-10 rounded-xl border border-[#dce7f4] px-4 text-xs font-extrabold text-[#627991]">Annuler</button><button type="submit" disabled={saveBroadcast.isPending || !pageAllowed || (form.integrationType === 'embed' && !embedAllowed)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#1469c8] px-4 text-xs font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-50"><Check size={14} />{saveBroadcast.isPending ? 'Enregistrement…' : form.status === 'active' ? 'Enregistrer la programmation' : 'Enregistrer désactivée'}</button></div>
