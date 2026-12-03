@@ -15764,8 +15764,8 @@ var require_text = __commonJS({
     var debug = require_src()("body-parser:text");
     var read = require_read();
     var { normalizeOptions, passthrough } = require_utils();
-    module2.exports = text3;
-    function text3(options) {
+    module2.exports = text2;
+    function text2(options) {
       const normalizedOptions = normalizeOptions(options, "text/plain");
       return function textParser(req, res, next) {
         read(req, res, next, passthrough, debug, normalizedOptions);
@@ -16532,11 +16532,11 @@ var require_sign = __commonJS({
   "../../node_modules/.pnpm/math-intrinsics@1.1.0/node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
-    module2.exports = function sign(number5) {
-      if ($isNaN(number5) || number5 === 0) {
-        return number5;
+    module2.exports = function sign(number4) {
+      if ($isNaN(number4) || number4 === 0) {
+        return number4;
       }
-      return number5 < 0 ? -1 : 1;
+      return number4 < 0 ? -1 : 1;
     };
   }
 });
@@ -17116,8 +17116,8 @@ var require_get_intrinsic = __commonJS({
         throw new $SyntaxError("invalid intrinsic syntax, expected opening `%`");
       }
       var result = [];
-      $replace(string4, rePropName, function(match, number5, quote, subString) {
-        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number5 || match;
+      $replace(string4, rePropName, function(match, number4, quote, subString) {
+        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number4 || match;
       });
       return result;
     };
@@ -17466,11 +17466,11 @@ var require_utils2 = __commonJS({
       return conflictChannel.get(obj);
     };
     var hexTable = (function() {
-      var array3 = [];
+      var array2 = [];
       for (var i2 = 0; i2 < 256; ++i2) {
-        array3[array3.length] = "%" + ((i2 < 16 ? "0" : "") + i2.toString(16)).toUpperCase();
+        array2[array2.length] = "%" + ((i2 < 16 ? "0" : "") + i2.toString(16)).toUpperCase();
       }
-      return array3;
+      return array2;
     })();
     var compactQueue = function compactQueue2(queue) {
       while (queue.length > 1) {
@@ -17529,14 +17529,14 @@ var require_utils2 = __commonJS({
       return count2;
     };
     var limitedPair = function limitedPair2(first, second, options) {
-      var pair2 = [first, second];
-      if (options && typeof options.arrayLimit === "number" && pair2.length > options.arrayLimit) {
+      var pair = [first, second];
+      if (options && typeof options.arrayLimit === "number" && pair.length > options.arrayLimit) {
         if (options.throwOnLimitExceeded) {
           throw new RangeError("Array limit exceeded. Only " + options.arrayLimit + " element" + (options.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
         }
-        return markOverflow(arrayToObject(pair2, options), 1);
+        return markOverflow(arrayToObject(pair, options), 1);
       }
-      return pair2;
+      return pair;
     };
     var merge2 = function merge3(target, source, options) {
       if (!source) {
@@ -20194,11 +20194,11 @@ var require_dist2 = __commonJS({
     exports2.TokenData = TokenData;
     var PathError = class extends TypeError {
       constructor(message, originalPath) {
-        let text3 = message;
+        let text2 = message;
         if (originalPath)
-          text3 += `: ${originalPath}`;
-        text3 += `; visit https://git.new/pathToRegexpError for info`;
-        super(text3);
+          text2 += `: ${originalPath}`;
+        text2 += `; visit https://git.new/pathToRegexpError for info`;
+        super(text2);
         this.originalPath = originalPath;
       }
     };
@@ -20816,27 +20816,27 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module2.exports = Router21;
+    module2.exports = Router20;
     module2.exports.Route = Route;
-    function Router21(options) {
-      if (!(this instanceof Router21)) {
-        return new Router21(options);
+    function Router20(options) {
+      if (!(this instanceof Router20)) {
+        return new Router20(options);
       }
       const opts = options || {};
-      function router21(req, res, next) {
-        router21.handle(req, res, next);
+      function router20(req, res, next) {
+        router20.handle(req, res, next);
       }
-      Object.setPrototypeOf(router21, this);
-      router21.caseSensitive = opts.caseSensitive;
-      router21.mergeParams = opts.mergeParams;
-      router21.params = {};
-      router21.strict = opts.strict;
-      router21.stack = [];
-      return router21;
+      Object.setPrototypeOf(router20, this);
+      router20.caseSensitive = opts.caseSensitive;
+      router20.mergeParams = opts.mergeParams;
+      router20.params = {};
+      router20.strict = opts.strict;
+      router20.stack = [];
+      return router20;
     }
-    Router21.prototype = function() {
+    Router20.prototype = function() {
     };
-    Router21.prototype.param = function param(name, fn) {
+    Router20.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -20856,7 +20856,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router21.prototype.handle = function handle(req, res, callback) {
+    Router20.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -20983,7 +20983,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router21.prototype.use = function use(handler) {
+    Router20.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21016,7 +21016,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router21.prototype.route = function route(path) {
+    Router20.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21031,7 +21031,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router21.prototype[method] = function(path) {
+      Router20.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21214,13 +21214,13 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve2 = require("node:path").resolve;
     var once = require_once();
-    var Router21 = require_router();
+    var Router20 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app2 = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
     app2.init = function init2() {
-      var router21 = null;
+      var router20 = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
       this.settings = /* @__PURE__ */ Object.create(null);
@@ -21229,13 +21229,13 @@ var require_application = __commonJS({
         configurable: true,
         enumerable: true,
         get: function getrouter() {
-          if (router21 === null) {
-            router21 = new Router21({
+          if (router20 === null) {
+            router20 = new Router20({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
           }
-          return router21;
+          return router20;
         }
       });
     };
@@ -21306,15 +21306,15 @@ var require_application = __commonJS({
       if (fns.length === 0) {
         throw new TypeError("app.use() requires a middleware function");
       }
-      var router21 = this.router;
+      var router20 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router21.use(path, fn2);
+          return router20.use(path, fn2);
         }
         debug(".use app under %s", path);
         fn2.mountpath = path;
         fn2.parent = this;
-        router21.use(path, function mounted_app(req, res, next) {
+        router20.use(path, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -21784,9 +21784,9 @@ var require_mediaType = __commonJS({
       if (match[3]) {
         var kvps = splitParameters(match[3]).map(splitKeyValuePair);
         for (var j = 0; j < kvps.length; j++) {
-          var pair2 = kvps[j];
-          var key = pair2[0].toLowerCase();
-          var val = pair2[1];
+          var pair = kvps[j];
+          var key = pair[0].toLowerCase();
+          var val = pair[1];
           var value = val && val[0] === '"' && val[val.length - 1] === '"' ? val.slice(1, -1) : val;
           if (key === "q") {
             q = parseFloat(value);
@@ -23979,7 +23979,7 @@ var require_express = __commonJS({
     var EventEmitter = require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router21 = require_router();
+    var Router20 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -24001,8 +24001,8 @@ var require_express = __commonJS({
     exports2.application = proto;
     exports2.request = req;
     exports2.response = res;
-    exports2.Route = Router21.Route;
-    exports2.Router = Router21;
+    exports2.Route = Router20.Route;
+    exports2.Router = Router20;
     exports2.json = bodyParser.json;
     exports2.raw = bodyParser.raw;
     exports2.static = require_serve_static();
@@ -27647,20 +27647,20 @@ var require_safe_stable_stringify = __commonJS({
       }
       return JSON.stringify(str);
     }
-    function sort(array3, comparator) {
-      if (array3.length > 200 || comparator) {
-        return array3.sort(comparator);
+    function sort(array2, comparator) {
+      if (array2.length > 200 || comparator) {
+        return array2.sort(comparator);
       }
-      for (let i2 = 1; i2 < array3.length; i2++) {
-        const currentValue = array3[i2];
+      for (let i2 = 1; i2 < array2.length; i2++) {
+        const currentValue = array2[i2];
         let position = i2;
-        while (position !== 0 && array3[position - 1] > currentValue) {
-          array3[position] = array3[position - 1];
+        while (position !== 0 && array2[position - 1] > currentValue) {
+          array2[position] = array2[position - 1];
           position--;
         }
-        array3[position] = currentValue;
+        array2[position] = currentValue;
       }
-      return array3;
+      return array2;
     }
     var typedArrayPrototypeGetSymbolToStringTag = Object.getOwnPropertyDescriptor(
       Object.getPrototypeOf(
@@ -27673,14 +27673,14 @@ var require_safe_stable_stringify = __commonJS({
     function isTypedArrayWithEntries(value) {
       return typedArrayPrototypeGetSymbolToStringTag.call(value) !== void 0 && value.length !== 0;
     }
-    function stringifyTypedArray(array3, separator, maximumBreadth) {
-      if (array3.length < maximumBreadth) {
-        maximumBreadth = array3.length;
+    function stringifyTypedArray(array2, separator, maximumBreadth) {
+      if (array2.length < maximumBreadth) {
+        maximumBreadth = array2.length;
       }
       const whitespace = separator === "," ? "" : " ";
-      let res = `"0":${whitespace}${array3[0]}`;
+      let res = `"0":${whitespace}${array2[0]}`;
       for (let i2 = 1; i2 < maximumBreadth; i2++) {
-        res += `${separator}"${i2}":${whitespace}${array3[i2]}`;
+        res += `${separator}"${i2}":${whitespace}${array2[i2]}`;
       }
       return res;
     }
@@ -27740,11 +27740,11 @@ var require_safe_stable_stringify = __commonJS({
       }
       return value === void 0 ? Infinity : value;
     }
-    function getItemCount(number5) {
-      if (number5 === 1) {
+    function getItemCount(number4) {
+      if (number4 === 1) {
         return "1 item";
       }
-      return `${number5} items`;
+      return `${number4} items`;
     }
     function getUniqueReplacerSet(replacerArray) {
       const replacerSet = /* @__PURE__ */ new Set();
@@ -28337,9 +28337,9 @@ var require_multistream = __commonJS({
         this.minLevel = streams[0].level;
         return res;
       }
-      function remove(id2) {
+      function remove(id) {
         const { streams } = this;
-        const index2 = streams.findIndex((s2) => s2.id === id2);
+        const index2 = streams.findIndex((s2) => s2.id === id);
         if (index2 >= 0) {
           streams.splice(index2, 1);
           streams.sort(compareByLevel);
@@ -28472,8 +28472,8 @@ var require_pino = __commonJS({
         bindings(bindings) {
           return bindings;
         },
-        level(label, number5) {
-          return { level: number5 };
+        level(label, number4) {
+          return { level: number4 };
         }
       }),
       hooks: {
@@ -28958,12 +28958,12 @@ var require_postgres_array = __commonJS({
 // ../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/arrayParser.js
 var require_arrayParser = __commonJS({
   "../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/arrayParser.js"(exports2, module2) {
-    var array3 = require_postgres_array();
+    var array2 = require_postgres_array();
     module2.exports = {
       create: function(source, transform2) {
         return {
           parse: function() {
-            return array3.parse(source, transform2);
+            return array2.parse(source, transform2);
           }
         };
       }
@@ -29207,7 +29207,7 @@ var require_postgres_bytea = __commonJS({
 // ../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/textParsers.js
 var require_textParsers = __commonJS({
   "../../node_modules/.pnpm/pg-types@2.2.0/node_modules/pg-types/lib/textParsers.js"(exports2, module2) {
-    var array3 = require_postgres_array();
+    var array2 = require_postgres_array();
     var arrayParser = require_arrayParser();
     var parseDate = require_postgres_date();
     var parseInterval = require_postgres_interval();
@@ -29224,18 +29224,18 @@ var require_textParsers = __commonJS({
     }
     function parseBoolArray(value) {
       if (!value) return null;
-      return array3.parse(value, parseBool);
+      return array2.parse(value, parseBool);
     }
     function parseBaseTenInt(string4) {
       return parseInt(string4, 10);
     }
     function parseIntegerArray(value) {
       if (!value) return null;
-      return array3.parse(value, allowNull(parseBaseTenInt));
+      return array2.parse(value, allowNull(parseBaseTenInt));
     }
     function parseBigIntegerArray(value) {
       if (!value) return null;
-      return array3.parse(value, allowNull(function(entry) {
+      return array2.parse(value, allowNull(function(entry) {
         return parseBigInteger(entry).trim();
       }));
     }
@@ -29298,7 +29298,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      return array3.parse(value, allowNull(parseByteA));
+      return array2.parse(value, allowNull(parseByteA));
     };
     var parseInteger = function(value) {
       return parseInt(value, 10);
@@ -29314,7 +29314,7 @@ var require_textParsers = __commonJS({
       if (!value) {
         return null;
       }
-      return array3.parse(value, allowNull(JSON.parse));
+      return array2.parse(value, allowNull(JSON.parse));
     };
     var parsePoint = function(value) {
       if (value[0] !== "(") {
@@ -29636,20 +29636,20 @@ var require_binaryParsers = __commonJS({
         }
       };
       var parse3 = function(dimension, elementType2) {
-        var array3 = [];
+        var array2 = [];
         var i3;
         if (dimension.length > 1) {
           var count2 = dimension.shift();
           for (i3 = 0; i3 < count2; i3++) {
-            array3[i3] = parse3(dimension, elementType2);
+            array2[i3] = parse3(dimension, elementType2);
           }
           dimension.unshift(count2);
         } else {
           for (i3 = 0; i3 < dimension[0]; i3++) {
-            array3[i3] = parseElement(elementType2);
+            array2[i3] = parseElement(elementType2);
           }
         }
-        return array3;
+        return array2;
       };
       return parse3(dims, elementType);
     };
@@ -30043,11 +30043,11 @@ var require_utils5 = __commonJS({
       const outer = await md5(Buffer.concat([Buffer.from(inner), salt]));
       return "md5" + outer;
     }
-    async function sha256(text3) {
-      return await subtleCrypto.digest("SHA-256", text3);
+    async function sha256(text2) {
+      return await subtleCrypto.digest("SHA-256", text2);
     }
-    async function hashByName(hashName, text3) {
-      return await subtleCrypto.digest(hashName, text3);
+    async function hashByName(hashName, text2) {
+      return await subtleCrypto.digest(hashName, text2);
     }
     async function hmacSha256(keyBuffer, msg) {
       const key = await subtleCrypto.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -30268,21 +30268,21 @@ var require_sasl = __commonJS({
         throw new Error("SASL: SCRAM-SERVER-FINAL-MESSAGE: server signature does not match");
       }
     }
-    function isPrintableChars(text3) {
-      if (typeof text3 !== "string") {
+    function isPrintableChars(text2) {
+      if (typeof text2 !== "string") {
         throw new TypeError("SASL: text must be a string");
       }
-      return text3.split("").map((_, i2) => text3.charCodeAt(i2)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
+      return text2.split("").map((_, i2) => text2.charCodeAt(i2)).every((c) => c >= 33 && c <= 43 || c >= 45 && c <= 126);
     }
-    function isBase64(text3) {
-      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text3);
+    function isBase64(text2) {
+      return /^(?:[a-zA-Z0-9+/]{4})*(?:[a-zA-Z0-9+/]{2}==|[a-zA-Z0-9+/]{3}=)?$/.test(text2);
     }
-    function parseAttributePairs(text3) {
-      if (typeof text3 !== "string") {
+    function parseAttributePairs(text2) {
+      if (typeof text2 !== "string") {
         throw new TypeError("SASL: attribute pairs text must be a string");
       }
       return new Map(
-        text3.split(",").map((attrValue) => {
+        text2.split(",").map((attrValue) => {
           if (!/^.=/.test(attrValue)) {
             throw new Error("SASL: Invalid attribute pair entry");
           }
@@ -31161,9 +31161,9 @@ var require_messages = __commonJS({
     };
     exports2.ReadyForQueryMessage = ReadyForQueryMessage;
     var CommandCompleteMessage = class {
-      constructor(length, text3) {
+      constructor(length, text2) {
         this.length = length;
-        this.text = text3;
+        this.text = text2;
         this.name = "commandComplete";
       }
     };
@@ -31335,8 +31335,8 @@ var require_serializer = __commonJS({
         /* code.startup */
       );
     };
-    var query = (text3) => {
-      return writer.addCString(text3).flush(
+    var query = (text2) => {
+      return writer.addCString(text2).flush(
         81
         /* code.query */
       );
@@ -31461,8 +31461,8 @@ var require_serializer = __commonJS({
       return msg.name ? cstringMessage(68, `${msg.type}${msg.name || ""}`) : msg.type === "P" ? emptyDescribePortal : emptyDescribeStatement;
     };
     var close = (msg) => {
-      const text3 = `${msg.type}${msg.name || ""}`;
-      return cstringMessage(67, text3);
+      const text2 = `${msg.type}${msg.name || ""}`;
+      return cstringMessage(67, text2);
     };
     var copyData = (chunk) => {
       return writer.add(chunk).flush(
@@ -31734,8 +31734,8 @@ var require_parser = __commonJS({
       return new messages_1.ReadyForQueryMessage(LATEINIT_LENGTH, status);
     };
     var parseCommandCompleteMessage = (reader) => {
-      const text3 = reader.cstring();
-      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text3);
+      const text2 = reader.cstring();
+      return new messages_1.CommandCompleteMessage(LATEINIT_LENGTH, text2);
     };
     var parseCopyData = (reader, length) => {
       const chunk = reader.bytes(length - 4);
@@ -32116,8 +32116,8 @@ var require_connection = __commonJS({
         }
         return this.stream.write(buffer);
       }
-      query(text3) {
-        this._send(serialize.query(text3));
+      query(text2) {
+        this._send(serialize.query(text2));
       }
       // send parse message
       parse(query) {
@@ -33458,9 +33458,9 @@ var require_pg_pool = __commonJS({
         this._idle.push(new IdleItem(client, idleListener, tid));
         this._pulseQueue();
       }
-      query(text3, values, cb) {
-        if (typeof text3 === "function") {
-          const response2 = promisify2(this.Promise, text3);
+      query(text2, values, cb) {
+        if (typeof text2 === "function") {
+          const response2 = promisify2(this.Promise, text2);
           setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           });
@@ -33488,7 +33488,7 @@ var require_pg_pool = __commonJS({
           client.once("error", onError);
           this.log("dispatching query");
           try {
-            client.query(text3, values, (err2, res) => {
+            client.query(text2, values, (err2, res) => {
               this.log("query dispatched");
               client.removeListener("error", onError);
               if (clientReleased) {
@@ -34027,20 +34027,20 @@ var require_bn = __commonJS({
         ctor.prototype = new TempCtor();
         ctor.prototype.constructor = ctor;
       }
-      function BN(number5, base, endian) {
-        if (BN.isBN(number5)) {
-          return number5;
+      function BN(number4, base, endian) {
+        if (BN.isBN(number4)) {
+          return number4;
         }
         this.negative = 0;
         this.words = null;
         this.length = 0;
         this.red = null;
-        if (number5 !== null) {
+        if (number4 !== null) {
           if (base === "le" || base === "be") {
             endian = base;
             base = 10;
           }
-          this._init(number5 || 0, base || 10, endian || "be");
+          this._init(number4 || 0, base || 10, endian || "be");
         }
       }
       if (typeof module3 === "object") {
@@ -34073,53 +34073,53 @@ var require_bn = __commonJS({
         if (left.cmp(right) < 0) return left;
         return right;
       };
-      BN.prototype._init = function init2(number5, base, endian) {
-        if (typeof number5 === "number") {
-          return this._initNumber(number5, base, endian);
+      BN.prototype._init = function init2(number4, base, endian) {
+        if (typeof number4 === "number") {
+          return this._initNumber(number4, base, endian);
         }
-        if (typeof number5 === "object") {
-          return this._initArray(number5, base, endian);
+        if (typeof number4 === "object") {
+          return this._initArray(number4, base, endian);
         }
         if (base === "hex") {
           base = 16;
         }
         assert2(base === (base | 0) && base >= 2 && base <= 36);
-        number5 = number5.toString().replace(/\s+/g, "");
+        number4 = number4.toString().replace(/\s+/g, "");
         var start = 0;
-        if (number5[0] === "-") {
+        if (number4[0] === "-") {
           start++;
           this.negative = 1;
         }
-        if (start < number5.length) {
+        if (start < number4.length) {
           if (base === 16) {
-            this._parseHex(number5, start, endian);
+            this._parseHex(number4, start, endian);
           } else {
-            this._parseBase(number5, base, start);
+            this._parseBase(number4, base, start);
             if (endian === "le") {
               this._initArray(this.toArray(), base, endian);
             }
           }
         }
       };
-      BN.prototype._initNumber = function _initNumber(number5, base, endian) {
-        if (number5 < 0) {
+      BN.prototype._initNumber = function _initNumber(number4, base, endian) {
+        if (number4 < 0) {
           this.negative = 1;
-          number5 = -number5;
+          number4 = -number4;
         }
-        if (number5 < 67108864) {
-          this.words = [number5 & 67108863];
+        if (number4 < 67108864) {
+          this.words = [number4 & 67108863];
           this.length = 1;
-        } else if (number5 < 4503599627370496) {
+        } else if (number4 < 4503599627370496) {
           this.words = [
-            number5 & 67108863,
-            number5 / 67108864 & 67108863
+            number4 & 67108863,
+            number4 / 67108864 & 67108863
           ];
           this.length = 2;
         } else {
-          assert2(number5 < 9007199254740992);
+          assert2(number4 < 9007199254740992);
           this.words = [
-            number5 & 67108863,
-            number5 / 67108864 & 67108863,
+            number4 & 67108863,
+            number4 / 67108864 & 67108863,
             1
           ];
           this.length = 3;
@@ -34127,14 +34127,14 @@ var require_bn = __commonJS({
         if (endian !== "le") return;
         this._initArray(this.toArray(), base, endian);
       };
-      BN.prototype._initArray = function _initArray(number5, base, endian) {
-        assert2(typeof number5.length === "number");
-        if (number5.length <= 0) {
+      BN.prototype._initArray = function _initArray(number4, base, endian) {
+        assert2(typeof number4.length === "number");
+        if (number4.length <= 0) {
           this.words = [0];
           this.length = 1;
           return this;
         }
-        this.length = Math.ceil(number5.length / 3);
+        this.length = Math.ceil(number4.length / 3);
         this.words = new Array(this.length);
         for (var i2 = 0; i2 < this.length; i2++) {
           this.words[i2] = 0;
@@ -34142,8 +34142,8 @@ var require_bn = __commonJS({
         var j, w;
         var off = 0;
         if (endian === "be") {
-          for (i2 = number5.length - 1, j = 0; i2 >= 0; i2 -= 3) {
-            w = number5[i2] | number5[i2 - 1] << 8 | number5[i2 - 2] << 16;
+          for (i2 = number4.length - 1, j = 0; i2 >= 0; i2 -= 3) {
+            w = number4[i2] | number4[i2 - 1] << 8 | number4[i2 - 2] << 16;
             this.words[j] |= w << off & 67108863;
             this.words[j + 1] = w >>> 26 - off & 67108863;
             off += 24;
@@ -34153,8 +34153,8 @@ var require_bn = __commonJS({
             }
           }
         } else if (endian === "le") {
-          for (i2 = 0, j = 0; i2 < number5.length; i2 += 3) {
-            w = number5[i2] | number5[i2 + 1] << 8 | number5[i2 + 2] << 16;
+          for (i2 = 0, j = 0; i2 < number4.length; i2 += 3) {
+            w = number4[i2] | number4[i2 + 1] << 8 | number4[i2 + 2] << 16;
             this.words[j] |= w << off & 67108863;
             this.words[j + 1] = w >>> 26 - off & 67108863;
             off += 24;
@@ -34183,8 +34183,8 @@ var require_bn = __commonJS({
         }
         return r2;
       }
-      BN.prototype._parseHex = function _parseHex(number5, start, endian) {
-        this.length = Math.ceil((number5.length - start) / 6);
+      BN.prototype._parseHex = function _parseHex(number4, start, endian) {
+        this.length = Math.ceil((number4.length - start) / 6);
         this.words = new Array(this.length);
         for (var i2 = 0; i2 < this.length; i2++) {
           this.words[i2] = 0;
@@ -34193,8 +34193,8 @@ var require_bn = __commonJS({
         var j = 0;
         var w;
         if (endian === "be") {
-          for (i2 = number5.length - 1; i2 >= start; i2 -= 2) {
-            w = parseHexByte(number5, start, i2) << off;
+          for (i2 = number4.length - 1; i2 >= start; i2 -= 2) {
+            w = parseHexByte(number4, start, i2) << off;
             this.words[j] |= w & 67108863;
             if (off >= 18) {
               off -= 18;
@@ -34205,9 +34205,9 @@ var require_bn = __commonJS({
             }
           }
         } else {
-          var parseLength = number5.length - start;
-          for (i2 = parseLength % 2 === 0 ? start + 1 : start; i2 < number5.length; i2 += 2) {
-            w = parseHexByte(number5, start, i2) << off;
+          var parseLength = number4.length - start;
+          for (i2 = parseLength % 2 === 0 ? start + 1 : start; i2 < number4.length; i2 += 2) {
+            w = parseHexByte(number4, start, i2) << off;
             this.words[j] |= w & 67108863;
             if (off >= 18) {
               off -= 18;
@@ -34236,7 +34236,7 @@ var require_bn = __commonJS({
         }
         return r2;
       }
-      BN.prototype._parseBase = function _parseBase(number5, base, start) {
+      BN.prototype._parseBase = function _parseBase(number4, base, start) {
         this.words = [0];
         this.length = 1;
         for (var limbLen = 0, limbPow = 1; limbPow <= 67108863; limbPow *= base) {
@@ -34244,12 +34244,12 @@ var require_bn = __commonJS({
         }
         limbLen--;
         limbPow = limbPow / base | 0;
-        var total = number5.length - start;
+        var total = number4.length - start;
         var mod = total % limbLen;
         var end = Math.min(total, total - mod) + start;
         var word = 0;
         for (var i2 = start; i2 < end; i2 += limbLen) {
-          word = parseBase(number5, i2, i2 + limbLen, base);
+          word = parseBase(number4, i2, i2 + limbLen, base);
           this.imuln(limbPow);
           if (this.words[0] + word < 67108864) {
             this.words[0] += word;
@@ -34259,7 +34259,7 @@ var require_bn = __commonJS({
         }
         if (mod !== 0) {
           var pow = 1;
-          word = parseBase(number5, i2, number5.length, base);
+          word = parseBase(number4, i2, number4.length, base);
           for (i2 = 0; i2 < mod; i2++) {
             pow *= base;
           }
@@ -37723,38 +37723,38 @@ var require_der2 = __commonJS({
         return this.reporter.error("Encoding of string type: " + tag + " unsupported");
       }
     };
-    DERNode.prototype._encodeObjid = function encodeObjid(id2, values, relative) {
-      if (typeof id2 === "string") {
+    DERNode.prototype._encodeObjid = function encodeObjid(id, values, relative) {
+      if (typeof id === "string") {
         if (!values)
           return this.reporter.error("string objid given, but no values map found");
-        if (!values.hasOwnProperty(id2))
+        if (!values.hasOwnProperty(id))
           return this.reporter.error("objid not found in values map");
-        id2 = values[id2].split(/[\s.]+/g);
-        for (let i2 = 0; i2 < id2.length; i2++)
-          id2[i2] |= 0;
-      } else if (Array.isArray(id2)) {
-        id2 = id2.slice();
-        for (let i2 = 0; i2 < id2.length; i2++)
-          id2[i2] |= 0;
+        id = values[id].split(/[\s.]+/g);
+        for (let i2 = 0; i2 < id.length; i2++)
+          id[i2] |= 0;
+      } else if (Array.isArray(id)) {
+        id = id.slice();
+        for (let i2 = 0; i2 < id.length; i2++)
+          id[i2] |= 0;
       }
-      if (!Array.isArray(id2)) {
-        return this.reporter.error("objid() should be either array or string, got: " + JSON.stringify(id2));
+      if (!Array.isArray(id)) {
+        return this.reporter.error("objid() should be either array or string, got: " + JSON.stringify(id));
       }
       if (!relative) {
-        if (id2[1] >= 40)
+        if (id[1] >= 40)
           return this.reporter.error("Second objid identifier OOB");
-        id2.splice(0, 2, id2[0] * 40 + id2[1]);
+        id.splice(0, 2, id[0] * 40 + id[1]);
       }
       let size = 0;
-      for (let i2 = 0; i2 < id2.length; i2++) {
-        let ident = id2[i2];
+      for (let i2 = 0; i2 < id.length; i2++) {
+        let ident = id[i2];
         for (size++; ident >= 128; ident >>= 7)
           size++;
       }
       const objid = Buffer4.alloc(size);
       let offset = objid.length - 1;
-      for (let i2 = id2.length - 1; i2 >= 0; i2--) {
-        let ident = id2[i2];
+      for (let i2 = id.length - 1; i2 >= 0; i2--) {
+        let ident = id[i2];
         objid[offset--] = ident & 127;
         while ((ident >>= 7) > 0)
           objid[offset--] = 128 | ident & 127;
@@ -41020,8 +41020,8 @@ var require_common2 = __commonJS({
       }
       function redactString(obj, key) {
         if (typeof obj === "object" && obj !== null && typeof obj[key] === "string") {
-          const text3 = obj[key];
-          if (/grant_type=/i.test(text3) || /assertion=/i.test(text3) || /secret/i.test(text3)) {
+          const text2 = obj[key];
+          if (/grant_type=/i.test(text2) || /assertion=/i.test(text2) || /secret/i.test(text2)) {
             obj[key] = REDACT;
           }
         }
@@ -41905,12 +41905,12 @@ var require_ponyfill_es2018 = __commonJS({
         return new Uint8Array(buffer);
       }
       function DequeueValue(container) {
-        const pair2 = container._queue.shift();
-        container._queueTotalSize -= pair2.size;
+        const pair = container._queue.shift();
+        container._queueTotalSize -= pair.size;
         if (container._queueTotalSize < 0) {
           container._queueTotalSize = 0;
         }
-        return pair2.value;
+        return pair.value;
       }
       function EnqueueValueWithSize(container, value, size) {
         if (!IsNonNegativeNumber(size) || size === Infinity) {
@@ -41920,8 +41920,8 @@ var require_ponyfill_es2018 = __commonJS({
         container._queueTotalSize += size;
       }
       function PeekQueueValue(container) {
-        const pair2 = container._queue.peek();
-        return pair2.value;
+        const pair = container._queue.peek();
+        return pair.value;
       }
       function ResetQueue(container) {
         container._queue = new SimpleQueue();
@@ -44701,12 +44701,12 @@ var require_ponyfill_es2018 = __commonJS({
           throw new TypeError(`${context} is not an AbortSignal.`);
         }
       }
-      function convertReadableWritablePair(pair2, context) {
-        assertDictionary(pair2, context);
-        const readable = pair2 === null || pair2 === void 0 ? void 0 : pair2.readable;
+      function convertReadableWritablePair(pair, context) {
+        assertDictionary(pair, context);
+        const readable = pair === null || pair === void 0 ? void 0 : pair.readable;
         assertRequiredField(readable, "readable", "ReadableWritablePair");
         assertReadableStream(readable, `${context} has member 'readable' that`);
-        const writable = pair2 === null || pair2 === void 0 ? void 0 : pair2.writable;
+        const writable = pair === null || pair === void 0 ? void 0 : pair.writable;
         assertRequiredField(writable, "writable", "ReadableWritablePair");
         assertWritableStream(writable, `${context} has member 'writable' that`);
         return { readable, writable };
@@ -46558,8 +46558,8 @@ var init_body = __esm({
        * @return  Promise
        */
       async json() {
-        const text3 = await this.text();
-        return JSON.parse(text3);
+        const text2 = await this.text();
+        return JSON.parse(text2);
       }
       /**
        * Decode response as text
@@ -46672,9 +46672,9 @@ var init_body = __esm({
 // ../../node_modules/.pnpm/node-fetch@3.3.2/node_modules/node-fetch/src/headers.js
 function fromRawHeaders(headers = []) {
   return new Headers2(
-    headers.reduce((result, value, index2, array3) => {
+    headers.reduce((result, value, index2, array2) => {
       if (index2 % 2 === 0) {
-        result.push(array3.slice(index2, index2 + 2));
+        result.push(array2.slice(index2, index2 + 2));
       }
       return result;
     }, []).filter(([name, value]) => {
@@ -46730,16 +46730,16 @@ var init_headers = __esm({
             if (typeof method !== "function") {
               throw new TypeError("Header pairs must be iterable");
             }
-            result = [...init2].map((pair2) => {
-              if (typeof pair2 !== "object" || import_node_util2.types.isBoxedPrimitive(pair2)) {
+            result = [...init2].map((pair) => {
+              if (typeof pair !== "object" || import_node_util2.types.isBoxedPrimitive(pair)) {
                 throw new TypeError("Each header pair must be an iterable object");
               }
-              return [...pair2];
-            }).map((pair2) => {
-              if (pair2.length !== 2) {
+              return [...pair];
+            }).map((pair) => {
+              if (pair.length !== 2) {
                 throw new TypeError("Each header pair must be a name/value tuple");
               }
-              return [...pair2];
+              return [...pair];
             });
           }
         } else {
@@ -48754,7 +48754,7 @@ var require_bignumber = __commonJS({
             return q;
           };
         })();
-        function format(n, i2, rm, id2) {
+        function format(n, i2, rm, id) {
           var c0, e2, ne2, len, str;
           if (rm == null) rm = ROUNDING_MODE;
           else intCheck(rm, 0, 8);
@@ -48763,17 +48763,17 @@ var require_bignumber = __commonJS({
           ne2 = n.e;
           if (i2 == null) {
             str = coeffToString(n.c);
-            str = id2 == 1 || id2 == 2 && (ne2 <= TO_EXP_NEG || ne2 >= TO_EXP_POS) ? toExponential(str, ne2) : toFixedPoint(str, ne2, "0");
+            str = id == 1 || id == 2 && (ne2 <= TO_EXP_NEG || ne2 >= TO_EXP_POS) ? toExponential(str, ne2) : toFixedPoint(str, ne2, "0");
           } else {
             n = round(new BigNumber2(n), i2, rm);
             e2 = n.e;
             str = coeffToString(n.c);
             len = str.length;
-            if (id2 == 1 || id2 == 2 && (i2 <= e2 || e2 <= TO_EXP_NEG)) {
+            if (id == 1 || id == 2 && (i2 <= e2 || e2 <= TO_EXP_NEG)) {
               for (; len < i2; str += "0", len++) ;
               str = toExponential(str, e2);
             } else {
-              i2 -= ne2 + (id2 === 2 && e2 > ne2);
+              i2 -= ne2 + (id === 2 && e2 > ne2);
               str = toFixedPoint(str, e2, "0");
               if (e2 + 1 > len) {
                 if (--i2 > 0) for (str += "."; i2--; str += "0") ;
@@ -49711,22 +49711,22 @@ var require_parse2 = __commonJS({
         n: "\n",
         r: "\r",
         t: "	"
-      }, text3, error40 = function(m2) {
+      }, text2, error40 = function(m2) {
         throw {
           name: "SyntaxError",
           message: m2,
           at,
-          text: text3
+          text: text2
         };
       }, next = function(c) {
         if (c && c !== ch) {
           error40("Expected '" + c + "' instead of '" + ch + "'");
         }
-        ch = text3.charAt(at);
+        ch = text2.charAt(at);
         at += 1;
         return ch;
-      }, number5 = function() {
-        var number6, string5 = "";
+      }, number4 = function() {
+        var number5, string5 = "";
         if (ch === "-") {
           string5 = "-";
           next("-");
@@ -49753,15 +49753,15 @@ var require_parse2 = __commonJS({
             next();
           }
         }
-        number6 = +string5;
-        if (!isFinite(number6)) {
+        number5 = +string5;
+        if (!isFinite(number5)) {
           error40("Bad number");
         } else {
           if (BigNumber == null) BigNumber = require_bignumber();
           if (string5.length > 15)
             return _options.storeAsString ? string5 : _options.useNativeBigInt ? BigInt(string5) : new BigNumber(string5);
           else
-            return !_options.alwaysParseAsBig ? number6 : _options.useNativeBigInt ? BigInt(number6) : new BigNumber(number6);
+            return !_options.alwaysParseAsBig ? number5 : _options.useNativeBigInt ? BigInt(number5) : new BigNumber(number5);
         }
       }, string4 = function() {
         var hex, i2, string5 = "", uffff;
@@ -49769,12 +49769,12 @@ var require_parse2 = __commonJS({
           var startAt = at;
           while (next()) {
             if (ch === '"') {
-              if (at - 1 > startAt) string5 += text3.substring(startAt, at - 1);
+              if (at - 1 > startAt) string5 += text2.substring(startAt, at - 1);
               next();
               return string5;
             }
             if (ch === "\\") {
-              if (at - 1 > startAt) string5 += text3.substring(startAt, at - 1);
+              if (at - 1 > startAt) string5 += text2.substring(startAt, at - 1);
               next();
               if (ch === "u") {
                 uffff = 0;
@@ -49823,21 +49823,21 @@ var require_parse2 = __commonJS({
             return null;
         }
         error40("Unexpected '" + ch + "'");
-      }, value, array3 = function() {
-        var array4 = [];
+      }, value, array2 = function() {
+        var array3 = [];
         if (ch === "[") {
           next("[");
           white();
           if (ch === "]") {
             next("]");
-            return array4;
+            return array3;
           }
           while (ch) {
-            array4.push(value());
+            array3.push(value());
             white();
             if (ch === "]") {
               next("]");
-              return array4;
+              return array3;
             }
             next(",");
             white();
@@ -49896,18 +49896,18 @@ var require_parse2 = __commonJS({
           case "{":
             return object2();
           case "[":
-            return array3();
+            return array2();
           case '"':
             return string4();
           case "-":
-            return number5();
+            return number4();
           default:
-            return ch >= "0" && ch <= "9" ? number5() : word();
+            return ch >= "0" && ch <= "9" ? number4() : word();
         }
       };
       return function(source, reviver) {
         var result;
-        text3 = source + "";
+        text2 = source + "";
         at = 0;
         ch = " ";
         result = value();
@@ -50773,9 +50773,9 @@ var require_crypto = __commonJS({
         return base64js.fromByteArray(new Uint8Array(outputBuffer));
       }
       randomBytesBase64(count2) {
-        const array3 = new Uint8Array(count2);
-        window.crypto.getRandomValues(array3);
-        return base64js.fromByteArray(array3);
+        const array2 = new Uint8Array(count2);
+        window.crypto.getRandomValues(array2);
+        return base64js.fromByteArray(array2);
       }
       static padBase64(base643) {
         while (base643.length % 4 !== 0) {
@@ -50809,8 +50809,8 @@ var require_crypto = __commonJS({
         const result = new TextDecoder().decode(uint8array);
         return result;
       }
-      encodeBase64StringUtf8(text3) {
-        const uint8array = new TextEncoder().encode(text3);
+      encodeBase64StringUtf8(text2) {
+        const uint8array = new TextEncoder().encode(text2);
         const result = base64js.fromByteArray(uint8array);
         return result;
       }
@@ -50878,8 +50878,8 @@ var require_crypto2 = __commonJS({
       decodeBase64StringUtf8(base643) {
         return Buffer.from(base643, "base64").toString("utf-8");
       }
-      encodeBase64StringUtf8(text3) {
-        return Buffer.from(text3, "utf-8").toString("base64");
+      encodeBase64StringUtf8(text2) {
+        return Buffer.from(text2, "utf-8").toString("base64");
       }
       /**
        * Computes the SHA-256 hash of the provided string.
@@ -57107,14 +57107,14 @@ var require_src6 = __commonJS({
 });
 
 // src/app.ts
-var import_express21 = __toESM(require_express2(), 1);
+var import_express20 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
 var import_node_path5 = require("node:path");
 var import_node_url3 = require("node:url");
 
 // src/routes/index.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -57168,8 +57168,8 @@ var util;
     return void 0;
   };
   util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && Number.isFinite(val) && Math.floor(val) === val;
-  function joinValues2(array3, separator = " | ") {
-    return array3.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
+  function joinValues2(array2, separator = " | ") {
+    return array2.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
   }
   util2.joinValues = joinValues2;
   util2.jsonStringifyReplacer = (_, value) => {
@@ -57546,9 +57546,9 @@ var ParseStatus = class _ParseStatus {
   }
   static async mergeObjectAsync(status, pairs) {
     const syncPairs = [];
-    for (const pair2 of pairs) {
-      const key = await pair2.key;
-      const value = await pair2.value;
+    for (const pair of pairs) {
+      const key = await pair.key;
+      const value = await pair.value;
       syncPairs.push({
         key,
         value
@@ -57558,8 +57558,8 @@ var ParseStatus = class _ParseStatus {
   }
   static mergeObjectSync(status, pairs) {
     const finalObject = {};
-    for (const pair2 of pairs) {
-      const { key, value } = pair2;
+    for (const pair of pairs) {
+      const { key, value } = pair;
       if (key.status === "aborted")
         return INVALID;
       if (value.status === "aborted")
@@ -57568,7 +57568,7 @@ var ParseStatus = class _ParseStatus {
         status.dirty();
       if (value.status === "dirty")
         status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair2.alwaysSet)) {
+      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
         finalObject[key.value] = value.value;
       }
     }
@@ -59451,13 +59451,13 @@ var ZodObject = class _ZodObject extends ZodType {
     if (ctx.common.async) {
       return Promise.resolve().then(async () => {
         const syncPairs = [];
-        for (const pair2 of pairs) {
-          const key = await pair2.key;
-          const value = await pair2.value;
+        for (const pair of pairs) {
+          const key = await pair.key;
+          const value = await pair.value;
           syncPairs.push({
             key,
             value,
-            alwaysSet: pair2.alwaysSet
+            alwaysSet: pair.alwaysSet
           });
         }
         return syncPairs;
@@ -60142,9 +60142,9 @@ var ZodMap = class extends ZodType {
     if (ctx.common.async) {
       const finalMap = /* @__PURE__ */ new Map();
       return Promise.resolve().then(async () => {
-        for (const pair2 of pairs) {
-          const key = await pair2.key;
-          const value = await pair2.value;
+        for (const pair of pairs) {
+          const key = await pair.key;
+          const value = await pair.value;
           if (key.status === "aborted" || value.status === "aborted") {
             return INVALID;
           }
@@ -60157,9 +60157,9 @@ var ZodMap = class extends ZodType {
       });
     } else {
       const finalMap = /* @__PURE__ */ new Map();
-      for (const pair2 of pairs) {
-        const key = pair2.key;
-        const value = pair2.value;
+      for (const pair of pairs) {
+        const key = pair.key;
+        const value = pair.value;
         if (key.status === "aborted" || value.status === "aborted") {
           return INVALID;
         }
@@ -61317,7 +61317,7 @@ var RejectWithdrawalResponse = objectType({
 var GetDailyCouponsResponse = objectType({
   "coupons": arrayType(objectType({
     "id": numberType(),
-    "type": enumType(["daily", "vip"]),
+    "type": enumType(["daily", "vip", "validated", "montante"]),
     "title": stringType(),
     "content": stringType(),
     "imageUrl": stringType().nullish(),
@@ -61329,7 +61329,7 @@ var GetDailyCouponsResponse = objectType({
 var GetVipCouponsResponse = objectType({
   "coupons": arrayType(objectType({
     "id": numberType(),
-    "type": enumType(["daily", "vip"]),
+    "type": enumType(["daily", "vip", "validated", "montante"]),
     "title": stringType(),
     "content": stringType(),
     "imageUrl": stringType().nullish(),
@@ -61341,7 +61341,7 @@ var GetVipCouponsResponse = objectType({
 var GetValidatedCouponsResponse = objectType({
   "coupons": arrayType(objectType({
     "id": numberType(),
-    "type": enumType(["daily", "vip"]),
+    "type": enumType(["daily", "vip", "validated", "montante"]),
     "title": stringType(),
     "content": stringType(),
     "imageUrl": stringType().nullish(),
@@ -61353,7 +61353,7 @@ var GetValidatedCouponsResponse = objectType({
 var GetMontanteCouponsResponse = objectType({
   "coupons": arrayType(objectType({
     "id": numberType(),
-    "type": enumType(["daily", "vip"]),
+    "type": enumType(["daily", "vip", "validated", "montante"]),
     "title": stringType(),
     "content": stringType(),
     "imageUrl": stringType().nullish(),
@@ -61368,7 +61368,7 @@ var GetAllCouponsQueryParams = objectType({
 var GetAllCouponsResponse = objectType({
   "coupons": arrayType(objectType({
     "id": numberType(),
-    "type": enumType(["daily", "vip"]),
+    "type": enumType(["daily", "vip", "validated", "montante"]),
     "title": stringType(),
     "content": stringType(),
     "imageUrl": stringType().nullish(),
@@ -61378,7 +61378,7 @@ var GetAllCouponsResponse = objectType({
   }))
 });
 var CreateCouponBody = objectType({
-  "type": enumType(["daily", "vip"]),
+  "type": enumType(["daily", "vip", "validated", "montante"]),
   "title": stringType(),
   "content": stringType().optional(),
   "imageUrl": stringType().optional(),
@@ -61387,7 +61387,7 @@ var CreateCouponBody = objectType({
 });
 var CreateCouponResponse = objectType({
   "id": numberType(),
-  "type": enumType(["daily", "vip"]),
+  "type": enumType(["daily", "vip", "validated", "montante"]),
   "title": stringType(),
   "content": stringType(),
   "imageUrl": stringType().nullish(),
@@ -61399,7 +61399,7 @@ var UpdateCouponParams = objectType({
   "id": coerce.number()
 });
 var UpdateCouponBody = objectType({
-  "type": enumType(["daily", "vip"]),
+  "type": enumType(["daily", "vip", "validated", "montante"]),
   "title": stringType(),
   "content": stringType().optional(),
   "imageUrl": stringType().optional(),
@@ -61408,7 +61408,7 @@ var UpdateCouponBody = objectType({
 });
 var UpdateCouponResponse = objectType({
   "id": numberType(),
-  "type": enumType(["daily", "vip"]),
+  "type": enumType(["daily", "vip", "validated", "montante"]),
   "title": stringType(),
   "content": stringType(),
   "imageUrl": stringType().nullish(),
@@ -62548,8 +62548,6 @@ var GetAppSettingsResponse = objectType({
   "maintenanceMessage": stringType().nullish(),
   "internationalDepositMaintenance": booleanType(),
   "internationalDepositMaintenanceMessage": stringType().nullish(),
-  "liveScoresMaintenance": booleanType(),
-  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62561,8 +62559,6 @@ var UpdateAppSettingsBody = objectType({
   "maintenanceMessage": stringType().nullish(),
   "internationalDepositMaintenance": booleanType(),
   "internationalDepositMaintenanceMessage": stringType().nullish(),
-  "liveScoresMaintenance": booleanType(),
-  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62574,8 +62570,6 @@ var UpdateAppSettingsResponse = objectType({
   "maintenanceMessage": stringType().nullish(),
   "internationalDepositMaintenance": booleanType(),
   "internationalDepositMaintenanceMessage": stringType().nullish(),
-  "liveScoresMaintenance": booleanType(),
-  "liveScoresMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62586,8 +62580,7 @@ var HealthCheckResponse = objectType({
   "status": enumType(["ok"]),
   "database": enumType(["ready"]),
   "schema": enumType(["vip-expiry-v1"]),
-  "paymentSchema": enumType(["ashtechpay-v1"]),
-  "footballSchema": enumType(["quota-streams-v1"])
+  "paymentSchema": enumType(["ashtechpay-v1"])
 });
 
 // ../../node_modules/.pnpm/pg@8.22.0/node_modules/pg/esm/index.mjs
@@ -63019,8 +63012,8 @@ function parsePgArray(arrayString) {
   const [result] = parsePgNestedArray(arrayString, 1);
   return result;
 }
-function makePgArray(array3) {
-  return `{${array3.map((item) => {
+function makePgArray(array2) {
+  return `{${array2.map((item) => {
     if (Array.isArray(item)) {
       return makePgArray(item);
     }
@@ -70339,8 +70332,8 @@ function getEnumValues(entries) {
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
   return values;
 }
-function joinValues(array3, separator = "|") {
-  return array3.map((val) => stringifyPrimitive(val)).join(separator);
+function joinValues(array2, separator = "|") {
+  return array2.map((val) => stringifyPrimitive(val)).join(separator);
 }
 function jsonStringifyReplacer(_, value) {
   if (typeof value === "bigint")
@@ -72373,38 +72366,38 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     doc.write(`const newResult = {}`);
     for (const key of normalized.keys) {
       if (normalized.optionalKeys.has(key)) {
-        const id2 = ids[key];
-        doc.write(`const ${id2} = ${parseStr(key)};`);
+        const id = ids[key];
+        doc.write(`const ${id} = ${parseStr(key)};`);
         const k = esc(key);
         doc.write(`
-        if (${id2}.issues.length) {
+        if (${id}.issues.length) {
           if (input[${k}] === undefined) {
             if (${k} in input) {
               newResult[${k}] = undefined;
             }
           } else {
             payload.issues = payload.issues.concat(
-              ${id2}.issues.map((iss) => ({
+              ${id}.issues.map((iss) => ({
                 ...iss,
                 path: iss.path ? [${k}, ...iss.path] : [${k}],
               }))
             );
           }
-        } else if (${id2}.value === undefined) {
+        } else if (${id}.value === undefined) {
           if (${k} in input) newResult[${k}] = undefined;
         } else {
-          newResult[${k}] = ${id2}.value;
+          newResult[${k}] = ${id}.value;
         }
         `);
       } else {
-        const id2 = ids[key];
-        doc.write(`const ${id2} = ${parseStr(key)};`);
+        const id = ids[key];
+        doc.write(`const ${id} = ${parseStr(key)};`);
         doc.write(`
-          if (${id2}.issues.length) payload.issues = payload.issues.concat(${id2}.issues.map(iss => ({
+          if (${id}.issues.length) payload.issues = payload.issues.concat(${id}.issues.map(iss => ({
             ...iss,
             path: iss.path ? [${esc(key)}, ...iss.path] : [${esc(key)}]
           })));`);
-        doc.write(`newResult[${esc(key)}] = ${id2}.value`);
+        doc.write(`newResult[${esc(key)}] = ${id}.value`);
       }
     }
     doc.write(`payload.value = newResult;`);
@@ -79547,13 +79540,13 @@ var JSONSchemaGenerator = class {
       const defsSegment = this.target === "draft-2020-12" ? "$defs" : "definitions";
       if (params.external) {
         const externalId = params.external.registry.get(entry[0])?.id;
-        const uriGenerator = params.external.uri ?? ((id3) => id3);
+        const uriGenerator = params.external.uri ?? ((id2) => id2);
         if (externalId) {
           return { ref: uriGenerator(externalId) };
         }
-        const id2 = entry[1].defId ?? entry[1].schema.id ?? `schema${this.counter++}`;
-        entry[1].defId = id2;
-        return { defId: id2, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id2}` };
+        const id = entry[1].defId ?? entry[1].schema.id ?? `schema${this.counter++}`;
+        entry[1].defId = id;
+        return { defId: id, ref: `${uriGenerator("__shared")}#/${defsSegment}/${id}` };
       }
       if (entry[1] === root) {
         return { ref: "#" };
@@ -79601,8 +79594,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           continue;
         }
       }
-      const id2 = this.metadataRegistry.get(entry[0])?.id;
-      if (id2) {
+      const id = this.metadataRegistry.get(entry[0])?.id;
+      if (id) {
         extractToDef(entry);
         continue;
       }
@@ -79656,10 +79649,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       console.warn(`Invalid target: ${this.target}`);
     }
     if (params.external?.uri) {
-      const id2 = params.external.registry.get(schema)?.id;
-      if (!id2)
+      const id = params.external.registry.get(schema)?.id;
+      if (!id)
         throw new Error("Schema is missing an `id` property");
-      result.$id = params.external.uri(id2);
+      result.$id = params.external.uri(id);
     }
     Object.assign(result, root.def);
     const defs = params.external?.defs ?? {};
@@ -81736,9 +81729,7 @@ router.get("/healthz", async (_req, res) => {
         id: appSettingsTable.id,
         vipPrice: appSettingsTable.vipPriceFcfa,
         internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
-        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage,
-        liveScoresMaintenance: appSettingsTable.liveScoresMaintenance,
-        liveScoresMaintenanceMessage: appSettingsTable.liveScoresMaintenanceMessage
+        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage
       }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,
@@ -81758,17 +81749,7 @@ router.get("/healthz", async (_req, res) => {
         id: depositsTable.id,
         reference: depositsTable.providerReference,
         provider: depositsTable.paymentProvider
-      }).from(depositsTable).limit(0)],
-      ["football_provider_settings", () => db.select().from(footballProviderSettingsTable).limit(0)],
-      ["football_data_cache", () => db.select().from(footballDataCacheTable).limit(0)],
-      ["football_api_usage", () => db.select().from(footballApiUsageTable).limit(0)],
-      ["football_api_errors", () => db.select().from(footballApiErrorsTable).limit(0)],
-      ["football_favorites", () => db.select().from(footballFavoritesTable).limit(0)],
-      ["football_user_preferences", () => db.select().from(footballUserPreferencesTable).limit(0)],
-      ["football_notified_events", () => db.select().from(footballNotifiedEventsTable).limit(0)],
-      ["football_sync_fixtures", () => db.select().from(footballSyncFixturesTable).limit(0)],
-      ["football_streams", () => db.select().from(footballStreamsTable).limit(0)],
-      ["football_stream_domains", () => db.select().from(footballStreamDomainsTable).limit(0)]
+      }).from(depositsTable).limit(0)]
     ];
     for (const [check3, run] of checks) {
       try {
@@ -81788,8 +81769,7 @@ router.get("/healthz", async (_req, res) => {
       status: "ok",
       database: "ready",
       schema: "vip-expiry-v1",
-      paymentSchema: "ashtechpay-v1",
-      footballSchema: "quota-streams-v1"
+      paymentSchema: "ashtechpay-v1"
     }));
   } catch (error40) {
     const issue2 = getDatabaseIssue(error40);
@@ -83534,8 +83514,8 @@ var import_crypto2 = __toESM(require("crypto"), 1);
 function generateToken() {
   return import_crypto2.default.randomBytes(48).toString("hex");
 }
-function generateUserId(id2) {
-  return `MS-${String(id2).padStart(5, "0")}`;
+function generateUserId(id) {
+  return `MS-${String(id).padStart(5, "0")}`;
 }
 function generateReferralCode(username) {
   const rand = import_crypto2.default.randomBytes(3).toString("hex").toUpperCase();
@@ -84210,10 +84190,10 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   try {
     const result = await db.transaction(async (tx) => {
-      const [lockedDeposit] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id2)).for("update");
+      const [lockedDeposit] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
       if (!lockedDeposit) throw new Error("DEPOSIT_NOT_FOUND");
       if (lockedDeposit.status === "validated") {
         return { deposit: lockedDeposit, changed: false, commission: 0, referrerId: null };
@@ -84221,7 +84201,7 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
       if (lockedDeposit.status !== "pending" && lockedDeposit.status !== "rejected") {
         throw new Error("DEPOSIT_STATUS_NOT_APPROVABLE");
       }
-      const [deposit] = await tx.update(depositsTable).set({ status: "validated", rejectionReason: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id2)).returning();
+      const [deposit] = await tx.update(depositsTable).set({ status: "validated", rejectionReason: null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
       const [owner] = await tx.select({ referredById: usersTable.referredById }).from(usersTable).where(eq(usersTable.id, deposit.userId));
       let commission = 0;
       let referrerId = null;
@@ -84310,7 +84290,7 @@ router4.put("/deposits/:id/validate", requireAuth, async (req, res) => {
       res.status(409).json({ error: "Ce d\xE9p\xF4t ne peut pas \xEAtre valid\xE9 dans son \xE9tat actuel." });
       return;
     }
-    logger.error({ error: error40, depositId: id2 }, "Failed to validate deposit with referral commission");
+    logger.error({ error: error40, depositId: id }, "Failed to validate deposit with referral commission");
     res.status(500).json({ error: "Impossible de valider le d\xE9p\xF4t." });
   }
 });
@@ -84320,7 +84300,7 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   const parsed = RejectDepositBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -84329,11 +84309,11 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
   let rejectionResult;
   try {
     rejectionResult = await db.transaction(async (tx) => {
-      const [locked] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id2)).for("update");
+      const [locked] = await tx.select().from(depositsTable).where(eq(depositsTable.id, id)).for("update");
       if (!locked) throw new Error("DEPOSIT_NOT_FOUND");
       if (locked.status === "rejected") return { deposit: locked, changed: false };
       if (locked.status !== "pending") throw new Error("DEPOSIT_STATUS_NOT_REJECTABLE");
-      const [updated] = await tx.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id2)).returning();
+      const [updated] = await tx.update(depositsTable).set({ status: "rejected", rejectionReason: parsed.data.reason, updatedAt: /* @__PURE__ */ new Date() }).where(eq(depositsTable.id, id)).returning();
       await addInAppNotification(
         tx,
         updated.userId,
@@ -84352,7 +84332,7 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
       res.status(409).json({ error: "Seul un d\xE9p\xF4t en attente peut \xEAtre rejet\xE9." });
       return;
     }
-    logger.error({ error: error40, depositId: id2 }, "Failed to reject deposit");
+    logger.error({ error: error40, depositId: id }, "Failed to reject deposit");
     res.status(500).json({ error: "Impossible de rejeter le d\xE9p\xF4t." });
     return;
   }
@@ -84387,8 +84367,8 @@ router4.put("/deposits/:id/reject", requireAuth, async (req, res) => {
 });
 router4.delete("/deposits/:id", requireAuth, async (req, res) => {
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
-  const [existing] = await db.select().from(depositsTable).where(eq(depositsTable.id, id2));
+  const id = parseInt(rawId, 10);
+  const [existing] = await db.select().from(depositsTable).where(eq(depositsTable.id, id));
   if (!existing) {
     res.status(404).json({ error: "Deposit not found" });
     return;
@@ -84401,7 +84381,7 @@ router4.delete("/deposits/:id", requireAuth, async (req, res) => {
     res.status(409).json({ error: "Un d\xE9p\xF4t valid\xE9 est conserv\xE9 pour prot\xE9ger l\u2019historique et les points associ\xE9s." });
     return;
   }
-  await db.delete(depositsTable).where(eq(depositsTable.id, id2));
+  await db.delete(depositsTable).where(eq(depositsTable.id, id));
   res.json({ success: true });
 });
 var deposits_default = router4;
@@ -84465,8 +84445,8 @@ router5.put("/withdrawals/:id/process", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
-  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "processed", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id2)).returning();
+  const id = parseInt(rawId, 10);
+  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "processed", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id)).returning();
   if (!withdrawal) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -84493,9 +84473,9 @@ router5.put("/withdrawals/:id/reject", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   const reason = req.body?.reason ?? "Retrait rejet\xE9 par l'administrateur";
-  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "rejected", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id2)).returning();
+  const [withdrawal] = await db.update(withdrawalsTable).set({ status: "rejected", updatedAt: /* @__PURE__ */ new Date() }).where(eq(withdrawalsTable.id, id)).returning();
   if (!withdrawal) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -84523,8 +84503,8 @@ router5.put("/withdrawals/:id/reject", requireAuth, async (req, res) => {
 });
 router5.delete("/withdrawals/:id", requireAuth, async (req, res) => {
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
-  const [existing] = await db.select().from(withdrawalsTable).where(eq(withdrawalsTable.id, id2));
+  const id = parseInt(rawId, 10);
+  const [existing] = await db.select().from(withdrawalsTable).where(eq(withdrawalsTable.id, id));
   if (!existing) {
     res.status(404).json({ error: "Withdrawal not found" });
     return;
@@ -84533,7 +84513,7 @@ router5.delete("/withdrawals/:id", requireAuth, async (req, res) => {
     res.status(403).json({ error: "R\xE9serv\xE9 aux administrateurs" });
     return;
   }
-  await db.delete(withdrawalsTable).where(eq(withdrawalsTable.id, id2));
+  await db.delete(withdrawalsTable).where(eq(withdrawalsTable.id, id));
   res.json({ success: true });
 });
 var withdrawals_default = router5;
@@ -84618,7 +84598,7 @@ router6.put("/coupons/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   const parsed = CreateCouponBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -84627,7 +84607,7 @@ router6.put("/coupons/:id", requireAuth, async (req, res) => {
   const { type, title, content, imageUrl, date: date6, odds } = parsed.data;
   const today = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
   const dateStr = date6 instanceof Date ? date6.toISOString().split("T")[0] : date6 ? String(date6) : today;
-  const [coupon] = await db.update(couponsTable).set({ type, title, content: content ?? "", imageUrl, date: dateStr, odds: odds != null ? String(odds) : null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(couponsTable.id, id2)).returning();
+  const [coupon] = await db.update(couponsTable).set({ type, title, content: content ?? "", imageUrl, date: dateStr, odds: odds != null ? String(odds) : null, updatedAt: /* @__PURE__ */ new Date() }).where(eq(couponsTable.id, id)).returning();
   if (!coupon) {
     res.status(404).json({ error: "Coupon not found" });
     return;
@@ -84640,8 +84620,8 @@ router6.delete("/coupons/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
-  const [deleted] = await db.delete(couponsTable).where(eq(couponsTable.id, id2)).returning();
+  const id = parseInt(rawId, 10);
+  const [deleted] = await db.delete(couponsTable).where(eq(couponsTable.id, id)).returning();
   if (!deleted) {
     res.status(404).json({ error: "Coupon not found" });
     return;
@@ -84741,13 +84721,13 @@ router8.put("/promotions/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   const parsed = CreatePromotionBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const [promotion] = await db.update(promotionsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(promotionsTable.id, id2)).returning();
+  const [promotion] = await db.update(promotionsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(promotionsTable.id, id)).returning();
   if (!promotion) {
     res.status(404).json({ error: "Promotion not found" });
     return;
@@ -84760,8 +84740,8 @@ router8.delete("/promotions/:id", requireAuth, async (req, res) => {
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
-  const [deleted] = await db.delete(promotionsTable).where(eq(promotionsTable.id, id2)).returning();
+  const id = parseInt(rawId, 10);
+  const [deleted] = await db.delete(promotionsTable).where(eq(promotionsTable.id, id)).returning();
   if (!deleted) {
     res.status(404).json({ error: "Promotion not found" });
     return;
@@ -85163,7 +85143,7 @@ router11.get("/admin/referral-points", requireAuth, async (req, res) => {
     ]).then(
       ([referrers, ledgers, balances]) => [...referrers, ...ledgers, ...balances].map((row) => ({ id: row.id }))
     );
-    const ids = [...new Set(candidateRows.map((row) => row.id).filter((id2) => id2 != null))];
+    const ids = [...new Set(candidateRows.map((row) => row.id).filter((id) => id != null))];
     const summaries = await buildReferralSummary(ids);
     summaries.sort((a, b) => b.totalPointsEarned - a.totalPointsEarned || a.username.localeCompare(b.username));
     const offset = (page - 1) * PAGE_SIZE;
@@ -85290,8 +85270,8 @@ router11.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
 });
 router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
-  const id2 = Number(req.params.id);
-  if (!Number.isInteger(id2) || id2 <= 0) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ error: "Identifiant invalide." });
     return;
   }
@@ -85300,12 +85280,12 @@ router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) 
       id: usersTable.id,
       userId: usersTable.userId,
       username: usersTable.username
-    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(eq(pointDepositRequestsTable.id, id2));
+    } }).from(pointDepositRequestsTable).innerJoin(usersTable, eq(pointDepositRequestsTable.userId, usersTable.id)).where(eq(pointDepositRequestsTable.id, id));
     if (!row) {
       res.status(404).json({ error: "Demande introuvable." });
       return;
     }
-    const events = await db.select().from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.requestId, id2)).orderBy(desc(pointDepositRequestEventsTable.createdAt));
+    const events = await db.select().from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.requestId, id)).orderBy(desc(pointDepositRequestEventsTable.createdAt));
     const actorIds = [...new Set(events.map((event) => event.actorUserId).filter((value) => value != null))];
     const actors = actorIds.length ? await db.select({ id: usersTable.id, username: usersTable.username }).from(usersTable).where(inArray(usersTable.id, actorIds)) : [];
     const actorNames = new Map(actors.map((actor) => [actor.id, actor.username]));
@@ -85327,8 +85307,8 @@ router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) 
 });
 router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
-  const id2 = Number(req.params.id);
-  if (!Number.isInteger(id2) || id2 <= 0) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
     res.status(400).json({ error: "Identifiant invalide." });
     return;
   }
@@ -85348,7 +85328,7 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
   }
   try {
     const outcome = await db.transaction(async (tx) => {
-      const [request] = await tx.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.id, id2)).for("update");
+      const [request] = await tx.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.id, id)).for("update");
       if (!request) throw new Error("REQUEST_NOT_FOUND");
       if (request.status === parsed.data.status) return { request, changed: false };
       if (!canTransitionPointDepositRequest(request.status, parsed.data.status)) {
@@ -85409,7 +85389,7 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
       void sendPushNotification([user?.pushToken], {
         title,
         body,
-        data: { type: "point_deposit_request_status", requestId: id2, status: parsed.data.status }
+        data: { type: "point_deposit_request_status", requestId: id, status: parsed.data.status }
       });
     }
     if (!user) {
@@ -85437,1731 +85417,10 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
 });
 var admin_referral_points_default = router11;
 
-// src/routes/football.ts
-var import_express12 = __toESM(require_express2(), 1);
-
-// src/lib/football-provider.ts
-var FootballProviderError = class extends Error {
-  constructor(message, statusCode, code, quotaCurrent = null, quotaLimit = null) {
-    super(message);
-    this.statusCode = statusCode;
-    this.code = code;
-    this.quotaCurrent = quotaCurrent;
-    this.quotaLimit = quotaLimit;
-    this.name = "FootballProviderError";
-  }
-};
-function readHeaderInt(headers, name) {
-  const value = headers.get(name);
-  if (!value) return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-}
-function readPayloadInt(value) {
-  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number.parseInt(value, 10) : NaN;
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
-}
-function summarizeProviderError(value) {
-  if (typeof value === "string") return value.slice(0, 400);
-  if (Array.isArray(value)) return value.map(String).join("; ").slice(0, 400);
-  if (value && typeof value === "object") {
-    return Object.entries(value).map(([key, message]) => `${key}: ${String(message)}`).join("; ").slice(0, 400);
-  }
-  return "Le fournisseur a refus\xE9 la requ\xEAte.";
-}
-async function requestApiFootball(path, params, settings) {
-  return requestApiFootballWithKey(process.env.API_FOOTBALL_KEY, path, params, settings);
-}
-async function requestApiFootballWithKey(apiKey, path, params, settings, fetchImplementation = fetch) {
-  if (!apiKey) {
-    throw new FootballProviderError(
-      "La cl\xE9 API-Football n'est pas configur\xE9e sur ce serveur.",
-      503,
-      "missing_api_key"
-    );
-  }
-  let baseUrl;
-  try {
-    baseUrl = new URL(settings.baseUrl);
-  } catch {
-    throw new FootballProviderError("L'URL du fournisseur est invalide.", 503, "invalid_base_url");
-  }
-  if (baseUrl.protocol !== "https:" || baseUrl.hostname !== "v3.football.api-sports.io" || baseUrl.port || baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || !["", "/"].includes(baseUrl.pathname)) {
-    throw new FootballProviderError(
-      "L'URL configur\xE9e n'est pas un h\xF4te API-Football autoris\xE9.",
-      503,
-      "invalid_base_url"
-    );
-  }
-  const url2 = new URL(path.replace(/^\/+/, ""), `${baseUrl.origin}/`);
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== void 0 && value !== "") url2.searchParams.set(key, String(value));
-  }
-  let response;
-  try {
-    response = await fetchImplementation(url2, {
-      method: "GET",
-      headers: {
-        accept: "application/json",
-        "x-apisports-key": apiKey
-      },
-      signal: AbortSignal.timeout(12e3)
-    });
-  } catch (error40) {
-    const message = error40 instanceof Error && error40.name === "TimeoutError" ? "Le fournisseur de scores n'a pas r\xE9pondu \xE0 temps." : "Impossible de joindre le fournisseur de scores.";
-    throw new FootballProviderError(message, 502, "provider_unreachable");
-  }
-  let quotaCurrent = readHeaderInt(response.headers, "x-ratelimit-requests-current");
-  let quotaLimit = readHeaderInt(response.headers, "x-ratelimit-requests-limit");
-  let body;
-  try {
-    body = await response.json();
-  } catch {
-    const rateLimited = response.status === 429;
-    throw new FootballProviderError(
-      "Le fournisseur a renvoy\xE9 une r\xE9ponse illisible.",
-      response.status || 502,
-      rateLimited ? "provider_rate_limit" : "invalid_provider_response",
-      quotaCurrent,
-      quotaLimit
-    );
-  }
-  const envelope = body && typeof body === "object" ? body : {};
-  const requests = envelope.requests && typeof envelope.requests === "object" ? envelope.requests : {};
-  quotaCurrent = quotaCurrent ?? readPayloadInt(requests.current);
-  quotaLimit = quotaLimit ?? readPayloadInt(requests.limit_day);
-  const providerErrors = envelope.errors;
-  const hasProviderErrors = providerErrors && (Array.isArray(providerErrors) && providerErrors.length > 0 || typeof providerErrors === "object" && Object.keys(providerErrors).length > 0 || typeof providerErrors === "string" && providerErrors.length > 0);
-  if (!response.ok || hasProviderErrors) {
-    const message = summarizeProviderError(providerErrors || `HTTP ${response.status}`).replaceAll(apiKey, "[redacted]");
-    const normalizedError = message.toLowerCase();
-    const invalidKey = response.status === 401 || response.status === 403 || normalizedError.includes("application key") || normalizedError.includes("api key") || normalizedError.includes("token");
-    const rateLimited = response.status === 429 || normalizedError.includes("rate limit") || normalizedError.includes("too many request") || normalizedError.includes("request limit") || normalizedError.includes("quota") || normalizedError.includes("limit reached");
-    const code = invalidKey ? "invalid_api_key_or_access" : rateLimited ? "provider_rate_limit" : "provider_error";
-    const statusCode = invalidKey ? 401 : rateLimited ? 429 : response.status || 502;
-    throw new FootballProviderError(message, statusCode, code, quotaCurrent, quotaLimit);
-  }
-  return {
-    payload: body,
-    statusCode: response.status,
-    quotaCurrent,
-    quotaLimit
-  };
-}
-
-// src/lib/football-quota.ts
-var UTC_DAY_MS = 24 * 60 * 60 * 1e3;
-var FALLBACK_DAILY_BUDGET = 40;
-var PROVIDER_SAFETY_FRACTION = 0.7;
-var MAX_STARTUP_BURST = 5;
-function getConfiguredFootballDailyBudget(providerLimit, requestedLimit) {
-  const safeProviderLimit = providerLimit && providerLimit > 0 ? Math.max(1, Math.floor(providerLimit * PROVIDER_SAFETY_FRACTION)) : FALLBACK_DAILY_BUDGET;
-  const requested = requestedLimit > 0 ? requestedLimit : safeProviderLimit;
-  return Math.max(1, Math.min(requested, safeProviderLimit));
-}
-function dayStartUtc(now) {
-  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-}
-function startupBurst(dailyBudget) {
-  return Math.min(MAX_STARTUP_BURST, Math.max(1, Math.floor(dailyBudget * 0.1)));
-}
-function reserveFootballQuotaToken(state, dailyBudget, now = /* @__PURE__ */ new Date()) {
-  const budget = Math.max(0, Math.floor(dailyBudget));
-  if (budget === 0) return { allowed: false, tokens: 0, updatedAt: now, nextRequestAt: null };
-  const burst = startupBurst(budget);
-  const refillRatePerMs = Math.max(0, budget - burst) / UTC_DAY_MS;
-  const elapsedMs = state.updatedAt ? Math.max(0, now.getTime() - state.updatedAt.getTime()) : 0;
-  const availableTokens = Math.min(
-    burst,
-    Math.max(0, state.updatedAt ? state.tokens : burst) + elapsedMs * refillRatePerMs
-  );
-  const updatedAt = now;
-  if (availableTokens >= 1) {
-    const tokens = availableTokens - 1;
-    const delayMs2 = refillRatePerMs > 0 && tokens < 1 ? Math.ceil((1 - tokens) / refillRatePerMs) : null;
-    return {
-      allowed: true,
-      tokens,
-      updatedAt,
-      nextRequestAt: delayMs2 === null ? null : new Date(now.getTime() + delayMs2)
-    };
-  }
-  const delayMs = refillRatePerMs > 0 ? Math.ceil((1 - availableTokens) / refillRatePerMs) : dayStartUtc(now) + UTC_DAY_MS - now.getTime();
-  return {
-    allowed: false,
-    tokens: availableTokens,
-    updatedAt,
-    nextRequestAt: new Date(now.getTime() + Math.max(1, delayMs))
-  };
-}
-function getFootballLiveRefreshSeconds(dailyBudget, requestedSeconds) {
-  if (dailyBudget <= 0) return Math.max(24 * 60 * 60, requestedSeconds);
-  const oneRequestShareSeconds = Math.ceil(UTC_DAY_MS / 1e3 / dailyBudget);
-  return Math.max(requestedSeconds, oneRequestShareSeconds);
-}
-
-// src/lib/football-normalize.ts
-function record2(value) {
-  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-}
-function array2(value) {
-  return Array.isArray(value) ? value : [];
-}
-function text2(value) {
-  return typeof value === "string" && value.length > 0 ? value : null;
-}
-function number4(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-function id(value) {
-  return number4(value) ?? 0;
-}
-function team(value) {
-  const source = record2(value);
-  const winner = source.winner;
-  return {
-    id: id(source.id),
-    name: text2(source.name) ?? "\xC9quipe inconnue",
-    logo: text2(source.logo),
-    winner: typeof winner === "boolean" ? winner : null
-  };
-}
-function pair(value) {
-  const source = record2(value);
-  return { home: number4(source.home), away: number4(source.away) };
-}
-function classifyFootballStatus(code) {
-  if (["1H", "2H", "ET", "P", "LIVE", "BT"].includes(code)) return "live";
-  if (code === "HT") return "halftime";
-  if (["FT", "AET", "PEN"].includes(code)) return "finished";
-  if (["PST", "SUSP", "INT", "TBD"].includes(code)) return "delayed";
-  if (["CANC", "ABD"].includes(code)) return "cancelled";
-  if (["AWD", "WO"].includes(code)) return "finished";
-  if (code === "NS") return "upcoming";
-  return "unknown";
-}
-function normalizeMatch(value) {
-  const source = record2(value);
-  const fixture = record2(source.fixture);
-  const status = record2(fixture.status);
-  const league = record2(source.league);
-  const venue = record2(fixture.venue);
-  const goals = pair(source.goals);
-  const score = record2(source.score);
-  const short = text2(status.short) ?? "UNK";
-  return {
-    id: id(fixture.id),
-    date: text2(fixture.date),
-    timestamp: number4(fixture.timestamp),
-    timezone: text2(fixture.timezone),
-    status: {
-      code: short,
-      label: text2(status.long) ?? "Statut inconnu",
-      category: classifyFootballStatus(short),
-      elapsed: number4(status.elapsed),
-      extra: number4(status.extra)
-    },
-    venue: text2(venue.name),
-    city: text2(venue.city),
-    referee: text2(fixture.referee),
-    league: {
-      id: id(league.id),
-      name: text2(league.name) ?? "Comp\xE9tition inconnue",
-      country: text2(league.country),
-      flag: text2(league.flag),
-      logo: text2(league.logo),
-      season: number4(league.season),
-      round: text2(league.round)
-    },
-    home: team(record2(source.teams).home),
-    away: team(record2(source.teams).away),
-    goals,
-    score: {
-      halftime: pair(score.halftime),
-      fulltime: pair(score.fulltime),
-      extratime: pair(score.extratime),
-      penalty: pair(score.penalty)
-    }
-  };
-}
-function normalizeMatches(payload) {
-  return array2(record2(payload).response).map(normalizeMatch).filter((match) => match.id > 0);
-}
-function normalizeEvents(payload) {
-  return array2(record2(payload).response).map((raw) => {
-    const source = record2(raw);
-    const time4 = record2(source.time);
-    const team2 = record2(source.team);
-    const player = record2(source.player);
-    const assist = record2(source.assist);
-    const elapsed = number4(time4.elapsed);
-    const type = text2(source.type) ?? "\xC9v\xE9nement";
-    const detail = text2(source.detail) ?? "";
-    return {
-      id: [
-        elapsed ?? "x",
-        number4(time4.extra) ?? "x",
-        id(team2.id),
-        text2(player.name) ?? "",
-        type,
-        detail
-      ].join(":"),
-      elapsed,
-      extra: number4(time4.extra),
-      team: { id: number4(team2.id), name: text2(team2.name), logo: text2(team2.logo) },
-      player: { id: number4(player.id), name: text2(player.name) },
-      assist: { id: number4(assist.id), name: text2(assist.name) },
-      type,
-      detail,
-      comments: text2(source.comments)
-    };
-  });
-}
-function normalizeStatistics(payload, homeTeamId) {
-  const rows = array2(record2(payload).response);
-  if (rows.length < 2) return [];
-  const homeRow = homeTeamId === void 0 ? rows[0] : rows.find((row) => number4(record2(record2(row).team).id) === homeTeamId) ?? rows[0];
-  const awayRow = rows.find((row) => row !== homeRow) ?? rows[1];
-  const home = array2(record2(homeRow).statistics);
-  const away = array2(record2(awayRow).statistics);
-  const awayValues = new Map(away.map((item) => {
-    const stat2 = record2(item);
-    return [text2(stat2.type) ?? "", stat2.value];
-  }));
-  return home.flatMap((item) => {
-    const stat2 = record2(item);
-    const type = text2(stat2.type);
-    if (!type) return [];
-    const cleanValue = (value) => typeof value === "string" || typeof value === "number" ? value : null;
-    return [{ type, home: cleanValue(stat2.value), away: cleanValue(awayValues.get(type)) }];
-  });
-}
-function normalizePlayer(value) {
-  const player = record2(record2(value).player);
-  return {
-    id: number4(player.id),
-    name: text2(player.name) ?? "Joueur inconnu",
-    number: number4(player.number),
-    position: text2(player.pos),
-    grid: text2(player.grid)
-  };
-}
-function normalizeLineups(payload) {
-  return array2(record2(payload).response).map((raw) => {
-    const source = record2(raw);
-    const team2 = record2(source.team);
-    const coach = record2(source.coach);
-    return {
-      team: { id: number4(team2.id), name: text2(team2.name), logo: text2(team2.logo) },
-      formation: text2(source.formation),
-      coach: { name: text2(coach.name), photo: text2(coach.photo) },
-      startXI: array2(source.startXI).map(normalizePlayer),
-      substitutes: array2(source.substitutes).map(normalizePlayer)
-    };
-  });
-}
-function normalizeStandings(payload) {
-  const leagues = array2(record2(payload).response);
-  const league = record2(record2(leagues[0]).league);
-  const groups = array2(league.standings);
-  return groups.flatMap((group) => array2(group)).map((raw) => {
-    const row = record2(raw);
-    const all = record2(row.all);
-    const goals = record2(all.goals);
-    const team2 = record2(row.team);
-    return {
-      rank: number4(row.rank),
-      team: { id: number4(team2.id), name: text2(team2.name) ?? "\xC9quipe inconnue", logo: text2(team2.logo) },
-      points: number4(row.points),
-      goalsDiff: number4(row.goalsDiff),
-      group: text2(row.group),
-      form: text2(row.form),
-      status: text2(row.status),
-      played: number4(all.played),
-      win: number4(all.win),
-      draw: number4(all.draw),
-      lose: number4(all.lose),
-      goalsFor: number4(goals.for),
-      goalsAgainst: number4(goals.against)
-    };
-  });
-}
-function normalizeLeagues(payload) {
-  return array2(record2(payload).response).flatMap((raw) => {
-    const source = record2(raw);
-    const league = record2(source.league);
-    const country = record2(source.country);
-    const leagueId = number4(league.id);
-    if (!leagueId) return [];
-    return [{
-      id: leagueId,
-      name: text2(league.name) ?? "Comp\xE9tition inconnue",
-      type: text2(league.type),
-      logo: text2(league.logo),
-      country: text2(country.name),
-      countryCode: text2(country.code),
-      flag: text2(country.flag),
-      seasons: array2(source.seasons).flatMap((rawSeason) => {
-        const season = record2(rawSeason);
-        const coverage = record2(season.coverage);
-        const fixtures = record2(coverage.fixtures);
-        const statistics = record2(fixtures.statistics);
-        const year = number4(season.year);
-        if (!year) return [];
-        return [{
-          year,
-          current: season.current === true,
-          coverage: {
-            events: fixtures.events === true,
-            statistics: statistics.hasOwnProperty("0") || Object.values(statistics).some((value) => value === true),
-            lineups: fixtures.lineups === true,
-            standings: coverage.standings === true
-          }
-        }];
-      })
-    }];
-  });
-}
-
-// src/lib/football-match-cache.ts
-function getEffectiveFootballCacheExpiry(fetchedAt, persistedExpiresAt, ttlSeconds) {
-  const recalculatedExpiry = fetchedAt.getTime() + Math.max(1, ttlSeconds) * 1e3;
-  return new Date(Math.min(persistedExpiresAt.getTime(), recalculatedExpiry));
-}
-function findMatchInFixtureListCache(entries, fixtureId, now = /* @__PURE__ */ new Date(), maxAgeSeconds) {
-  const newestFirst = [...entries].sort((a, b) => b.fetchedAt.getTime() - a.fetchedAt.getTime());
-  for (const entry of newestFirst) {
-    const match = normalizeMatches(entry.payload).find((candidate) => candidate.id === fixtureId);
-    if (match) {
-      const expiresAt = maxAgeSeconds === void 0 ? entry.expiresAt : getEffectiveFootballCacheExpiry(entry.fetchedAt, entry.expiresAt, maxAgeSeconds);
-      return {
-        data: match,
-        updatedAt: entry.fetchedAt.toISOString(),
-        isStale: expiresAt <= now
-      };
-    }
-  }
-  return null;
-}
-
-// src/lib/football-service.ts
-var inFlight = /* @__PURE__ */ new Map();
-var recentRequests = [];
-var lastCacheCleanupAt = 0;
-var DEFAULT_FEATURED_LEAGUE_IDS = [
-  1,
-  2,
-  3,
-  4,
-  6,
-  11,
-  12,
-  13,
-  20,
-  39,
-  40,
-  61,
-  62,
-  71,
-  72,
-  78,
-  79,
-  88,
-  89,
-  94,
-  95,
-  135,
-  136,
-  140,
-  141,
-  144,
-  145,
-  253,
-  848
-];
-function getFeaturedLeagueIds(settings) {
-  return new Set(settings.featuredLeagueIds.length ? settings.featuredLeagueIds : DEFAULT_FEATURED_LEAGUE_IDS);
-}
-var FootballServiceError = class extends Error {
-  constructor(message, statusCode, code) {
-    super(message);
-    this.statusCode = statusCode;
-    this.code = code;
-    this.name = "FootballServiceError";
-  }
-};
-function cleanString(value, fallback = "") {
-  return typeof value === "string" ? value : fallback;
-}
-function asInteger(value) {
-  return typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : null;
-}
-function buildCacheKey(path, params) {
-  const normalized = Object.fromEntries(
-    Object.entries(params).filter((entry) => entry[1] !== void 0 && entry[1] !== "").sort(([a], [b]) => a.localeCompare(b))
-  );
-  return `${path}?${JSON.stringify(normalized)}`;
-}
-function utcDay() {
-  return (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-}
-function nextUtcDayStart(now = /* @__PURE__ */ new Date()) {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-}
-function nextProviderQuotaWindow(now = /* @__PURE__ */ new Date()) {
-  return new Date(now.getTime() + 24 * 60 * 60 * 1e3);
-}
-function dateInTimezone(timeZone) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).formatToParts(/* @__PURE__ */ new Date());
-  const part = (type) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
-function shiftDate(date6, days) {
-  const value = /* @__PURE__ */ new Date(`${date6}T12:00:00.000Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
-function minuteBudgetAvailable(limit) {
-  const now = Date.now();
-  while (recentRequests.length && recentRequests[0] < now - 6e4) recentRequests.shift();
-  if (recentRequests.length >= limit) return false;
-  recentRequests.push(now);
-  return true;
-}
-async function ensureSettings() {
-  if (!process.env.PG_URL?.trim()) {
-    throw new FootballServiceError(
-      "La base de donn\xE9es du service football n\u2019est pas configur\xE9e sur ce serveur.",
-      503,
-      "database_not_configured"
-    );
-  }
-  const [current] = await db.select().from(footballProviderSettingsTable).where(eq(footballProviderSettingsTable.id, 1)).limit(1);
-  if (current) return current;
-  const [created] = await db.insert(footballProviderSettingsTable).values({ id: 1 }).returning();
-  return created;
-}
-function configuredDailyBudget(settings) {
-  return getConfiguredFootballDailyBudget(settings.providerQuotaLimit, settings.requestLimitPerDay);
-}
-function liveTtlSeconds(settings) {
-  return getFootballLiveRefreshSeconds(
-    configuredDailyBudget(settings),
-    settings.liveRefreshSeconds
-  );
-}
-function mapError(error40) {
-  if (error40 instanceof FootballServiceError) return error40;
-  if (error40 instanceof FootballProviderError) return new FootballServiceError(error40.message, error40.statusCode, error40.code);
-  return new FootballServiceError("Impossible de charger les scores pour le moment.", 502, "provider_error");
-}
-async function recordUsage(tx, route, statusCode, quotaCurrent, quotaLimit, error40) {
-  const day = utcDay();
-  await tx.insert(footballApiUsageTable).values({
-    day,
-    route,
-    requestCount: 1,
-    errorCount: error40 ? 1 : 0,
-    providerQuotaCurrent: quotaCurrent,
-    providerQuotaLimit: quotaLimit,
-    lastStatusCode: statusCode,
-    lastRequestAt: /* @__PURE__ */ new Date()
-  }).onConflictDoUpdate({
-    target: [footballApiUsageTable.day, footballApiUsageTable.route],
-    set: {
-      requestCount: sql`${footballApiUsageTable.requestCount} + 1`,
-      errorCount: sql`${footballApiUsageTable.errorCount} + ${error40 ? 1 : 0}`,
-      providerQuotaCurrent: quotaCurrent,
-      providerQuotaLimit: quotaLimit,
-      lastStatusCode: statusCode,
-      lastRequestAt: /* @__PURE__ */ new Date()
-    }
-  });
-}
-async function reserveRequestSlot(tx, route, settings) {
-  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('football-api-daily-budget')::bigint)`);
-  const [latestSettings] = await tx.select().from(footballProviderSettingsTable).where(eq(footballProviderSettingsTable.id, 1)).limit(1);
-  const currentSettings = latestSettings ?? settings;
-  const now = /* @__PURE__ */ new Date();
-  if (currentSettings.providerQuotaBlockedUntil && currentSettings.providerQuotaBlockedUntil > now) {
-    return {
-      allowed: false,
-      error: new FootballServiceError(
-        "Le quota fournisseur est en pause jusqu\u2019\xE0 son prochain renouvellement.",
-        429,
-        "provider_quota_paused"
-      )
-    };
-  }
-  if (currentSettings.providerNextRequestAt && currentSettings.providerNextRequestAt > now) {
-    return {
-      allowed: false,
-      error: new FootballServiceError(
-        "La prochaine requ\xEAte football sera autoris\xE9e \xE0 l\u2019heure pr\xE9vue.",
-        429,
-        "local_request_pacing"
-      )
-    };
-  }
-  const [usage] = await tx.select({
-    requests: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
-    providerQuotaCurrent: sql`max(${footballApiUsageTable.providerQuotaCurrent})`
-  }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, utcDay()));
-  const localRequests = Number(usage?.requests ?? 0);
-  const providerUsage = Number(usage?.providerQuotaCurrent ?? 0);
-  if (currentSettings.providerQuotaLimit && providerUsage >= currentSettings.providerQuotaLimit) {
-    await tx.update(footballProviderSettingsTable).set({
-      providerQuotaBlockedUntil: nextProviderQuotaWindow(now),
-      providerNextRequestAt: null,
-      providerQuotaTokens: 0,
-      providerQuotaTokensUpdatedAt: now,
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq(footballProviderSettingsTable.id, 1));
-    return {
-      allowed: false,
-      error: new FootballServiceError(
-        "Le quota journalier API-Football est atteint. Les requ\xEAtes reprendront apr\xE8s la pause de 24 heures.",
-        429,
-        "provider_quota_paused"
-      )
-    };
-  }
-  const providerRequestsUsedOutsideApp = Math.max(0, providerUsage - localRequests);
-  const localBudget = Math.max(0, configuredDailyBudget(currentSettings) - providerRequestsUsedOutsideApp);
-  if (localRequests >= localBudget) {
-    await tx.update(footballProviderSettingsTable).set({
-      providerQuotaBlockedUntil: nextUtcDayStart(),
-      providerNextRequestAt: null,
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq(footballProviderSettingsTable.id, 1));
-    return {
-      allowed: false,
-      error: new FootballServiceError(
-        "Le budget journalier local est r\xE9parti sur toute la journ\xE9e et sera renouvel\xE9 \xE0 minuit UTC.",
-        429,
-        "daily_budget_exhausted"
-      )
-    };
-  }
-  const pacing = reserveFootballQuotaToken({
-    tokens: Number(currentSettings.providerQuotaTokens ?? 0),
-    updatedAt: currentSettings.providerQuotaTokensUpdatedAt
-  }, localBudget, now);
-  await tx.update(footballProviderSettingsTable).set({
-    providerQuotaTokens: pacing.tokens,
-    providerQuotaTokensUpdatedAt: pacing.updatedAt,
-    providerNextRequestAt: pacing.nextRequestAt,
-    updatedAt: now
-  }).where(eq(footballProviderSettingsTable.id, 1));
-  if (!pacing.allowed) {
-    return {
-      allowed: false,
-      error: new FootballServiceError(
-        "Le budget football est r\xE9parti sur 24 heures; les nouvelles donn\xE9es seront actualis\xE9es au prochain cr\xE9neau.",
-        429,
-        "local_request_pacing"
-      )
-    };
-  }
-  await recordUsage(tx, route, 0, null, null, false);
-  return { allowed: true };
-}
-function providerStatus(payload) {
-  const envelope = payload && typeof payload === "object" ? payload : {};
-  const response = envelope.response && typeof envelope.response === "object" ? envelope.response : {};
-  const requests = response.requests && typeof response.requests === "object" ? response.requests : {};
-  const subscription = response.subscription && typeof response.subscription === "object" ? response.subscription : {};
-  return {
-    quotaCurrent: asInteger(requests.current),
-    quotaLimit: asInteger(requests.limit_day),
-    plan: cleanString(subscription.plan) || null
-  };
-}
-async function makeProviderRequest(tx, path, params, settings) {
-  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > /* @__PURE__ */ new Date()) {
-    return { error: new FootballServiceError(
-      "Le quota football est en pause jusqu\u2019\xE0 son prochain renouvellement.",
-      429,
-      "provider_quota_paused"
-    ) };
-  }
-  if (settings.providerNextRequestAt && settings.providerNextRequestAt > /* @__PURE__ */ new Date()) {
-    return { error: new FootballServiceError(
-      "La prochaine requ\xEAte football sera autoris\xE9e \xE0 l\u2019heure pr\xE9vue.",
-      429,
-      "local_request_pacing"
-    ) };
-  }
-  if (!minuteBudgetAvailable(settings.requestLimitPerMinute)) {
-    return { error: new FootballServiceError(
-      "La limite de requ\xEAtes par minute est atteinte. R\xE9essayez apr\xE8s quelques instants.",
-      429,
-      "local_rate_limit"
-    ) };
-  }
-  if (!process.env.API_FOOTBALL_KEY) {
-    return { error: new FootballServiceError("La cl\xE9 API-Football n'est pas configur\xE9e sur ce serveur.", 503, "missing_api_key") };
-  }
-  const reservation = await reserveRequestSlot(tx, path, settings);
-  if (!reservation.allowed) return { error: reservation.error };
-  try {
-    const result = await requestApiFootball(path, params, {
-      baseUrl: settings.baseUrl,
-      requestLimitPerMinute: settings.requestLimitPerMinute
-    });
-    const status = providerStatus(result.payload);
-    const quotaCurrent = result.quotaCurrent ?? status.quotaCurrent;
-    const quotaLimit = result.quotaLimit ?? status.quotaLimit;
-    await tx.update(footballApiUsageTable).set({
-      providerQuotaCurrent: quotaCurrent,
-      providerQuotaLimit: quotaLimit,
-      lastStatusCode: result.statusCode,
-      lastRequestAt: /* @__PURE__ */ new Date()
-    }).where(and(
-      eq(footballApiUsageTable.day, utcDay()),
-      eq(footballApiUsageTable.route, path)
-    ));
-    await tx.update(footballProviderSettingsTable).set({
-      providerQuotaCurrent: quotaCurrent ?? settings.providerQuotaCurrent,
-      providerQuotaLimit: quotaLimit ?? settings.providerQuotaLimit,
-      providerQuotaBlockedUntil: null,
-      providerNextRequestAt: null,
-      lastSuccessAt: /* @__PURE__ */ new Date(),
-      lastError: null,
-      lastErrorAt: null,
-      lastProviderStatus: "connected",
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq(footballProviderSettingsTable.id, 1));
-    return { payload: result.payload, quotaLimit };
-  } catch (error40) {
-    const mapped = mapError(error40);
-    if (mapped.code !== "local_rate_limit" && mapped.code !== "daily_budget_exhausted") {
-      await tx.update(footballApiUsageTable).set({
-        errorCount: sql`${footballApiUsageTable.errorCount} + 1`,
-        lastStatusCode: mapped.statusCode,
-        lastRequestAt: /* @__PURE__ */ new Date()
-      }).where(and(
-        eq(footballApiUsageTable.day, utcDay()),
-        eq(footballApiUsageTable.route, path)
-      ));
-      await tx.insert(footballApiErrorsTable).values({
-        route: path,
-        statusCode: mapped.statusCode,
-        message: mapped.message.slice(0, 400)
-      });
-      await tx.update(footballProviderSettingsTable).set({
-        lastError: mapped.message.slice(0, 400),
-        lastErrorAt: /* @__PURE__ */ new Date(),
-        lastProviderStatus: mapped.code,
-        ...mapped.code === "provider_rate_limit" ? {
-          providerQuotaCurrent: error40 instanceof FootballProviderError && error40.quotaCurrent !== null ? error40.quotaCurrent : settings.providerQuotaCurrent,
-          providerQuotaLimit: error40 instanceof FootballProviderError && error40.quotaLimit !== null ? error40.quotaLimit : settings.providerQuotaLimit,
-          // An ambiguous provider 429 is treated as daily exhaustion. This avoids rapid retries
-          // while the provider's response omits the quota bucket or its reset timestamp.
-          providerQuotaBlockedUntil: error40 instanceof FootballProviderError && error40.quotaCurrent !== null && error40.quotaLimit !== null && error40.quotaCurrent >= error40.quotaLimit ? nextProviderQuotaWindow() : /daily|per day|for the day|limit_day/i.test(mapped.message) || !/per minute|per-minute|minute limit|requests per minute|60 seconds/i.test(mapped.message) ? nextProviderQuotaWindow() : new Date(Date.now() + 6e4),
-          providerNextRequestAt: null
-        } : {},
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq(footballProviderSettingsTable.id, 1));
-      logger.warn({ route: path, statusCode: mapped.statusCode, code: mapped.code }, "Football provider request failed");
-    }
-    return { error: mapped };
-  }
-}
-async function fetchCached(path, params, category, ttlSeconds, allowWhenDisabled = false) {
-  const settings = await ensureSettings();
-  if (!allowWhenDisabled && !settings.enabled) {
-    throw new FootballServiceError(
-      "Les scores en direct ne sont pas activ\xE9s. Activez-les dans Administration > Configuration football.",
-      503,
-      "service_disabled"
-    );
-  }
-  const key = buildCacheKey(path, params);
-  const [existing] = await db.select().from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, key)).limit(1);
-  const now = /* @__PURE__ */ new Date();
-  const effectiveExpiry = (entry) => {
-    const ttl = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(entry.payload, settings);
-    return getEffectiveFootballCacheExpiry(entry.fetchedAt, entry.expiresAt, ttl);
-  };
-  if (existing && effectiveExpiry(existing) > now) {
-    return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: false };
-  }
-  const providerDeferred = Boolean(
-    settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > now || settings.providerNextRequestAt && settings.providerNextRequestAt > now
-  );
-  if (existing && providerDeferred) {
-    return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: true };
-  }
-  const prior = inFlight.get(key);
-  if (prior) return prior;
-  const request = (async () => {
-    try {
-      const result = await db.transaction(async (tx) => {
-        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${key})::bigint)`);
-        const [fresh] = await tx.select().from(footballDataCacheTable).where(and(eq(footballDataCacheTable.cacheKey, key), gt(footballDataCacheTable.expiresAt, /* @__PURE__ */ new Date()))).limit(1);
-        if (fresh && effectiveExpiry(fresh) > /* @__PURE__ */ new Date()) {
-          return { payload: fresh.payload, fetchedAt: fresh.fetchedAt, stale: false };
-        }
-        const request2 = await makeProviderRequest(tx, path, params, settings);
-        if ("error" in request2) return { error: request2.error };
-        const payload = request2.payload;
-        const latestSettings = request2.quotaLimit === null ? settings : { ...settings, providerQuotaLimit: request2.quotaLimit };
-        const seconds = typeof ttlSeconds === "number" ? ttlSeconds : ttlSeconds(payload, latestSettings);
-        const fetchedAt = /* @__PURE__ */ new Date();
-        const expiresAt = new Date(fetchedAt.getTime() + Math.max(1, seconds) * 1e3);
-        await tx.insert(footballDataCacheTable).values({
-          cacheKey: key,
-          category,
-          payload,
-          fetchedAt,
-          expiresAt
-        }).onConflictDoUpdate({
-          target: footballDataCacheTable.cacheKey,
-          set: { category, payload, fetchedAt, expiresAt }
-        });
-        return { payload, fetchedAt, stale: false };
-      });
-      if ("error" in result) throw result.error;
-      return { data: result.payload, updatedAt: result.fetchedAt.toISOString(), isStale: result.stale };
-    } catch (error40) {
-      if (existing) {
-        return { data: existing.payload, updatedAt: existing.fetchedAt.toISOString(), isStale: true };
-      }
-      throw mapError(error40);
-    } finally {
-      inFlight.delete(key);
-    }
-  })();
-  inFlight.set(key, request);
-  return request;
-}
-async function getFootballMatches(view, date6, includeAllLeagues = false) {
-  const settings = await ensureSettings();
-  const today = dateInTimezone(settings.timezone);
-  const matchDate = view === "yesterday" ? shiftDate(today, -1) : view === "tomorrow" ? shiftDate(today, 1) : view === "calendar" ? date6 : today;
-  if (view === "calendar" && (!matchDate || !/^\d{4}-\d{2}-\d{2}$/.test(matchDate))) {
-    throw new FootballServiceError("La date s\xE9lectionn\xE9e est invalide.", 400, "invalid_date");
-  }
-  const path = "/fixtures";
-  const params = view === "live" ? { live: "all", timezone: settings.timezone } : { date: matchDate, timezone: settings.timezone };
-  const ttl = view === "live" || view === "today" ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.upcomingCacheSeconds;
-  const result = await fetchCached(path, params, "fixtures", ttl);
-  const featured = getFeaturedLeagueIds(settings);
-  const matches = normalizeMatches(result.data).filter((match) => includeAllLeagues || featured.has(match.league.id)).sort((a, b) => {
-    const liveDelta = Number(b.status.category === "live") - Number(a.status.category === "live");
-    const featuredDelta = Number(featured.has(b.league.id)) - Number(featured.has(a.league.id));
-    return liveDelta || featuredDelta || (a.timestamp ?? 0) - (b.timestamp ?? 0);
-  });
-  return { data: matches, updatedAt: result.updatedAt, isStale: result.isStale };
-}
-function matchSpecificTtl(match, settings) {
-  if (!match) return settings.upcomingCacheSeconds;
-  if (match.status.category === "live" || match.status.category === "halftime") return liveTtlSeconds(settings);
-  if (match.status.category === "finished") return settings.finishedCacheHours * 3600;
-  return settings.upcomingCacheSeconds;
-}
-async function getFootballMatch(fixtureId) {
-  const settings = await ensureSettings();
-  const now = /* @__PURE__ */ new Date();
-  const cacheKey = buildCacheKey("/fixtures", { id: fixtureId, timezone: settings.timezone });
-  const [specificCache] = await db.select({
-    payload: footballDataCacheTable.payload,
-    fetchedAt: footballDataCacheTable.fetchedAt,
-    expiresAt: footballDataCacheTable.expiresAt
-  }).from(footballDataCacheTable).where(eq(footballDataCacheTable.cacheKey, cacheKey)).limit(1);
-  if (specificCache && specificCache.expiresAt > now) {
-    const match = normalizeMatches(specificCache.payload)[0];
-    const effectiveExpiry = match ? getEffectiveFootballCacheExpiry(specificCache.fetchedAt, specificCache.expiresAt, matchSpecificTtl(match, settings)) : null;
-    if (match && effectiveExpiry && effectiveExpiry > now) {
-      return { data: match, updatedAt: specificCache.fetchedAt.toISOString(), isStale: false };
-    }
-  }
-  const fixtureListCaches = await db.select({
-    payload: footballDataCacheTable.payload,
-    fetchedAt: footballDataCacheTable.fetchedAt,
-    expiresAt: footballDataCacheTable.expiresAt
-  }).from(footballDataCacheTable).where(eq(footballDataCacheTable.category, "fixtures")).orderBy(desc(footballDataCacheTable.fetchedAt)).limit(100);
-  const listCacheMatch = findMatchInFixtureListCache(fixtureListCaches, fixtureId, now, liveTtlSeconds(settings));
-  if (listCacheMatch && !listCacheMatch.isStale) return listCacheMatch;
-  try {
-    const cached2 = await fetchCached("/fixtures", { id: fixtureId, timezone: settings.timezone }, "fixture", (payload, latestSettings) => {
-      const match2 = normalizeMatches(payload)[0];
-      return matchSpecificTtl(match2, latestSettings);
-    });
-    const match = normalizeMatches(cached2.data)[0];
-    if (match || !listCacheMatch) {
-      return { data: match ?? null, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
-    }
-    return { ...listCacheMatch, isStale: true };
-  } catch (error40) {
-    if (listCacheMatch) return { ...listCacheMatch, isStale: true };
-    throw error40;
-  }
-}
-async function getFixtureLiveState(fixtureId) {
-  const result = await getFootballMatch(fixtureId);
-  return result.data?.status.category === "live" || result.data?.status.category === "halftime";
-}
-async function getFootballEvents(fixtureId) {
-  const settings = await ensureSettings();
-  const live = await getFixtureLiveState(fixtureId);
-  const cached2 = await fetchCached(
-    "/fixtures/events",
-    { fixture: fixtureId },
-    "events",
-    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600
-  );
-  return { data: normalizeEvents(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
-}
-async function getFootballStatistics(fixtureId) {
-  const settings = await ensureSettings();
-  const match = await getFootballMatch(fixtureId);
-  const live = match.data?.status.category === "live" || match.data?.status.category === "halftime";
-  const cached2 = await fetchCached(
-    "/fixtures/statistics",
-    { fixture: fixtureId },
-    "statistics",
-    live ? (_payload, latestSettings) => liveTtlSeconds(latestSettings) : settings.finishedCacheHours * 3600
-  );
-  return {
-    data: normalizeStatistics(cached2.data, match.data?.home.id),
-    updatedAt: cached2.updatedAt,
-    isStale: cached2.isStale
-  };
-}
-async function getFootballLineups(fixtureId) {
-  const settings = await ensureSettings();
-  const live = await getFixtureLiveState(fixtureId);
-  const cached2 = await fetchCached(
-    "/fixtures/lineups",
-    { fixture: fixtureId },
-    "lineups",
-    live ? (_payload, latestSettings) => Math.max(60, liveTtlSeconds(latestSettings)) : settings.finishedCacheHours * 3600
-  );
-  return { data: normalizeLineups(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
-}
-async function getFootballStandings(leagueId, season) {
-  const settings = await ensureSettings();
-  const cached2 = await fetchCached(
-    "/standings",
-    { league: leagueId, season },
-    "standings",
-    settings.finishedCacheHours * 3600
-  );
-  return { data: normalizeStandings(cached2.data), updatedAt: cached2.updatedAt, isStale: cached2.isStale };
-}
-async function getFootballLeagues(allowWhenDisabled = false) {
-  const settings = await ensureSettings();
-  const cached2 = await fetchCached(
-    "/leagues",
-    { current: "true" },
-    "leagues",
-    12 * 3600,
-    allowWhenDisabled
-  );
-  const leagues = normalizeLeagues(cached2.data);
-  const featured = getFeaturedLeagueIds(settings);
-  const visibleLeagues = allowWhenDisabled ? leagues : leagues.filter((league) => featured.has(league.id));
-  visibleLeagues.sort((a, b) => Number(featured.has(b.id)) - Number(featured.has(a.id)) || a.name.localeCompare(b.name));
-  return { data: visibleLeagues, updatedAt: cached2.updatedAt, isStale: cached2.isStale };
-}
-async function checkFootballProvider() {
-  const settings = await ensureSettings();
-  try {
-    const result = await fetchCached("/status", {}, "provider-status", 0, true);
-    if (result.isStale) {
-      throw new FootballServiceError(
-        "La v\xE9rification du fournisseur a \xE9t\xE9 diff\xE9r\xE9e par la r\xE9partition du quota.",
-        429,
-        "provider_check_paced"
-      );
-    }
-    const status = providerStatus(result.data);
-    const quotaCurrent = status.quotaCurrent ?? settings.providerQuotaCurrent;
-    const quotaLimit = status.quotaLimit ?? settings.providerQuotaLimit;
-    const quotaBlocked = quotaCurrent !== null && quotaLimit !== null && quotaCurrent >= quotaLimit;
-    await db.update(footballProviderSettingsTable).set({
-      lastProviderCheckAt: /* @__PURE__ */ new Date(),
-      lastProviderStatus: "connected",
-      providerQuotaCurrent: quotaCurrent,
-      providerQuotaLimit: quotaLimit,
-      providerQuotaBlockedUntil: quotaBlocked ? nextProviderQuotaWindow() : null,
-      providerNextRequestAt: null,
-      lastSuccessAt: /* @__PURE__ */ new Date(),
-      lastError: null,
-      lastErrorAt: null,
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq(footballProviderSettingsTable.id, 1));
-    return {
-      connected: true,
-      enabled: settings.enabled,
-      keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
-      baseUrl: settings.baseUrl,
-      plan: status.plan,
-      quotaCurrent,
-      quotaLimit,
-      lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
-    };
-  } catch (error40) {
-    const mapped = mapError(error40);
-    if (!["provider_check_paced", "local_request_pacing", "daily_budget_exhausted", "provider_quota_paused"].includes(mapped.code)) {
-      await db.update(footballProviderSettingsTable).set({
-        lastProviderCheckAt: /* @__PURE__ */ new Date(),
-        lastProviderStatus: mapped.code,
-        lastError: mapped.message.slice(0, 400),
-        lastErrorAt: /* @__PURE__ */ new Date(),
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq(footballProviderSettingsTable.id, 1));
-    }
-    return {
-      connected: false,
-      enabled: settings.enabled,
-      keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
-      baseUrl: settings.baseUrl,
-      plan: null,
-      quotaCurrent: settings.providerQuotaCurrent,
-      quotaLimit: settings.providerQuotaLimit,
-      lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      error: mapped.message,
-      errorCode: mapped.code
-    };
-  }
-}
-async function checkFootballProviderIfDue() {
-  const settings = await ensureSettings();
-  if (!settings.enabled || !process.env.API_FOOTBALL_KEY) return null;
-  if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil > /* @__PURE__ */ new Date()) return null;
-  if (settings.providerNextRequestAt && settings.providerNextRequestAt > /* @__PURE__ */ new Date()) return null;
-  const lastCheckedAt = settings.lastProviderCheckAt?.getTime() ?? 0;
-  if (lastCheckedAt && Date.now() - lastCheckedAt < 24 * 60 * 60 * 1e3) return null;
-  return checkFootballProvider();
-}
-async function getFootballAdminSnapshot() {
-  const settings = await ensureSettings();
-  const day = utcDay();
-  const [usage, errors, cacheCount] = await Promise.all([
-    db.select({
-      requestCount: sql`coalesce(sum(${footballApiUsageTable.requestCount}), 0)`,
-      errorCount: sql`coalesce(sum(${footballApiUsageTable.errorCount}), 0)`
-    }).from(footballApiUsageTable).where(eq(footballApiUsageTable.day, day)),
-    db.select({
-      id: footballApiErrorsTable.id,
-      route: footballApiErrorsTable.route,
-      statusCode: footballApiErrorsTable.statusCode,
-      message: footballApiErrorsTable.message,
-      createdAt: footballApiErrorsTable.createdAt
-    }).from(footballApiErrorsTable).orderBy(desc(footballApiErrorsTable.createdAt)).limit(20),
-    db.$count(footballDataCacheTable)
-  ]);
-  return {
-    enabled: settings.enabled,
-    provider: settings.provider,
-    baseUrl: settings.baseUrl,
-    timezone: settings.timezone,
-    liveRefreshSeconds: settings.liveRefreshSeconds,
-    effectiveLiveRefreshSeconds: liveTtlSeconds(settings),
-    upcomingCacheSeconds: settings.upcomingCacheSeconds,
-    finishedCacheHours: settings.finishedCacheHours,
-    requestLimitPerMinute: settings.requestLimitPerMinute,
-    requestLimitPerDay: settings.requestLimitPerDay,
-    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
-    featuredLeagueIds: [...getFeaturedLeagueIds(settings)],
-    keyConfigured: Boolean(process.env.API_FOOTBALL_KEY),
-    lastProviderCheckAt: settings.lastProviderCheckAt,
-    lastProviderStatus: settings.lastProviderStatus,
-    providerQuotaCurrent: settings.providerQuotaCurrent,
-    providerQuotaLimit: settings.providerQuotaLimit,
-    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
-    providerNextRequestAt: settings.providerNextRequestAt,
-    lastSuccessAt: settings.lastSuccessAt,
-    lastError: settings.lastError,
-    lastErrorAt: settings.lastErrorAt,
-    requestsToday: Number(usage[0]?.requestCount ?? 0),
-    errorsToday: Number(usage[0]?.errorCount ?? 0),
-    dailyBudget: configuredDailyBudget(settings),
-    cacheEntries: cacheCount,
-    errors
-  };
-}
-async function updateFootballSettings(patch) {
-  const settings = await ensureSettings();
-  const baseUrl = patch.baseUrl ?? settings.baseUrl;
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(baseUrl);
-  } catch {
-    throw new FootballServiceError("L'URL de l'API est invalide.", 400, "invalid_base_url");
-  }
-  if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "v3.football.api-sports.io" || parsedUrl.port || parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash || !["", "/"].includes(parsedUrl.pathname)) {
-    throw new FootballServiceError("Seul l'h\xF4te HTTPS officiel API-Football est autoris\xE9 pour ce fournisseur.", 400, "invalid_base_url");
-  }
-  const timeZone = patch.timezone ?? settings.timezone;
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone });
-  } catch {
-    throw new FootballServiceError("Le fuseau horaire est invalide.", 400, "invalid_timezone");
-  }
-  const ids = patch.featuredLeagueIds ?? settings.featuredLeagueIds;
-  if (!Array.isArray(ids) || ids.some((id2) => !Number.isInteger(id2) || id2 <= 0) || ids.length > 100) {
-    throw new FootballServiceError("La liste des comp\xE9titions mises en avant est invalide.", 400, "invalid_featured_leagues");
-  }
-  const update = {
-    ...patch,
-    baseUrl: parsedUrl.origin,
-    timezone: timeZone,
-    updatedAt: /* @__PURE__ */ new Date()
-  };
-  await db.update(footballProviderSettingsTable).set(update).where(eq(footballProviderSettingsTable.id, 1));
-  return getFootballAdminSnapshot();
-}
-async function getFootballUserFavorites(userId) {
-  const rows = await db.select({
-    id: footballFavoritesTable.id,
-    type: footballFavoritesTable.entityType,
-    entityId: footballFavoritesTable.entityId,
-    displayName: footballFavoritesTable.displayName,
-    country: footballFavoritesTable.country,
-    createdAt: footballFavoritesTable.createdAt
-  }).from(footballFavoritesTable).where(eq(footballFavoritesTable.userId, userId)).orderBy(asc(footballFavoritesTable.entityType), asc(footballFavoritesTable.displayName));
-  const [preferences] = await db.select({
-    pushNotificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled
-  }).from(footballUserPreferencesTable).where(eq(footballUserPreferencesTable.userId, userId)).limit(1);
-  return { favorites: rows, notificationsEnabled: preferences?.pushNotificationsEnabled ?? false };
-}
-async function updateFootballNotificationPreference(userId, enabled) {
-  const [preference] = await db.insert(footballUserPreferencesTable).values({
-    userId,
-    pushNotificationsEnabled: enabled,
-    updatedAt: /* @__PURE__ */ new Date()
-  }).onConflictDoUpdate({
-    target: footballUserPreferencesTable.userId,
-    set: { pushNotificationsEnabled: enabled, updatedAt: /* @__PURE__ */ new Date() }
-  }).returning({ notificationsEnabled: footballUserPreferencesTable.pushNotificationsEnabled });
-  return preference;
-}
-async function saveFootballFavorite(userId, value) {
-  const [row] = await db.insert(footballFavoritesTable).values({
-    userId,
-    entityType: value.type,
-    entityId: value.entityId,
-    displayName: value.displayName.slice(0, 160),
-    country: value.country?.slice(0, 100) ?? null
-  }).onConflictDoUpdate({
-    target: [footballFavoritesTable.userId, footballFavoritesTable.entityType, footballFavoritesTable.entityId],
-    set: {
-      displayName: value.displayName.slice(0, 160),
-      country: value.country?.slice(0, 100) ?? null
-    }
-  }).returning({
-    id: footballFavoritesTable.id,
-    type: footballFavoritesTable.entityType,
-    entityId: footballFavoritesTable.entityId,
-    displayName: footballFavoritesTable.displayName,
-    country: footballFavoritesTable.country,
-    createdAt: footballFavoritesTable.createdAt
-  });
-  return row;
-}
-async function removeFootballFavorite(userId, type, entityId) {
-  const [removed] = await db.delete(footballFavoritesTable).where(and(
-    eq(footballFavoritesTable.userId, userId),
-    eq(footballFavoritesTable.entityType, type),
-    eq(footballFavoritesTable.entityId, entityId)
-  )).returning({ id: footballFavoritesTable.id });
-  return Boolean(removed);
-}
-async function getFootballFavoriteMatches(matches) {
-  if (!matches.length) return [];
-  const teamIds = [...new Set(matches.flatMap((match) => [match.home.id, match.away.id]))];
-  const leagueIds = [...new Set(matches.map((match) => match.league.id))];
-  const fixtureIds = matches.map((match) => match.id);
-  const rows = await db.select({
-    userId: footballFavoritesTable.userId,
-    entityType: footballFavoritesTable.entityType,
-    entityId: footballFavoritesTable.entityId
-  }).from(footballFavoritesTable).where(or(
-    and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, teamIds)),
-    and(eq(footballFavoritesTable.entityType, "league"), inArray(footballFavoritesTable.entityId, leagueIds)),
-    and(eq(footballFavoritesTable.entityType, "fixture"), inArray(footballFavoritesTable.entityId, fixtureIds))
-  ));
-  return rows;
-}
-async function cleanupFootballCacheAndErrors() {
-  const now = Date.now();
-  if (now - lastCacheCleanupAt < 24 * 60 * 60 * 1e3) return;
-  lastCacheCleanupAt = now;
-  const olderThan = new Date(now - 2 * 24 * 60 * 60 * 1e3);
-  const notifiedRetention = new Date(now - 90 * 24 * 60 * 60 * 1e3);
-  await Promise.all([
-    db.delete(footballDataCacheTable).where(sql`${footballDataCacheTable.expiresAt} < ${olderThan}`),
-    db.delete(footballApiErrorsTable).where(sql`${footballApiErrorsTable.createdAt} < ${olderThan}`),
-    db.delete(footballSyncFixturesTable).where(sql`${footballSyncFixturesTable.updatedAt} < ${olderThan}`),
-    db.delete(footballNotifiedEventsTable).where(sql`${footballNotifiedEventsTable.createdAt} < ${notifiedRetention}`)
-  ]);
-}
-async function getFootballLiveSyncSettings() {
-  const settings = await ensureSettings();
-  return {
-    enabled: settings.enabled,
-    intervalSeconds: liveTtlSeconds(settings),
-    maxEventFixturesPerCycle: settings.maxEventFixturesPerCycle,
-    providerQuotaBlockedUntil: settings.providerQuotaBlockedUntil,
-    providerNextRequestAt: settings.providerNextRequestAt
-  };
-}
-async function getFavoriteLiveFixtures(limit, currentMatches) {
-  const matches = (currentMatches ?? (await getFootballMatches("live")).data).filter(
-    (match) => match.status.category === "live" || match.status.category === "halftime"
-  );
-  const favorites = await getFootballFavoriteMatches(matches);
-  const candidateIds = new Set(favorites.map((favorite) => {
-    if (favorite.entityType === "fixture") return favorite.entityId;
-    const match = matches.find(
-      (candidate) => favorite.entityType === "team" ? candidate.home.id === favorite.entityId || candidate.away.id === favorite.entityId : candidate.league.id === favorite.entityId
-    );
-    return match?.id;
-  }).filter((id2) => typeof id2 === "number"));
-  const candidates = matches.filter((match) => candidateIds.has(match.id)).slice(0, Math.max(0, limit));
-  return { matches: candidates, favorites };
-}
-async function storeLiveFixtureSnapshot(match) {
-  await db.insert(footballSyncFixturesTable).values({
-    fixtureId: match.id,
-    payload: match,
-    updatedAt: /* @__PURE__ */ new Date()
-  }).onConflictDoUpdate({
-    target: footballSyncFixturesTable.fixtureId,
-    set: {
-      payload: match,
-      updatedAt: /* @__PURE__ */ new Date()
-    }
-  });
-}
-async function getLiveFixtureSnapshot(fixtureId) {
-  const [row] = await db.select().from(footballSyncFixturesTable).where(eq(footballSyncFixturesTable.fixtureId, fixtureId)).limit(1);
-  return row?.payload;
-}
-async function sendFootballNotificationOnce(userId, dedupeKey, fixtureId, eventType, title, message) {
-  const [row] = await db.insert(footballNotifiedEventsTable).values({
-    userId,
-    dedupeKey,
-    fixtureId,
-    eventType
-  }).onConflictDoNothing({
-    target: [footballNotifiedEventsTable.userId, footballNotifiedEventsTable.dedupeKey]
-  }).returning({ id: footballNotifiedEventsTable.id });
-  if (!row) return false;
-  await db.insert(notificationsTable).values({
-    userId,
-    title,
-    message,
-    isRead: false
-  });
-  return true;
-}
-async function fetchFootballRedCardEvents(fixtureId) {
-  const result = await getFootballEvents(fixtureId);
-  return result.data.filter((event) => event.type.toLowerCase() === "card" && event.detail.toLowerCase().includes("red"));
-}
-async function getFootballNotificationRecipients(match) {
-  const rows = await db.select({
-    userId: footballFavoritesTable.userId,
-    entityType: footballFavoritesTable.entityType,
-    entityId: footballFavoritesTable.entityId
-  }).from(footballFavoritesTable).innerJoin(footballUserPreferencesTable, eq(footballFavoritesTable.userId, footballUserPreferencesTable.userId)).where(and(
-    eq(footballUserPreferencesTable.pushNotificationsEnabled, true),
-    or(
-      and(eq(footballFavoritesTable.entityType, "fixture"), eq(footballFavoritesTable.entityId, match.id)),
-      and(eq(footballFavoritesTable.entityType, "league"), eq(footballFavoritesTable.entityId, match.league.id)),
-      and(eq(footballFavoritesTable.entityType, "team"), inArray(footballFavoritesTable.entityId, [match.home.id, match.away.id]))
-    )
-  ));
-  return [...new Set(rows.map((row) => row.userId))];
-}
-async function getFootballPushTokens(userIds) {
-  if (!userIds.length) return [];
-  return db.select({ id: usersTable.id, pushToken: usersTable.pushToken }).from(usersTable).where(inArray(usersTable.id, userIds));
-}
-
-// src/lib/football-stream-service.ts
-var FootballStreamError = class extends Error {
-  constructor(message, statusCode = 400) {
-    super(message);
-    this.statusCode = statusCode;
-    this.name = "FootballStreamError";
-  }
-};
-function normalizeFootballBroadcastHostname(value) {
-  const hostname2 = value.trim().toLowerCase().replace(/\.$/, "");
-  if (hostname2.length > 253 || hostname2 === "localhost" || hostname2.endsWith(".localhost") || hostname2.endsWith(".local") || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname2) || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))+$/.test(hostname2)) {
-    throw new FootballStreamError("Saisissez un nom de domaine valide, sans protocole ni chemin.");
-  }
-  return hostname2;
-}
-function validateFootballBroadcastUrl(value, allowedHosts, fieldLabel = "de diffusion") {
-  let url2;
-  try {
-    url2 = new URL(value);
-  } catch {
-    throw new FootballStreamError(`L\u2019adresse ${fieldLabel} n\u2019est pas valide.`);
-  }
-  if (url2.protocol !== "https:" || url2.username || url2.password || url2.port && url2.port !== "443") {
-    throw new FootballStreamError(`L\u2019adresse ${fieldLabel} doit \xEAtre HTTPS et ne pas contenir d\u2019identifiants.`);
-  }
-  if (!allowedHosts.has(normalizeFootballBroadcastHostname(url2.hostname))) {
-    throw new FootballStreamError(`Le domaine de l\u2019adresse ${fieldLabel} n\u2019est pas autoris\xE9 dans la liste approuv\xE9e.`);
-  }
-  return url2;
-}
-async function getApprovedHostnames() {
-  const rows = await db.select({ hostname: footballStreamDomainsTable.hostname }).from(footballStreamDomainsTable);
-  return new Set(rows.map((row) => row.hostname));
-}
-async function searchFootballFixturesForBroadcasts(view, date6) {
-  return getFootballMatches(view, date6, true);
-}
-async function listFootballStreams() {
-  return db.select().from(footballStreamsTable).orderBy(desc(footballStreamsTable.startTime));
-}
-async function saveFootballStream(fixtureId, userId, input) {
-  const startTime = new Date(input.startTime);
-  const endTime = new Date(input.endTime);
-  if (!Number.isFinite(startTime.getTime()) || !Number.isFinite(endTime.getTime()) || endTime <= startTime) {
-    throw new FootballStreamError("La date de fin doit \xEAtre post\xE9rieure \xE0 la date de d\xE9but.");
-  }
-  if (input.integrationType === "embed" && !input.embedUrl) {
-    throw new FootballStreamError("Une URL d\u2019int\xE9gration officielle est requise pour ce mode.");
-  }
-  if (!input.sourceName.trim()) {
-    throw new FootballStreamError("Indiquez le nom du diffuseur.");
-  }
-  const allowedHosts = await getApprovedHostnames();
-  const pageUrl = validateFootballBroadcastUrl(input.pageUrl, allowedHosts, "de la page officielle");
-  const embedUrl = input.embedUrl ? validateFootballBroadcastUrl(input.embedUrl, allowedHosts, "du lecteur int\xE9gr\xE9") : null;
-  const values = {
-    fixtureId,
-    competitionId: input.competitionId,
-    sourceName: input.sourceName.trim(),
-    pageUrl: pageUrl.toString(),
-    embedUrl: embedUrl?.toString() ?? null,
-    integrationType: input.integrationType,
-    status: input.status,
-    startTime,
-    endTime,
-    createdBy: userId,
-    updatedAt: /* @__PURE__ */ new Date()
-  };
-  const [stream] = await db.insert(footballStreamsTable).values(values).onConflictDoUpdate({
-    target: footballStreamsTable.fixtureId,
-    set: {
-      competitionId: values.competitionId,
-      sourceName: values.sourceName,
-      pageUrl: values.pageUrl,
-      embedUrl: values.embedUrl,
-      integrationType: values.integrationType,
-      status: values.status,
-      startTime: values.startTime,
-      endTime: values.endTime,
-      updatedAt: values.updatedAt
-    }
-  }).returning();
-  return stream;
-}
-async function deleteFootballStream(fixtureId) {
-  const [deleted] = await db.delete(footballStreamsTable).where(eq(footballStreamsTable.fixtureId, fixtureId)).returning({ fixtureId: footballStreamsTable.fixtureId });
-  return Boolean(deleted);
-}
-async function listFootballStreamDomains() {
-  return db.select().from(footballStreamDomainsTable).orderBy(asc(footballStreamDomainsTable.hostname));
-}
-async function addFootballStreamDomain(hostnameInput, userId, confirmedAuthorized) {
-  if (!confirmedAuthorized) {
-    throw new FootballStreamError("Confirmez que vous \xEAtes autoris\xE9 \xE0 diffuser ce contenu.");
-  }
-  const hostname2 = normalizeFootballBroadcastHostname(hostnameInput);
-  const [domain2] = await db.insert(footballStreamDomainsTable).values({
-    hostname: hostname2,
-    approvedBy: userId
-  }).onConflictDoNothing({
-    target: footballStreamDomainsTable.hostname
-  }).returning();
-  return domain2 ?? (await db.select().from(footballStreamDomainsTable).where(eq(footballStreamDomainsTable.hostname, hostname2)).limit(1))[0];
-}
-async function deleteFootballStreamDomain(hostnameInput) {
-  const hostname2 = normalizeFootballBroadcastHostname(hostnameInput);
-  const [deleted] = await db.delete(footballStreamDomainsTable).where(eq(footballStreamDomainsTable.hostname, hostname2)).returning({ hostname: footballStreamDomainsTable.hostname });
-  return Boolean(deleted);
-}
-async function getFootballStreamForUser(fixtureId, now = /* @__PURE__ */ new Date()) {
-  const [stream] = await db.select({
-    fixtureId: footballStreamsTable.fixtureId,
-    sourceName: footballStreamsTable.sourceName,
-    pageUrl: footballStreamsTable.pageUrl,
-    embedUrl: footballStreamsTable.embedUrl,
-    integrationType: footballStreamsTable.integrationType,
-    endTime: footballStreamsTable.endTime
-  }).from(footballStreamsTable).where(and(
-    eq(footballStreamsTable.fixtureId, fixtureId),
-    eq(footballStreamsTable.status, "active"),
-    lte(footballStreamsTable.startTime, now),
-    gt(footballStreamsTable.endTime, now)
-  )).limit(1);
-  if (!stream) return null;
-  const match = await getLiveFixtureSnapshot(fixtureId);
-  if (match && ["finished", "cancelled"].includes(match.status.category)) return null;
-  const approvedHosts = await getApprovedHostnames();
-  try {
-    validateFootballBroadcastUrl(stream.pageUrl, approvedHosts, "de la page officielle");
-    if (stream.integrationType === "embed" && stream.embedUrl) {
-      validateFootballBroadcastUrl(stream.embedUrl, approvedHosts, "du lecteur int\xE9gr\xE9");
-    }
-  } catch {
-    return null;
-  }
-  return stream;
-}
-
-// src/routes/football.ts
-var router12 = (0, import_express12.Router)();
-var userRequestTimes = /* @__PURE__ */ new Map();
-function userRateLimit(req, res, next) {
-  const userId = req.userId;
-  if (!userId) {
-    res.status(401).json({ error: "Authentication required" });
-    return;
-  }
-  const now = Date.now();
-  const times = (userRequestTimes.get(userId) ?? []).filter((time4) => time4 > now - 6e4);
-  if (times.length >= 120) {
-    res.status(429).json({ error: "Trop de requ\xEAtes. R\xE9essayez dans une minute." });
-    return;
-  }
-  times.push(now);
-  userRequestTimes.set(userId, times);
-  next();
-}
-function adminOnly2(req, res) {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return false;
-  }
-  return true;
-}
-function reportError(res, error40, message) {
-  if (error40 instanceof FootballServiceError) {
-    res.status(error40.statusCode).json({ error: error40.message, code: error40.code });
-    return;
-  }
-  if (error40 instanceof FootballStreamError) {
-    res.status(error40.statusCode).json({ error: error40.message });
-    return;
-  }
-  const databaseIssue = getDatabaseIssue(error40);
-  if (databaseIssue) {
-    logger.error({ reason: databaseIssue.code }, message);
-    res.status(503).json({ error: databaseIssue.message, code: databaseIssue.code });
-    return;
-  }
-  logger.error({ error: error40 }, message);
-  res.status(500).json({ error: "Une erreur inattendue est survenue." });
-}
-function parsePositiveId(value) {
-  if (typeof value !== "string") return null;
-  const parsed = Number.parseInt(value, 10);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
-}
-router12.get("/football/matches", requireAuth, userRateLimit, async (req, res) => {
-  const parsed = GetFootballMatchesQueryParams.safeParse(req.query);
-  if (!parsed.success) {
-    res.status(400).json({ error: "La p\xE9riode ou la date demand\xE9e est invalide." });
-    return;
-  }
-  try {
-    res.json(await getFootballMatches(parsed.data.view, parsed.data.date ?? void 0));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football matches");
-  }
-});
-router12.get("/football/matches/:fixtureId", requireAuth, userRateLimit, async (req, res) => {
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    const result = await getFootballMatch(fixtureId);
-    if (!result.data) {
-      res.status(404).json({ error: "Match introuvable." });
-      return;
-    }
-    res.json(result);
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football match");
-  }
-});
-router12.get("/football/matches/:fixtureId/events", requireAuth, userRateLimit, async (req, res) => {
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    res.json(await getFootballEvents(fixtureId));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football events");
-  }
-});
-router12.get("/football/matches/:fixtureId/statistics", requireAuth, userRateLimit, async (req, res) => {
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    res.json(await getFootballStatistics(fixtureId));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football statistics");
-  }
-});
-router12.get("/football/matches/:fixtureId/lineups", requireAuth, userRateLimit, async (req, res) => {
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    res.json(await getFootballLineups(fixtureId));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football lineups");
-  }
-});
-router12.get("/football/matches/:fixtureId/broadcast", requireAuth, userRateLimit, async (req, res) => {
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    res.json({ broadcast: await getFootballStreamForUser(fixtureId) });
-  } catch (error40) {
-    reportError(res, error40, "Failed to load authorized football broadcast");
-  }
-});
-router12.get("/football/leagues", requireAuth, userRateLimit, async (_req, res) => {
-  try {
-    res.json(await getFootballLeagues());
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football leagues");
-  }
-});
-router12.get("/football/standings", requireAuth, userRateLimit, async (req, res) => {
-  const leagueId = parsePositiveId(req.query.leagueId);
-  const season = parsePositiveId(typeof req.query.season === "string" ? req.query.season : void 0);
-  if (!leagueId || !season) {
-    res.status(400).json({ error: "Comp\xE9tition ou saison invalide." });
-    return;
-  }
-  try {
-    res.json(await getFootballStandings(leagueId, season));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football standings");
-  }
-});
-router12.get("/football/favorites", requireAuth, userRateLimit, async (req, res) => {
-  try {
-    res.json(await getFootballUserFavorites(req.userId));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football favorites");
-  }
-});
-router12.put("/football/favorites", requireAuth, userRateLimit, async (req, res) => {
-  const parsed = SaveFootballFavoriteBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Les informations du favori sont invalides." });
-    return;
-  }
-  try {
-    const favorite = await saveFootballFavorite(req.userId, parsed.data);
-    res.json({ favorite });
-  } catch (error40) {
-    reportError(res, error40, "Failed to save football favorite");
-  }
-});
-router12.delete("/football/favorites/:type/:entityId", requireAuth, userRateLimit, async (req, res) => {
-  const type = typeof req.params.type === "string" ? req.params.type : "";
-  const entityId = parsePositiveId(req.params.entityId);
-  if (!["team", "league", "fixture", "hidden_league"].includes(type) || !entityId) {
-    res.status(400).json({ error: "Le favori demand\xE9 est invalide." });
-    return;
-  }
-  try {
-    await removeFootballFavorite(req.userId, type, entityId);
-    res.json({ success: true, message: "Pr\xE9f\xE9rence mise \xE0 jour." });
-  } catch (error40) {
-    reportError(res, error40, "Failed to remove football favorite");
-  }
-});
-router12.patch("/football/notifications", requireAuth, userRateLimit, async (req, res) => {
-  const parsed = UpdateFootballNotificationPreferenceBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "La pr\xE9f\xE9rence de notifications est invalide." });
-    return;
-  }
-  try {
-    res.json(await updateFootballNotificationPreference(req.userId, parsed.data.enabled));
-  } catch (error40) {
-    reportError(res, error40, "Failed to update football notifications");
-  }
-});
-router12.get("/admin/football/config", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    res.json(await getFootballAdminSnapshot());
-  } catch (error40) {
-    reportError(res, error40, "Failed to load football configuration");
-  }
-});
-router12.patch("/admin/football/config", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  const parsed = UpdateAdminFootballConfigBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "La configuration re\xE7ue est invalide." });
-    return;
-  }
-  try {
-    res.json(await updateFootballSettings(parsed.data));
-  } catch (error40) {
-    reportError(res, error40, "Failed to update football configuration");
-  }
-});
-router12.post("/admin/football/check", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    res.json(await checkFootballProvider());
-  } catch (error40) {
-    reportError(res, error40, "Failed to check football provider");
-  }
-});
-router12.get("/admin/football/leagues", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    res.json(await getFootballLeagues(true));
-  } catch (error40) {
-    reportError(res, error40, "Failed to load available football leagues");
-  }
-});
-router12.get("/admin/football/broadcast-fixtures", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  const parsed = GetAdminFootballBroadcastFixturesQueryParams.safeParse({
-    view: req.query.view,
-    date: req.query.date
-  });
-  if (!parsed.success) {
-    res.status(400).json({ error: "La p\xE9riode de recherche des matchs est invalide." });
-    return;
-  }
-  if (parsed.data.date && !/^\d{4}-\d{2}-\d{2}$/.test(parsed.data.date)) {
-    res.status(400).json({ error: "La date doit \xEAtre au format AAAA-MM-JJ." });
-    return;
-  }
-  try {
-    res.json(await searchFootballFixturesForBroadcasts(parsed.data.view, parsed.data.date));
-  } catch (error40) {
-    reportError(res, error40, "Failed to search football fixtures for broadcasts");
-  }
-});
-router12.get("/admin/football/broadcasts", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    res.json(await listFootballStreams());
-  } catch (error40) {
-    reportError(res, error40, "Failed to list football broadcasts");
-  }
-});
-router12.put("/admin/football/broadcasts/:fixtureId", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  const parsed = SaveAdminFootballBroadcastBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "La configuration de diffusion est invalide." });
-    return;
-  }
-  try {
-    const stream = await saveFootballStream(fixtureId, req.userId, {
-      ...parsed.data,
-      embedUrl: parsed.data.embedUrl ?? null,
-      startTime: parsed.data.startTime.toISOString(),
-      endTime: parsed.data.endTime.toISOString()
-    });
-    res.json(stream);
-  } catch (error40) {
-    reportError(res, error40, "Failed to save football broadcast");
-  }
-});
-router12.delete("/admin/football/broadcasts/:fixtureId", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  const fixtureId = parsePositiveId(req.params.fixtureId);
-  if (!fixtureId) {
-    res.status(400).json({ error: "Identifiant de match invalide." });
-    return;
-  }
-  try {
-    const deleted = await deleteFootballStream(fixtureId);
-    res.json({ success: deleted, message: deleted ? "Diffusion supprim\xE9e." : "Aucune diffusion \xE0 supprimer." });
-  } catch (error40) {
-    reportError(res, error40, "Failed to delete football broadcast");
-  }
-});
-router12.get("/admin/football/broadcast-domains", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    res.json(await listFootballStreamDomains());
-  } catch (error40) {
-    reportError(res, error40, "Failed to list approved broadcast domains");
-  }
-});
-router12.post("/admin/football/broadcast-domains", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  const parsed = AddAdminFootballBroadcastDomainBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Le domaine ou la confirmation d\u2019autorisation est invalide." });
-    return;
-  }
-  try {
-    res.json(await addFootballStreamDomain(
-      parsed.data.hostname,
-      req.userId,
-      parsed.data.confirmedAuthorized
-    ));
-  } catch (error40) {
-    reportError(res, error40, "Failed to approve broadcast domain");
-  }
-});
-router12.delete("/admin/football/broadcast-domains/:hostname", requireAuth, async (req, res) => {
-  if (!adminOnly2(req, res)) return;
-  try {
-    const deleted = await deleteFootballStreamDomain(req.params.hostname);
-    res.json({ success: deleted, message: deleted ? "Domaine retir\xE9." : "Domaine introuvable." });
-  } catch (error40) {
-    reportError(res, error40, "Failed to remove approved broadcast domain");
-  }
-});
-var football_default = router12;
-
 // src/routes/notifications.ts
-var import_express13 = __toESM(require_express2(), 1);
-var router13 = (0, import_express13.Router)();
-router13.get("/notifications", requireAuth, async (req, res) => {
+var import_express12 = __toESM(require_express2(), 1);
+var router12 = (0, import_express12.Router)();
+router12.get("/notifications", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(notificationsTable).where(or(eq(notificationsTable.userId, userId), eq(notificationsTable.userId, -1))).orderBy(desc(notificationsTable.createdAt)).limit(50);
@@ -87189,7 +85448,7 @@ router13.get("/notifications", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }
 });
-router13.patch("/notifications/:id/read", requireAuth, async (req, res) => {
+router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const notifId = parseInt(req.params.id, 10);
@@ -87215,7 +85474,7 @@ router13.patch("/notifications/:id/read", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark notification as read" });
   }
 });
-router13.patch("/notifications/read-all", requireAuth, async (req, res) => {
+router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     await db.update(notificationsTable).set({ isRead: true }).where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.isRead, false)));
@@ -87229,7 +85488,7 @@ router13.patch("/notifications/read-all", requireAuth, async (req, res) => {
         )
       );
       const alreadyReadIds = new Set(alreadyRead.map((r2) => r2.notificationId));
-      const unreadBroadcasts = broadcastIds.filter((id2) => !alreadyReadIds.has(id2));
+      const unreadBroadcasts = broadcastIds.filter((id) => !alreadyReadIds.has(id));
       if (unreadBroadcasts.length > 0) {
         await db.insert(notificationReadsTable).values(
           unreadBroadcasts.map((nid) => ({ userId, notificationId: nid }))
@@ -87241,7 +85500,7 @@ router13.patch("/notifications/read-all", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark all as read" });
   }
 });
-router13.delete("/notifications/:id", requireAuth, async (req, res) => {
+router12.delete("/notifications/:id", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -87263,7 +85522,7 @@ router13.delete("/notifications/:id", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to delete notification" });
   }
 });
-router13.get("/push/vapid-public-key", (_req, res) => {
+router12.get("/push/vapid-public-key", (_req, res) => {
   const publicKey = process.env["VAPID_PUBLIC_KEY"];
   if (!publicKey) {
     res.status(503).json({ error: "Push notifications not configured" });
@@ -87271,7 +85530,7 @@ router13.get("/push/vapid-public-key", (_req, res) => {
   }
   res.json({ publicKey });
 });
-router13.post("/push-token", requireAuth, async (req, res) => {
+router12.post("/push-token", requireAuth, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token || typeof token !== "string") {
@@ -87284,7 +85543,7 @@ router13.post("/push-token", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to save push token" });
   }
 });
-router13.post("/notifications/broadcast", requireAuth, async (req, res) => {
+router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -87307,12 +85566,12 @@ router13.post("/notifications/broadcast", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to broadcast notification" });
   }
 });
-var notifications_default = router13;
+var notifications_default = router12;
 
 // src/routes/admin.ts
-var import_express14 = __toESM(require_express2(), 1);
-var router14 = (0, import_express14.Router)();
-router14.get("/admin/stats", requireAuth, async (req, res) => {
+var import_express13 = __toESM(require_express2(), 1);
+var router13 = (0, import_express13.Router)();
+router13.get("/admin/stats", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87345,7 +85604,7 @@ router14.get("/admin/stats", requireAuth, async (req, res) => {
     totalReferrals
   });
 });
-router14.get("/admin/users", requireAuth, async (req, res) => {
+router13.get("/admin/users", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87390,24 +85649,24 @@ router14.get("/admin/users", requireAuth, async (req, res) => {
     limit
   });
 });
-router14.put("/admin/users/:id", requireAuth, async (req, res) => {
+router13.put("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id2 = parseInt(rawId, 10);
+  const id = parseInt(rawId, 10);
   const parsed = UpdateAdminUserBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  if (parsed.data.isAdmin === false && id2 === req.userId) {
+  if (parsed.data.isAdmin === false && id === req.userId) {
     res.status(400).json({ error: "Vous ne pouvez pas retirer vos propres droits admin." });
     return;
   }
   const user = await db.transaction(async (tx) => {
-    const [current] = await tx.select().from(usersTable).where(eq(usersTable.id, id2)).for("update");
+    const [current] = await tx.select().from(usersTable).where(eq(usersTable.id, id)).for("update");
     if (!current) return null;
     const updateData = { updatedAt: /* @__PURE__ */ new Date() };
     if (parsed.data.isVip !== void 0) {
@@ -87416,7 +85675,7 @@ router14.put("/admin/users/:id", requireAuth, async (req, res) => {
     }
     if (parsed.data.isBanned !== void 0) updateData.isBanned = parsed.data.isBanned;
     if (parsed.data.isAdmin !== void 0) updateData.isAdmin = parsed.data.isAdmin;
-    const [updated] = await tx.update(usersTable).set(updateData).where(eq(usersTable.id, id2)).returning();
+    const [updated] = await tx.update(usersTable).set(updateData).where(eq(usersTable.id, id)).returning();
     return updated ?? null;
   });
   if (!user) {
@@ -87444,30 +85703,30 @@ router14.put("/admin/users/:id", requireAuth, async (req, res) => {
     createdAt: user.createdAt
   });
 });
-router14.delete("/admin/users/:id", requireAuth, async (req, res) => {
+router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
-  const id2 = parseInt(req.params.id, 10);
-  if (isNaN(id2)) {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
-  if (id2 === req.userId) {
+  if (id === req.userId) {
     res.status(400).json({ error: "Vous ne pouvez pas supprimer votre propre compte." });
     return;
   }
   const [balance, request, ledger, requestEvent, referredUsers] = await Promise.all([
-    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id2)).limit(1),
-    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id2)).limit(1),
+    db.select({ userId: referralBalancesTable.userId }).from(referralBalancesTable).where(eq(referralBalancesTable.userId, id)).limit(1),
+    db.select({ id: pointDepositRequestsTable.id }).from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, id)).limit(1),
     db.select({ id: referralPointsLedgerTable.id }).from(referralPointsLedgerTable).where(or(
-      eq(referralPointsLedgerTable.referrerId, id2),
-      eq(referralPointsLedgerTable.referredUserId, id2),
-      eq(referralPointsLedgerTable.adminId, id2)
+      eq(referralPointsLedgerTable.referrerId, id),
+      eq(referralPointsLedgerTable.referredUserId, id),
+      eq(referralPointsLedgerTable.adminId, id)
     )).limit(1),
-    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id2)).limit(1),
-    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id2)).limit(1)
+    db.select({ id: pointDepositRequestEventsTable.id }).from(pointDepositRequestEventsTable).where(eq(pointDepositRequestEventsTable.actorUserId, id)).limit(1),
+    db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.referredById, id)).limit(1)
   ]);
   if (balance.length || request.length || ledger.length || requestEvent.length || referredUsers.length) {
     res.status(409).json({
@@ -87475,14 +85734,14 @@ router14.delete("/admin/users/:id", requireAuth, async (req, res) => {
     });
     return;
   }
-  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id2)).returning();
+  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, id)).returning();
   if (!deleted) {
     res.status(404).json({ error: "User not found" });
     return;
   }
   res.json({ success: true });
 });
-router14.get("/admin/deposits", requireAuth, async (req, res) => {
+router13.get("/admin/deposits", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87514,7 +85773,7 @@ router14.get("/admin/deposits", requireAuth, async (req, res) => {
     limit
   });
 });
-router14.get("/admin/withdrawals", requireAuth, async (req, res) => {
+router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87543,7 +85802,7 @@ router14.get("/admin/withdrawals", requireAuth, async (req, res) => {
     limit
   });
 });
-router14.get("/config/payment", async (_req, res) => {
+router13.get("/config/payment", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -87556,7 +85815,7 @@ router14.get("/config/payment", async (_req, res) => {
     res.json({ tmoneyEnabled: true, moovMoneyEnabled: false, moovMoneyNumber: null, moovMoneyUssdCode: null });
   }
 });
-router14.get("/config/withdrawal-location", async (_req, res) => {
+router13.get("/config/withdrawal-location", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -87567,7 +85826,7 @@ router14.get("/config/withdrawal-location", async (_req, res) => {
     res.json({ city: "Tsevie", street: "Kpali24" });
   }
 });
-router14.get("/admin/payment-config", requireAuth, async (req, res) => {
+router13.get("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87585,7 +85844,7 @@ router14.get("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: config2.withdrawStreet ?? "Kpali24"
   });
 });
-router14.put("/admin/payment-config", requireAuth, async (req, res) => {
+router13.put("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87616,7 +85875,7 @@ router14.put("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: existing.withdrawStreet ?? "Kpali24"
   });
 });
-router14.put("/admin/app-settings", requireAuth, async (req, res) => {
+router13.put("/admin/app-settings", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87631,8 +85890,6 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
     maintenanceMessage,
     internationalDepositMaintenance,
     internationalDepositMaintenanceMessage,
-    liveScoresMaintenance,
-    liveScoresMaintenanceMessage,
     vipPriceFcfa,
     whatsappChannelUrl,
     whatsappSupport1Url,
@@ -87644,8 +85901,6 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
     maintenanceMessage,
     internationalDepositMaintenance,
     internationalDepositMaintenanceMessage,
-    liveScoresMaintenance,
-    liveScoresMaintenanceMessage,
     vipPriceFcfa: String(vipPriceFcfa),
     whatsappChannelUrl: whatsappChannelUrl ?? null,
     whatsappSupport1Url: whatsappSupport1Url ?? null,
@@ -87663,8 +85918,6 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
     maintenanceMessage: existing.maintenanceMessage ?? null,
     internationalDepositMaintenance: existing.internationalDepositMaintenance,
     internationalDepositMaintenanceMessage: existing.internationalDepositMaintenanceMessage ?? null,
-    liveScoresMaintenance: existing.liveScoresMaintenance,
-    liveScoresMaintenanceMessage: existing.liveScoresMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(existing.vipPriceFcfa),
     whatsappChannelUrl: existing.whatsappChannelUrl ?? null,
     whatsappSupport1Url: existing.whatsappSupport1Url ?? null,
@@ -87672,13 +85925,13 @@ router14.put("/admin/app-settings", requireAuth, async (req, res) => {
     telegramSupportUrl: existing.telegramSupportUrl ?? null
   });
 });
-router14.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
+router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
   }
-  const id2 = parseInt(req.params.id, 10);
-  if (isNaN(id2)) {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) {
     res.status(400).json({ error: "Invalid id" });
     return;
   }
@@ -87688,14 +85941,14 @@ router14.post("/admin/users/:id/reset-password", requireAuth, async (req, res) =
     return;
   }
   const passwordHash = await bcryptjs_default.hash(newPassword, 10);
-  const [user] = await db.update(usersTable).set({ passwordHash, updatedAt: /* @__PURE__ */ new Date() }).where(eq(usersTable.id, id2)).returning({ id: usersTable.id });
+  const [user] = await db.update(usersTable).set({ passwordHash, updatedAt: /* @__PURE__ */ new Date() }).where(eq(usersTable.id, id)).returning({ id: usersTable.id });
   if (!user) {
     res.status(404).json({ error: "User not found" });
     return;
   }
   res.json({ success: true });
 });
-router14.post("/admin/reset-counters", requireAuth, async (req, res) => {
+router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -87710,10 +85963,10 @@ router14.post("/admin/reset-counters", requireAuth, async (req, res) => {
     deletedWithdrawals: deletedWithdrawals.length
   });
 });
-var admin_default = router14;
+var admin_default = router13;
 
 // src/routes/upload.ts
-var import_express15 = __toESM(require_express2(), 1);
+var import_express14 = __toESM(require_express2(), 1);
 var import_node_crypto2 = require("node:crypto");
 var import_promises = require("node:fs/promises");
 var import_node_path3 = require("node:path");
@@ -87727,8 +85980,8 @@ var serverRoot = (0, import_node_path2.basename)(currentDirectory) === "dist" ? 
 var UPLOADS_DIR = (0, import_node_path2.join)(serverRoot, "uploads");
 
 // src/routes/upload.ts
-var router15 = (0, import_express15.Router)();
-router15.post("/upload", requireAuth, async (req, res) => {
+var router14 = (0, import_express14.Router)();
+router14.post("/upload", requireAuth, async (req, res) => {
   try {
     const { base64: base643, mimeType } = req.body;
     if (!base643 || !mimeType) {
@@ -87748,7 +86001,7 @@ router15.post("/upload", requireAuth, async (req, res) => {
     res.status(500).json({ error: msg });
   }
 });
-router15.get("/uploads/:filename", async (req, res) => {
+router14.get("/uploads/:filename", async (req, res) => {
   try {
     const filename = req.params.filename;
     if (filename.includes("..") || filename.includes("/")) {
@@ -87773,12 +86026,12 @@ router15.get("/uploads/:filename", async (req, res) => {
     res.status(500).json({ error: "Could not serve file" });
   }
 });
-var upload_default = router15;
+var upload_default = router14;
 
 // src/routes/app-settings.ts
-var import_express16 = __toESM(require_express2(), 1);
-var router16 = (0, import_express16.Router)();
-router16.get("/app-settings", async (_req, res) => {
+var import_express15 = __toESM(require_express2(), 1);
+var router15 = (0, import_express15.Router)();
+router15.get("/app-settings", async (_req, res) => {
   let [settings] = await db.select().from(appSettingsTable).limit(1);
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
@@ -87788,8 +86041,6 @@ router16.get("/app-settings", async (_req, res) => {
     maintenanceMessage: settings.maintenanceMessage ?? null,
     internationalDepositMaintenance: settings.internationalDepositMaintenance,
     internationalDepositMaintenanceMessage: settings.internationalDepositMaintenanceMessage ?? null,
-    liveScoresMaintenance: settings.liveScoresMaintenance,
-    liveScoresMaintenanceMessage: settings.liveScoresMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(settings.vipPriceFcfa),
     whatsappChannelUrl: settings.whatsappChannelUrl ?? null,
     whatsappSupport1Url: settings.whatsappSupport1Url ?? null,
@@ -87797,12 +86048,12 @@ router16.get("/app-settings", async (_req, res) => {
     telegramSupportUrl: settings.telegramSupportUrl ?? null
   });
 });
-var app_settings_default = router16;
+var app_settings_default = router15;
 
 // src/routes/transactions.ts
-var import_express17 = __toESM(require_express2(), 1);
-var router17 = (0, import_express17.Router)();
-router17.get("/transactions", requireAuth, async (req, res) => {
+var import_express16 = __toESM(require_express2(), 1);
+var router16 = (0, import_express16.Router)();
+router16.get("/transactions", requireAuth, async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = 20;
   const [deposits, withdrawals] = await Promise.all([
@@ -87831,10 +86082,10 @@ router17.get("/transactions", requireAuth, async (req, res) => {
   const transactions = all.slice((page - 1) * limit, page * limit);
   res.json({ transactions, total, page, limit });
 });
-var transactions_default = router17;
+var transactions_default = router16;
 
 // src/routes/ashtechpay.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express17 = __toESM(require_express2(), 1);
 var import_node_crypto3 = require("node:crypto");
 
 // src/lib/ashtechpay.ts
@@ -88110,7 +86361,7 @@ async function settleAshtechPayPayment(payment) {
 }
 
 // src/routes/ashtechpay.ts
-var router18 = (0, import_express18.Router)();
+var router17 = (0, import_express17.Router)();
 var REQUEST_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 var MIN_AMOUNT = 50;
 var MAX_AMOUNT = 1e6;
@@ -88594,17 +86845,17 @@ async function collectPayment(req, res, flow) {
     sendPaymentError(res, error40, flow);
   }
 }
-router18.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
+router17.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
   try {
     res.json(await getCountries());
   } catch (error40) {
     sendPaymentError(res, error40, "countries");
   }
 });
-router18.post("/ashtechpay/collect", requireAuth, async (req, res) => {
+router17.post("/ashtechpay/collect", requireAuth, async (req, res) => {
   await collectPayment(req, res, "international");
 });
-router18.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
+router17.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
   await collectPayment(req, res, "vip");
 });
 async function resolveOrderStatus(userId, reference) {
@@ -88675,7 +86926,7 @@ async function resolveOrderStatus(userId, reference) {
     transactionId: pendingDeposit?.externalReference ?? vipPayment?.externalReference ?? reference
   };
 }
-router18.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
+router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
   const reference = Array.isArray(req.params.reference) ? req.params.reference[0] : req.params.reference;
   if (!reference || reference.length > 128) {
     res.status(400).json({ error: "R\xE9f\xE9rence de paiement invalide." });
@@ -88692,13 +86943,13 @@ router18.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
     sendPaymentError(res, error40, "status_check");
   }
 });
-var ashtechpay_default = router18;
+var ashtechpay_default = router17;
 
 // src/routes/chat.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 var import_promises2 = require("node:fs/promises");
 var import_node_path4 = require("node:path");
-var router19 = (0, import_express19.Router)();
+var router18 = (0, import_express18.Router)();
 async function removeMessageFile(fileUrl) {
   if (!fileUrl?.startsWith("/api/uploads/")) return;
   const filename = fileUrl.slice("/api/uploads/".length);
@@ -88706,7 +86957,7 @@ async function removeMessageFile(fileUrl) {
   await (0, import_promises2.unlink)((0, import_node_path4.join)(UPLOADS_DIR, filename)).catch(() => {
   });
 }
-router19.get("/chat", requireAuth, async (req, res) => {
+router18.get("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const messages = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.userId, userId)).orderBy(desc(chatMessagesTable.createdAt)).limit(100);
@@ -88722,7 +86973,7 @@ router19.get("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors du chargement des messages" });
   }
 });
-router19.post("/chat", requireAuth, async (req, res) => {
+router18.post("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const { content, type = "text", fileUrl } = req.body;
@@ -88755,7 +87006,7 @@ router19.post("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du message" });
   }
 });
-router19.delete("/chat/:messageId", requireAuth, async (req, res) => {
+router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
   try {
     const messageId = Number.parseInt(req.params.messageId, 10);
     if (Number.isNaN(messageId)) {
@@ -88778,7 +87029,7 @@ router19.delete("/chat/:messageId", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-router19.get("/chat/unread", requireAuth, async (req, res) => {
+router18.get("/chat/unread", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(chatMessagesTable).where(
@@ -88793,7 +87044,7 @@ router19.get("/chat/unread", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router19.get("/admin/chat/users", requireAdmin, async (_req, res) => {
+router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
   try {
     const rows = await db.selectDistinct({ userId: chatMessagesTable.userId }).from(chatMessagesTable).orderBy(chatMessagesTable.userId);
     const userIds = rows.map((r2) => r2.userId);
@@ -88829,7 +87080,7 @@ router19.get("/admin/chat/users", requireAdmin, async (_req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router19.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -88849,7 +87100,7 @@ router19.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router19.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -88881,7 +87132,7 @@ router19.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi" });
   }
 });
-router19.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
+router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
   try {
     const userId = Number.parseInt(req.params.userId, 10);
     const messageId = Number.parseInt(req.params.messageId, 10);
@@ -88905,42 +87156,33 @@ router19.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res)
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-var chat_default = router19;
+var chat_default = router18;
 
 // src/routes/index.ts
-var router20 = (0, import_express20.Router)();
-router20.use(health_default);
-router20.use(auth_default);
-router20.use(profile_default);
-router20.use(deposits_default);
-router20.use(withdrawals_default);
-router20.use(coupons_default);
-router20.use(vip_default);
-router20.use(promotions_default);
-router20.use(referrals_default);
-router20.use(referral_point_requests_default);
-router20.use(admin_referral_points_default);
-router20.use(football_default);
-router20.use(notifications_default);
-router20.use(admin_default);
-router20.use(upload_default);
-router20.use(app_settings_default);
-router20.use(transactions_default);
-router20.use(ashtechpay_default);
-router20.use(chat_default);
-var routes_default = router20;
+var router19 = (0, import_express19.Router)();
+router19.use(health_default);
+router19.use(auth_default);
+router19.use(profile_default);
+router19.use(deposits_default);
+router19.use(withdrawals_default);
+router19.use(coupons_default);
+router19.use(vip_default);
+router19.use(promotions_default);
+router19.use(referrals_default);
+router19.use(referral_point_requests_default);
+router19.use(admin_referral_points_default);
+router19.use(notifications_default);
+router19.use(admin_default);
+router19.use(upload_default);
+router19.use(app_settings_default);
+router19.use(transactions_default);
+router19.use(ashtechpay_default);
+router19.use(chat_default);
+var routes_default = router19;
 
 // src/middlewares/maintenance.ts
 var ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
 function getFeatureMaintenance(req, settings) {
-  if (req.path.startsWith("/football/")) {
-    return {
-      enabled: settings.liveScoresMaintenance,
-      message: settings.liveScoresMaintenanceMessage,
-      code: "live_scores_maintenance",
-      fallbackMessage: "Les scores en direct sont temporairement en maintenance. Veuillez r\xE9essayer plus tard."
-    };
-  }
   const isInternationalDepositRequest = req.method === "GET" && req.path === "/ashtechpay/countries" || req.method === "POST" && req.path === "/ashtechpay/collect" || req.method === "POST" && req.path === "/deposits" && req.body?.type === "international";
   if (isInternationalDepositRequest) {
     return {
@@ -88996,7 +87238,7 @@ async function maintenanceGate(req, res, next) {
 // src/app.ts
 var import_meta2 = {};
 var _dirname = typeof __dirname !== "undefined" ? __dirname : (0, import_node_path5.dirname)((0, import_node_url3.fileURLToPath)(import_meta2.url));
-var app = (0, import_express21.default)();
+var app = (0, import_express20.default)();
 app.use(
   (0, import_pino_http.default)({
     logger,
@@ -89023,14 +87265,14 @@ app.use(
     // allow all in dev / when not configured
   )
 );
-app.use(import_express21.default.json({ limit: "25mb" }));
-app.use(import_express21.default.urlencoded({ extended: true }));
-app.use("/api/uploads", import_express21.default.static(UPLOADS_DIR));
+app.use(import_express20.default.json({ limit: "25mb" }));
+app.use(import_express20.default.urlencoded({ extended: true }));
+app.use("/api/uploads", import_express20.default.static(UPLOADS_DIR));
 app.use("/api", maintenanceGate, routes_default);
 if (process.env.NODE_ENV === "production") {
   const frontendDist = (0, import_node_path5.join)(_dirname, "../../vitrine/dist");
   app.use(
-    import_express21.default.static(frontendDist, {
+    import_express20.default.static(frontendDist, {
       setHeaders(res, filePath) {
         if (filePath.endsWith("/index.html") || filePath.endsWith("/manifest.json") || filePath.endsWith("/sw.js")) {
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -89124,157 +87366,10 @@ function startAshtechPayReconciliation() {
     );
     return;
   }
-  const timer2 = setInterval(() => void reconcilePendingPayments(), RECONCILE_INTERVAL_MS);
-  timer2.unref();
+  const timer = setInterval(() => void reconcilePendingPayments(), RECONCILE_INTERVAL_MS);
+  timer.unref();
   void reconcilePendingPayments();
   logger.info("Ashtechpay background reconciliation started");
-}
-
-// src/lib/football-sync.ts
-var timer;
-var running2 = false;
-var lastRunAt = 0;
-var lastWarningAt = 0;
-function scoreLabel(match) {
-  const home = match.goals.home;
-  const away = match.goals.away;
-  return home === null || away === null ? "score indisponible" : `${home}\u2013${away}`;
-}
-async function notify(userId, match, type, dedupe, title, message) {
-  const created = await sendFootballNotificationOnce(userId, dedupe, match.id, type, title, message);
-  if (!created) return;
-  const users = await getFootballPushTokens([userId]);
-  void sendPushNotification(users.map((user) => user.pushToken), {
-    title,
-    body: message,
-    data: { type: "football_event", eventType: type, fixtureId: match.id, url: `/matches/${match.id}` }
-  });
-}
-async function notifyForMatch(match) {
-  const previous = await getLiveFixtureSnapshot(match.id);
-  await storeLiveFixtureSnapshot(match);
-  if (!previous) return;
-  const recipients = await getFootballNotificationRecipients(match);
-  if (!recipients.length) return;
-  const fixtureLabel = `${match.home.name} \u2013 ${match.away.name}`;
-  const wasStarted = previous.status.category === "live" || previous.status.category === "halftime";
-  const isStarted = match.status.category === "live" || match.status.category === "halftime";
-  const beforeHome = previous.goals.home;
-  const beforeAway = previous.goals.away;
-  const afterHome = match.goals.home;
-  const afterAway = match.goals.away;
-  const homeScored = beforeHome !== null && afterHome !== null && afterHome > beforeHome;
-  const awayScored = beforeAway !== null && afterAway !== null && afterAway > beforeAway;
-  const matchKey = `fixture:${match.id}`;
-  for (const userId of recipients) {
-    if (!wasStarted && isStarted) {
-      await notify(userId, match, "start", `${matchKey}:start`, "Coup d\u2019envoi", `${fixtureLabel} a commenc\xE9.`);
-    }
-    if (homeScored || awayScored) {
-      await notify(
-        userId,
-        match,
-        "goal",
-        `${matchKey}:goal:${afterHome}-${afterAway}`,
-        "But",
-        `${fixtureLabel} \xB7 ${scoreLabel(match)}${match.status.elapsed === null ? "" : ` \xB7 ${match.status.elapsed}\u2019`}`
-      );
-    }
-    if (match.status.category === "halftime" && previous.status.category !== "halftime") {
-      await notify(userId, match, "halftime", `${matchKey}:halftime`, "Mi-temps", `${fixtureLabel} \xB7 ${scoreLabel(match)}.`);
-    }
-    if (match.status.category === "finished" && previous.status.category !== "finished") {
-      await notify(userId, match, "fulltime", `${matchKey}:fulltime:${match.status.code}`, "Fin du match", `${fixtureLabel} \xB7 ${scoreLabel(match)}.`);
-    }
-  }
-}
-async function notifyForRedCards(matches) {
-  const settings = await getFootballLiveSyncSettings();
-  if (settings.maxEventFixturesPerCycle <= 0) return;
-  const { matches: favorites } = await getFavoriteLiveFixtures(settings.maxEventFixturesPerCycle, matches);
-  for (const match of favorites) {
-    try {
-      const recipients = await getFootballNotificationRecipients(match);
-      if (!recipients.length) continue;
-      const events = await fetchFootballRedCardEvents(match.id);
-      for (const event of events) {
-        const dedupe = `fixture:${match.id}:red:${event.id}`;
-        const player = event.player.name ? ` \xB7 ${event.player.name}` : "";
-        const minute = event.elapsed === null ? "" : ` \xB7 ${event.elapsed}\u2019`;
-        for (const userId of recipients) {
-          await notify(
-            userId,
-            match,
-            "red_card",
-            dedupe,
-            "Carton rouge",
-            `${event.team.name ?? "Une \xE9quipe"}${player}${minute} \xB7 ${match.home.name} \u2013 ${match.away.name}`
-          );
-        }
-      }
-    } catch (error40) {
-      logger.warn({ fixtureId: match.id }, "Could not check football events for a favorite fixture");
-    }
-  }
-}
-async function syncFootball() {
-  if (running2 || !process.env.PG_URL || !process.env.API_FOOTBALL_KEY) return;
-  running2 = true;
-  try {
-    let settings = await getFootballLiveSyncSettings();
-    if (!settings.enabled) return;
-    const wasQuotaPaused = settings.providerQuotaBlockedUntil !== null;
-    const quotaPauseStillActive = settings.providerQuotaBlockedUntil !== null && settings.providerQuotaBlockedUntil.getTime() > Date.now();
-    if (quotaPauseStillActive) return;
-    const requestPacingStillActive = settings.providerNextRequestAt !== null && settings.providerNextRequestAt.getTime() > Date.now();
-    if (requestPacingStillActive) return;
-    const resumedAfterQuotaPause = wasQuotaPaused;
-    if (!resumedAfterQuotaPause) await checkFootballProviderIfDue();
-    settings = await getFootballLiveSyncSettings();
-    const now = Date.now();
-    if (settings.providerQuotaBlockedUntil && settings.providerQuotaBlockedUntil.getTime() > now) return;
-    if (settings.providerNextRequestAt && settings.providerNextRequestAt.getTime() > now) return;
-    if (!resumedAfterQuotaPause && now - lastRunAt < settings.intervalSeconds * 1e3) return;
-    lastRunAt = now;
-    const liveResult = await getFootballMatches("live").then((value) => ({ status: "fulfilled", value }), (reason) => ({ status: "rejected", reason }));
-    const todayResult = await getFootballMatches("today").then((value) => ({ status: "fulfilled", value }), (reason) => ({ status: "rejected", reason }));
-    if (liveResult.status === "rejected" && todayResult.status === "rejected") throw liveResult.reason;
-    const indexed = /* @__PURE__ */ new Map();
-    if (liveResult.status === "fulfilled") {
-      for (const match of liveResult.value.data) indexed.set(match.id, match);
-    }
-    if (todayResult.status === "fulfilled") {
-      for (const match of todayResult.value.data) indexed.set(match.id, match);
-    }
-    const matches = [...indexed.values()];
-    for (const match of matches) {
-      try {
-        await notifyForMatch(match);
-      } catch (error40) {
-        logger.warn({ fixtureId: match.id }, "Could not process football score notifications");
-      }
-    }
-    await notifyForRedCards(matches);
-    await cleanupFootballCacheAndErrors();
-  } catch (error40) {
-    const now = Date.now();
-    if (now - lastWarningAt > 6e4) {
-      lastWarningAt = now;
-      logger.warn({ error: error40 }, "Football score sync cycle failed");
-    }
-  } finally {
-    running2 = false;
-  }
-}
-function startFootballSync() {
-  if (timer) return;
-  if (!process.env.PG_URL) {
-    logger.warn("Football score sync is idle because PG_URL is not set");
-  } else if (!process.env.API_FOOTBALL_KEY) {
-    logger.warn("Football score sync is idle because API_FOOTBALL_KEY is not set");
-  }
-  timer = setInterval(() => void syncFootball(), 15e3);
-  void syncFootball();
 }
 
 // src/index.ts
@@ -89290,7 +87385,6 @@ app_default.listen(port, (err) => {
   }
   logger.info({ port }, "Server listening");
   startAshtechPayReconciliation();
-  startFootballSync();
 });
 /*! Bundled license information:
 

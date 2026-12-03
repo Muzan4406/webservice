@@ -241,6 +241,8 @@ export type CouponType = typeof CouponType[keyof typeof CouponType];
 export const CouponType = {
   daily: 'daily',
   vip: 'vip',
+  validated: 'validated',
+  montante: 'montante',
 } as const;
 
 export interface Coupon {
@@ -262,6 +264,8 @@ export type CreateCouponRequestType = typeof CreateCouponRequestType[keyof typeo
 export const CreateCouponRequestType = {
   daily: 'daily',
   vip: 'vip',
+  validated: 'validated',
+  montante: 'montante',
 } as const;
 
 export interface CreateCouponRequest {
@@ -513,9 +517,6 @@ export interface AppSettings {
   internationalDepositMaintenance: boolean;
   /** @nullable */
   internationalDepositMaintenanceMessage?: string | null;
-  liveScoresMaintenance: boolean;
-  /** @nullable */
-  liveScoresMaintenanceMessage?: string | null;
   vipPriceFcfa: number;
   /** @nullable */
   whatsappChannelUrl?: string | null;
@@ -1207,19 +1208,11 @@ export const HealthStatusPaymentSchema = {
   'ashtechpay-v1': 'ashtechpay-v1',
 } as const;
 
-export type HealthStatusFootballSchema = typeof HealthStatusFootballSchema[keyof typeof HealthStatusFootballSchema];
-
-
-export const HealthStatusFootballSchema = {
-  'quota-streams-v1': 'quota-streams-v1',
-} as const;
-
 export interface HealthStatus {
   status: HealthStatusStatus;
   database: HealthStatusDatabase;
   schema: HealthStatusSchema;
   paymentSchema: HealthStatusPaymentSchema;
-  footballSchema: HealthStatusFootballSchema;
 }
 
 export type ResetCounters200 = {

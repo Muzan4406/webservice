@@ -6,7 +6,6 @@ import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { setBaseUrl, setAuthTokenGetter } from '@workspace/api-client-react';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { FeatureMaintenanceGuard } from '@/components/FeatureMaintenanceGuard';
 import { AdminRoute } from '@/components/AdminRoute';
 import { PwaInstallBanner } from '@/components/PwaInstallBanner';
 
@@ -27,8 +26,6 @@ import VipPurchasePage from '@/pages/vip-purchase';
 import PaymentConfirmationPage from '@/pages/payment-confirmation';
 import ChatPage from '@/pages/chat';
 import NotFound from '@/pages/not-found';
-import FootballMatchesPage from '@/pages/football/matches';
-import FootballMatchDetailPage from '@/pages/football/match-detail';
 
 // Admin pages
 import AdminChatPage from '@/pages/admin/chat';
@@ -43,8 +40,6 @@ import AdminReferralPointsPage from '@/pages/admin/referral-points';
 import AdminPointDepositRequestsPage from '@/pages/admin/point-deposit-requests';
 import AdminConfigPage from '@/pages/admin/config';
 import AdminDepositDetailPage from '@/pages/admin/deposit-detail';
-import AdminFootballSettingsPage from '@/pages/football/admin-settings';
-import AdminFootballBroadcastsPage from '@/pages/football/admin-broadcasts';
 
 // Configure API client
 setBaseUrl(null);
@@ -105,12 +100,6 @@ function Router() {
       <Route path="/chat">
         <ProtectedRoute><ChatPage /></ProtectedRoute>
       </Route>
-      <Route path="/matches">
-        <ProtectedRoute><FeatureMaintenanceGuard><FootballMatchesPage /></FeatureMaintenanceGuard></ProtectedRoute>
-      </Route>
-      <Route path="/matches/:fixtureId">
-        <ProtectedRoute><FeatureMaintenanceGuard><FootballMatchDetailPage /></FeatureMaintenanceGuard></ProtectedRoute>
-      </Route>
 
       {/* Admin routes */}
       <Route path="/admin">
@@ -149,13 +138,6 @@ function Router() {
       <Route path="/admin/chat">
         <AdminRoute><AdminChatPage /></AdminRoute>
       </Route>
-      <Route path="/admin/football">
-        <AdminRoute><AdminFootballSettingsPage /></AdminRoute>
-      </Route>
-      <Route path="/admin/football/broadcasts">
-        <AdminRoute><AdminFootballBroadcastsPage /></AdminRoute>
-      </Route>
-
       <Route component={NotFound} />
     </Switch>
   );

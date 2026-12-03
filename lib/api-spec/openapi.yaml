@@ -2032,7 +2032,7 @@ components:
           type: integer
         type:
           type: string
-          enum: [daily, vip]
+          enum: [daily, vip, validated, montante]
         title:
           type: string
         content:
@@ -2056,7 +2056,7 @@ components:
       properties:
         type:
           type: string
-          enum: [daily, vip]
+          enum: [daily, vip, validated, montante]
         title:
           type: string
         content:
@@ -2502,7 +2502,6 @@ components:
       required:
         - maintenanceMode
         - internationalDepositMaintenance
-        - liveScoresMaintenance
         - vipPriceFcfa
       properties:
         maintenanceMode:
@@ -2513,11 +2512,6 @@ components:
         internationalDepositMaintenance:
           type: boolean
         internationalDepositMaintenanceMessage:
-          type: string
-          nullable: true
-        liveScoresMaintenance:
-          type: boolean
-        liveScoresMaintenanceMessage:
           type: string
           nullable: true
         vipPriceFcfa:
@@ -3483,7 +3477,7 @@ components:
 
     HealthStatus:
       type: object
-      required: [status, database, schema, paymentSchema, footballSchema]
+      required: [status, database, schema, paymentSchema]
       properties:
         status:
           type: string
@@ -3497,6 +3491,3 @@ components:
         paymentSchema:
           type: string
           enum: [ashtechpay-v1]
-        footballSchema:
-          type: string
-          enum: [quota-streams-v1]

@@ -12,9 +12,6 @@ export interface AppSettings {
   internationalDepositMaintenance: boolean;
   /** @nullable */
   internationalDepositMaintenanceMessage?: string | null;
-  liveScoresMaintenance: boolean;
-  /** @nullable */
-  liveScoresMaintenanceMessage?: string | null;
   vipPriceFcfa: number;
   /** @nullable */
   whatsappChannelUrl?: string | null;

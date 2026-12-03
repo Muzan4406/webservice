@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import {
   ArrowLeft, Users, Star, ArrowDownCircle, ArrowUpCircle,
   RotateCcw, ChevronRight, Bell, Tag, Megaphone, Coins, ClipboardList, Settings, MessageCircle,
-  Goal, Tv2,
 } from 'lucide-react';
 
 const BASE = '/admin';
@@ -107,24 +106,6 @@ const MENU = [
     path: `${BASE}/config`,
     iconBg: 'bg-gray-100',
     iconColor: 'text-gray-600',
-  },
-  {
-    id: 'football',
-    label: 'Scores en direct',
-    desc: 'Configurer les données de football',
-    icon: Goal,
-    path: `${BASE}/football`,
-    iconBg: 'bg-sky-100',
-    iconColor: 'text-sky-600',
-  },
-  {
-    id: 'football-broadcasts',
-    label: 'Diffusions football',
-    desc: 'Programmer des sources officielles',
-    icon: Tv2,
-    path: `${BASE}/football/broadcasts`,
-    iconBg: 'bg-cyan-100',
-    iconColor: 'text-cyan-700',
   },
 ];
 

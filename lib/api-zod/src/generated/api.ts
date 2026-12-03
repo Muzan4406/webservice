@@ -435,7 +435,7 @@ export const RejectWithdrawalResponse = zod.object({
 export const GetDailyCouponsResponse = zod.object({
   "coupons": zod.array(zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -452,7 +452,7 @@ export const GetDailyCouponsResponse = zod.object({
 export const GetVipCouponsResponse = zod.object({
   "coupons": zod.array(zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -469,7 +469,7 @@ export const GetVipCouponsResponse = zod.object({
 export const GetValidatedCouponsResponse = zod.object({
   "coupons": zod.array(zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -486,7 +486,7 @@ export const GetValidatedCouponsResponse = zod.object({
 export const GetMontanteCouponsResponse = zod.object({
   "coupons": zod.array(zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -507,7 +507,7 @@ export const GetAllCouponsQueryParams = zod.object({
 export const GetAllCouponsResponse = zod.object({
   "coupons": zod.array(zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -522,7 +522,7 @@ export const GetAllCouponsResponse = zod.object({
  * @summary Admin - create a coupon
  */
 export const CreateCouponBody = zod.object({
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string().optional(),
   "imageUrl": zod.string().optional(),
@@ -532,7 +532,7 @@ export const CreateCouponBody = zod.object({
 
 export const CreateCouponResponse = zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -550,7 +550,7 @@ export const UpdateCouponParams = zod.object({
 })
 
 export const UpdateCouponBody = zod.object({
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string().optional(),
   "imageUrl": zod.string().optional(),
@@ -560,7 +560,7 @@ export const UpdateCouponBody = zod.object({
 
 export const UpdateCouponResponse = zod.object({
   "id": zod.number(),
-  "type": zod.enum(['daily', 'vip']),
+  "type": zod.enum(['daily', 'vip', 'validated', 'montante']),
   "title": zod.string(),
   "content": zod.string(),
   "imageUrl": zod.string().nullish(),
@@ -2124,8 +2124,6 @@ export const GetAppSettingsResponse = zod.object({
   "maintenanceMessage": zod.string().nullish(),
   "internationalDepositMaintenance": zod.boolean(),
   "internationalDepositMaintenanceMessage": zod.string().nullish(),
-  "liveScoresMaintenance": zod.boolean(),
-  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2142,8 +2140,6 @@ export const UpdateAppSettingsBody = zod.object({
   "maintenanceMessage": zod.string().nullish(),
   "internationalDepositMaintenance": zod.boolean(),
   "internationalDepositMaintenanceMessage": zod.string().nullish(),
-  "liveScoresMaintenance": zod.boolean(),
-  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2156,8 +2152,6 @@ export const UpdateAppSettingsResponse = zod.object({
   "maintenanceMessage": zod.string().nullish(),
   "internationalDepositMaintenance": zod.boolean(),
   "internationalDepositMaintenanceMessage": zod.string().nullish(),
-  "liveScoresMaintenance": zod.boolean(),
-  "liveScoresMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2173,8 +2167,7 @@ export const HealthCheckResponse = zod.object({
   "status": zod.enum(['ok']),
   "database": zod.enum(['ready']),
   "schema": zod.enum(['vip-expiry-v1']),
-  "paymentSchema": zod.enum(['ashtechpay-v1']),
-  "footballSchema": zod.enum(['quota-streams-v1'])
+  "paymentSchema": zod.enum(['ashtechpay-v1'])
 })
 
 

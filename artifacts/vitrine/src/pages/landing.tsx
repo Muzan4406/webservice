@@ -67,9 +67,9 @@ const features = [
   },
   {
     icon: Users,
-    title: 'Scores en direct & parrainage',
+    title: 'Parrainage & récompenses',
     description:
-      'Suis les rencontres de football et invite tes proches avec ton lien de parrainage.',
+      'Invite tes proches avec ton lien de parrainage et profite de tes récompenses.',
     accent: 'from-blue-100 to-blue-50',
     iconColor: 'text-[#2874df]',
   },

@@ -4,16 +4,6 @@ import {
   appSettingsTable,
   db,
   depositsTable,
-  footballApiErrorsTable,
-  footballApiUsageTable,
-  footballDataCacheTable,
-  footballFavoritesTable,
-  footballNotifiedEventsTable,
-  footballProviderSettingsTable,
-  footballStreamDomainsTable,
-  footballStreamsTable,
-  footballSyncFixturesTable,
-  footballUserPreferencesTable,
   pendingSpDepositsTable,
   usersTable,
   vipPaymentsTable,
@@ -39,8 +29,6 @@ router.get("/healthz", async (_req, res): Promise<void> => {
         vipPrice: appSettingsTable.vipPriceFcfa,
         internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
         internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage,
-        liveScoresMaintenance: appSettingsTable.liveScoresMaintenance,
-        liveScoresMaintenanceMessage: appSettingsTable.liveScoresMaintenanceMessage,
       }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,
@@ -61,16 +49,6 @@ router.get("/healthz", async (_req, res): Promise<void> => {
         reference: depositsTable.providerReference,
         provider: depositsTable.paymentProvider,
       }).from(depositsTable).limit(0)],
-      ["football_provider_settings", () => db.select().from(footballProviderSettingsTable).limit(0)],
-      ["football_data_cache", () => db.select().from(footballDataCacheTable).limit(0)],
-      ["football_api_usage", () => db.select().from(footballApiUsageTable).limit(0)],
-      ["football_api_errors", () => db.select().from(footballApiErrorsTable).limit(0)],
-      ["football_favorites", () => db.select().from(footballFavoritesTable).limit(0)],
-      ["football_user_preferences", () => db.select().from(footballUserPreferencesTable).limit(0)],
-      ["football_notified_events", () => db.select().from(footballNotifiedEventsTable).limit(0)],
-      ["football_sync_fixtures", () => db.select().from(footballSyncFixturesTable).limit(0)],
-      ["football_streams", () => db.select().from(footballStreamsTable).limit(0)],
-      ["football_stream_domains", () => db.select().from(footballStreamDomainsTable).limit(0)],
     ];
     for (const [check, run] of checks) {
       try {
@@ -91,7 +69,6 @@ router.get("/healthz", async (_req, res): Promise<void> => {
       database: "ready",
       schema: "vip-expiry-v1",
       paymentSchema: "ashtechpay-v1",
-      footballSchema: "quota-streams-v1",
     }));
   } catch (error) {
     const issue = getDatabaseIssue(error);

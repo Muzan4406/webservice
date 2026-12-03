@@ -15,15 +15,6 @@ type FeatureMaintenance = {
 };
 
 function getFeatureMaintenance(req: Request, settings: AppSettings): FeatureMaintenance | null {
-  if (req.path.startsWith("/football/")) {
-    return {
-      enabled: settings.liveScoresMaintenance,
-      message: settings.liveScoresMaintenanceMessage,
-      code: "live_scores_maintenance",
-      fallbackMessage: "Les scores en direct sont temporairement en maintenance. Veuillez réessayer plus tard.",
-    };
-  }
-
   const isInternationalDepositRequest =
     (req.method === "GET" && req.path === "/ashtechpay/countries") ||
     (req.method === "POST" && req.path === "/ashtechpay/collect") ||

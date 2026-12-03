@@ -7,6 +7,12 @@ import { BottomNav } from '@/components/BottomNav';
 import { WhatsAppPopup } from '@/components/WhatsAppPopup';
 
 const BASE_URL = import.meta.env.BASE_URL;
+type ServiceCard = {
+  name: string;
+  path: string;
+  icon: string;
+  vip?: boolean;
+} | null;
 
 export default function DashboardPage() {
   const { user, updateUser } = useAuth();
@@ -34,14 +40,14 @@ export default function DashboardPage() {
     }
   }, [profileQuery.data]);
 
-  const services = [
+  const services: ServiceCard[] = [
     { name: 'Dépôt',        path: '/deposit',                              icon: 'deposit.png'   },
     { name: 'Retrait',       path: '/withdrawal',                           icon: 'withdrawal.png'},
     { name: 'Coupon du Jour',path: '/coupons',                              icon: 'coupon.png'    },
     { name: 'Coupon VIP',    path: isVip ? '/coupons' : '/vip-purchase',   icon: 'vip.png', vip: true },
     { name: 'Promotions',    path: '/promotions',                           icon: 'promo.png'     },
     { name: 'Parrainage',    path: '/referral',                             icon: 'referral.png'  },
-    { name: 'Matchs en direct', path: '/matches',                            icon: 'live-score.png' },
+    null,
     { name: 'Profil',        path: '/profile',                              icon: 'profile.png'   },
   ];
 
@@ -128,6 +134,9 @@ export default function DashboardPage() {
         <p className="text-sm font-semibold text-gray-500 mb-3 shrink-0">Services rapides</p>
         <div className="flex-1 min-h-0 grid grid-cols-2 gap-3" style={{ gridTemplateRows: `repeat(${Math.ceil(services.length / 2)}, minmax(0, 1fr))` }}>
           {services.map((service, index) => (
+            service === null ? (
+              <div key={`reserved-feature-slot-${index}`} aria-hidden="true" className="min-h-0" />
+            ) : (
             <Link key={service.name} href={service.path}>
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
@@ -157,6 +166,7 @@ export default function DashboardPage() {
                 )}
               </motion.div>
             </Link>
+            )
           ))}
         </div>
       </div>

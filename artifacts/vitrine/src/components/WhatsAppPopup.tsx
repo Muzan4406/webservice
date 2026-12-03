@@ -5,7 +5,6 @@ import { useGetAppSettings } from '@workspace/api-client-react';
 const MESSAGES = [
   'Recevez les coupons du jour en avant-première, avant tout le monde !',
   'Des codes promo exclusifs partagés chaque semaine — ne les manquez pas.',
-  'Suivez les matchs de football, les récompenses et les offres spéciales.',
 ];
 
 export function WhatsAppPopup() {
@@ -77,7 +76,7 @@ export function WhatsAppPopup() {
 
             {[
               { icon: '⚽', text: 'Coupons & pronostics gratuits chaque jour' },
-              { icon: '🏆', text: 'Matchs et scores de football en direct' },
+              { icon: '🏆', text: 'Récompenses réservées aux membres' },
               { icon: '🎁', text: 'Offres exclusives et codes promo réservés aux membres' },
             ].map(({ icon, text }) => (
               <div key={text} className="flex items-center gap-3 text-sm text-gray-700">
