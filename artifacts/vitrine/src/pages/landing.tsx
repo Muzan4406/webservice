@@ -27,9 +27,9 @@ const BASE_URL = import.meta.env.BASE_URL;
 const features = [
   {
     icon: Globe,
-    title: 'Dépôts nationaux & internationaux',
+    title: 'Dépôts au Togo',
     description:
-      'Alimente ton compte depuis le Togo ou plusieurs pays d’Afrique avec un parcours adapté à ton opération.',
+      'Alimente ton compte au Togo avec un parcours adapté à ton opération.',
     accent: 'from-blue-100 to-blue-50',
     iconColor: 'text-[#1d5fd2]',
   },
@@ -37,7 +37,7 @@ const features = [
     icon: Smartphone,
     title: 'Paiement par Mobile Money',
     description:
-      'T-Money, Moov Money et les opérateurs disponibles dans ton pays : paie simplement depuis ton mobile.',
+      'T-Money et Moov Money : paie simplement depuis ton mobile.',
     accent: 'from-blue-100 to-blue-50',
     iconColor: 'text-[#2874df]',
   },
@@ -191,7 +191,7 @@ export default function LandingPage() {
               <span className="block">Au même endroit.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#607592] sm:text-lg">
-              Effectue tes dépôts, retire via 1xBet et accède à tes coupons gratuits, VIP et Montante avec un paiement Mobile Money simple.
+              Dépose au Togo, retire via 1xBet et accède à tes coupons gratuits, VIP et Montante avec un paiement Mobile Money simple.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -284,7 +284,7 @@ export default function LandingPage() {
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-px border-y border-[#dce6f5] bg-[#dce6f5] sm:grid-cols-3">
           {[
-            ['01', 'Dépôt Mobile Money', 'Avec les opérateurs disponibles'],
+            ['01', 'Dépôt Mobile Money au Togo', 'Avec T-Money ou Moov'],
             ['02', 'Retrait 1xBet', 'Parcours accompagné'],
             ['03', 'Coupons gratuits, VIP & Montante', 'Des sélections chaque jour'],
           ].map(([number, title, subtitle]) => (
@@ -370,7 +370,7 @@ export default function LandingPage() {
             <h2 className="mt-4 max-w-xl text-4xl font-extrabold tracking-[-0.04em] sm:text-5xl">Tout gérer depuis ton téléphone.</h2>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
-                ['Mobile Money', 'Dépose avec l’opérateur disponible dans ton pays.'],
+                ['Mobile Money', 'Dépose avec T-Money ou Moov au Togo.'],
                 ['Retrait 1xBet', 'Un parcours clair jusqu’à ton code de retrait.'],
                 ['Coupons & Montante', 'Gratuit, validé, VIP et Montante au même endroit.'],
                 ['Parrainage', 'Partage ton lien et suis tes invitations.'],

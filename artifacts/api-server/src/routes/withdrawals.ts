@@ -45,6 +45,11 @@ router.post("/withdrawals", requireAuth, async (req: AuthRequest, res): Promise<
 
   const { amount, phone, country, operator, code } = parsed.data;
 
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les retraits sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+
   const [withdrawal] = await db
     .insert(withdrawalsTable)
     .values({

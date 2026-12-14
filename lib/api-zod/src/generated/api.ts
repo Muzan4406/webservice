@@ -21,7 +21,7 @@ export const RegisterBody = zod.object({
   "phone": zod.string(),
   "password": zod.string().min(registerBodyPasswordMin),
   "confirmPassword": zod.string(),
-  "country": zod.string().describe('Country chosen by the user at registration'),
+  "country": zod.enum(['Togo']).describe('Country chosen by the user at registration'),
   "referralCode": zod.string().optional(),
   "deviceId": zod.string().optional().describe('Unique device identifier for one-account-per-device enforcement')
 })
@@ -86,7 +86,7 @@ export const GoogleAuthBody = zod.object({
   "accessToken": zod.string().optional().describe('Legacy Google OAuth2 access token'),
   "credential": zod.string().optional().describe('Google Identity Services ID token credential'),
   "deviceId": zod.string().optional().describe('Unique device identifier for one-account-per-device enforcement'),
-  "country": zod.string().optional(),
+  "country": zod.enum(['Togo']).optional(),
   "referralCode": zod.string().optional()
 }).describe('Provide either credential or the legacy accessToken.')
 
@@ -226,7 +226,7 @@ export const CreateDepositBody = zod.object({
   "amount": zod.number(),
   "referenceId": zod.string().optional(),
   "screenshotUrl": zod.string().optional(),
-  "country": zod.string().optional()
+  "country": zod.enum(['Togo']).optional()
 })
 
 export const CreateDepositResponse = zod.object({
@@ -350,7 +350,7 @@ export const GetWithdrawalsResponse = zod.object({
 export const CreateWithdrawalBody = zod.object({
   "amount": zod.number(),
   "phone": zod.string(),
-  "country": zod.string(),
+  "country": zod.enum(['Togo']),
   "operator": zod.string(),
   "code": zod.string().describe('Withdrawal code obtained by the user from 1xBet')
 })

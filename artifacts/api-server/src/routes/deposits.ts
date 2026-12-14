@@ -55,6 +55,11 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
 
   const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
 
+  if (country !== undefined && country !== "Togo") {
+    res.status(400).json({ error: "Les dépôts sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+
   // Check unique referenceId (also enforced at the DB level as a safety net against races)
   if (referenceId) {
     const existing = await db
@@ -79,7 +84,7 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
         amount: String(amount),
         referenceId,
         screenshotUrl,
-        country,
+        country: "Togo",
         status: "pending",
       })
       .returning();

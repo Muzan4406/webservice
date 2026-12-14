@@ -49,6 +49,11 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 
   const { username, phone, password, confirmPassword, country, referralCode, deviceId } = parsed.data;
 
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les inscriptions sont actuellement ouvertes uniquement au Togo." });
+    return;
+  }
+
   if (password !== confirmPassword) {
     res.status(400).json({ error: "Passwords do not match" });
     return;
@@ -270,6 +275,11 @@ router.post("/auth/google", async (req, res): Promise<void> => {
     const { token } = await createSession(existingUser.id);
     const referralCount = await db.$count(usersTable, eq(usersTable.referredById, existingUser.id));
     res.json({ user: buildUserResponse(existingUser, referralCount), token });
+    return;
+  }
+
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les inscriptions Google sont actuellement ouvertes uniquement au Togo." });
     return;
   }
 

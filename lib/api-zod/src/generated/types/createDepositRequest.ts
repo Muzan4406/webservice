@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateDepositRequestCountry } from './createDepositRequestCountry';
 import type { CreateDepositRequestType } from './createDepositRequestType';
 
 export interface CreateDepositRequest {
@@ -14,5 +15,5 @@ export interface CreateDepositRequest {
   amount: number;
   referenceId?: string;
   screenshotUrl?: string;
-  country?: string;
+  country?: CreateDepositRequestCountry;
 }

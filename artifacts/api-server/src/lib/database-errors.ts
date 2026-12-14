@@ -1,3 +1,5 @@
+import { isDatabaseConfigured } from "@workspace/db";
+
 export type DatabaseIssueCode =
   | "database_not_configured"
   | "database_unavailable"
@@ -20,7 +22,7 @@ const CONNECTION_ERROR_CODES = new Set([
 
 export function getDatabaseIssue(
   error: unknown,
-  databaseConfigured = Boolean(process.env.PG_URL),
+  databaseConfigured = isDatabaseConfigured,
 ): DatabaseIssue | null {
   if (!databaseConfigured) {
     return {

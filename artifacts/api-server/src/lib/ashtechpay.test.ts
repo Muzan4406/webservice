@@ -28,6 +28,11 @@ test("uses the live Ashtechpay API host and its documented active catalogue", ()
   assert.equal(countries[0].callingCode, "228");
   assert.equal(countries[0].currency, "XOFT");
   assert.deepEqual(countries[0].operators.map((item) => item.code), ["Flooz (Moov)", "T-Money"]);
+  const countryCodes = normalizeAshtechCountries([
+    { code: "TG", name: "Togo", currency: "XOF", operators: ["T-Money"] },
+    { code: "BJ", name: "Benin", currency: "XOF", operators: ["Moov"] },
+  ]).map((country) => country.code);
+  assert.deepEqual(countryCodes, ["TG"]);
 });
 
 test("normalizes national phone numbers and rejects a typed country prefix", () => {

@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { GoogleAuthRequestCountry } from './googleAuthRequestCountry';
 
 /**
  * Provide either credential or the legacy accessToken.
@@ -15,6 +16,6 @@ export interface GoogleAuthRequest {
   credential?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;
-  country?: string;
+  country?: GoogleAuthRequestCountry;
   referralCode?: string;
 }

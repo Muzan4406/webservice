@@ -1,23 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, Eye, EyeOff, Gift, LockKeyhole, Phone, UserRound } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Gift, LockKeyhole, Phone, UserRound } from "lucide-react";
 import { useRegister } from "@workspace/api-client-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/lib/toast";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 
 const BASE_URL = import.meta.env.BASE_URL;
-
-const COUNTRIES = [
-  "Togo",
-  "Bénin",
-  "Côte d'Ivoire",
-  "Burkina Faso",
-  "Cameroun",
-  "Congo démocratique",
-  "Congo Brazzaville",
-];
 
 function BrandMark() {
   return (
@@ -82,7 +72,7 @@ function Field({
 export default function RegisterPage() {
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
-  const [country, setCountry] = useState("");
+  const country = "Togo" as const;
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [referralCode, setReferralCode] = useState("");
@@ -187,19 +177,13 @@ export default function RegisterPage() {
             />
             <div>
               <label htmlFor="country" className="mb-1.5 block text-[10px] font-bold text-[#334664]">Pays</label>
-              <div className="relative flex h-[44px] items-center rounded-[12px] border border-[#DCE4F0] bg-[#FBFCFE] px-3 transition focus-within:border-[#3C6FE0] focus-within:ring-4 focus-within:ring-[#1748C8]/[0.08]">
-                <select
-                  id="country"
-                  data-testid="select-country"
-                  value={country}
-                  onChange={(event) => setCountry(event.target.value)}
-                  required
-                  className="h-full w-full appearance-none bg-transparent pr-8 text-[12px] text-[#334664] outline-none"
-                >
-                  <option value="" disabled>Sélectionnez votre pays</option>
-                  {COUNTRIES.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-                <ChevronDown size={15} className="pointer-events-none absolute right-3 text-[#8290A6]" />
+              <div
+                id="country"
+                data-testid="select-country"
+                role="status"
+                className="flex h-[44px] items-center rounded-[12px] border border-[#DCE4F0] bg-[#FBFCFE] px-3 text-[12px] text-[#334664]"
+              >
+                Togo
               </div>
             </div>
             <Field

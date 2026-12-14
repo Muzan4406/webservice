@@ -59,7 +59,7 @@ function responseRequestId(orderId: string, prefix: "dep" | "vip", userId: numbe
 async function getCountries(): Promise<AshtechPayCountry[]> {
   if (countryCache && countryCache.expiresAt > Date.now()) return countryCache.countries;
   const { data } = await ashtechPayRequest<unknown>("/v1/countries");
-  const countries = normalizeAshtechCountries(data);
+  const countries = normalizeAshtechCountries(data).filter((country) => country.code === "TG");
   if (!countries.length) throw new AshtechPayError("Aucun corridor Mobile Money compatible n'est actif.", 503);
   countryCache = { countries, expiresAt: Date.now() + COUNTRY_CACHE_MS };
   return countries;

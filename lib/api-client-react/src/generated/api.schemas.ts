@@ -4,6 +4,16 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+/**
+ * Country chosen by the user at registration
+ */
+export type RegisterRequestCountry = typeof RegisterRequestCountry[keyof typeof RegisterRequestCountry];
+
+
+export const RegisterRequestCountry = {
+  Togo: 'Togo',
+} as const;
+
 export interface RegisterRequest {
   /** @minLength 3 */
   username: string;
@@ -12,11 +22,18 @@ export interface RegisterRequest {
   password: string;
   confirmPassword: string;
   /** Country chosen by the user at registration */
-  country: string;
+  country: RegisterRequestCountry;
   referralCode?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;
 }
+
+export type GoogleAuthRequestCountry = typeof GoogleAuthRequestCountry[keyof typeof GoogleAuthRequestCountry];
+
+
+export const GoogleAuthRequestCountry = {
+  Togo: 'Togo',
+} as const;
 
 /**
  * Provide either credential or the legacy accessToken.
@@ -28,7 +45,7 @@ export interface GoogleAuthRequest {
   credential?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;
-  country?: string;
+  country?: GoogleAuthRequestCountry;
   referralCode?: string;
 }
 
@@ -158,6 +175,13 @@ export const CreateDepositRequestType = {
   national: 'national',
 } as const;
 
+export type CreateDepositRequestCountry = typeof CreateDepositRequestCountry[keyof typeof CreateDepositRequestCountry];
+
+
+export const CreateDepositRequestCountry = {
+  Togo: 'Togo',
+} as const;
+
 export interface CreateDepositRequest {
   type: CreateDepositRequestType;
   operator: string;
@@ -166,7 +190,7 @@ export interface CreateDepositRequest {
   amount: number;
   referenceId?: string;
   screenshotUrl?: string;
-  country?: string;
+  country?: CreateDepositRequestCountry;
 }
 
 export interface DepositListResponse {
@@ -209,10 +233,17 @@ export interface Withdrawal {
   createdAt: string;
 }
 
+export type CreateWithdrawalRequestCountry = typeof CreateWithdrawalRequestCountry[keyof typeof CreateWithdrawalRequestCountry];
+
+
+export const CreateWithdrawalRequestCountry = {
+  Togo: 'Togo',
+} as const;
+
 export interface CreateWithdrawalRequest {
   amount: number;
   phone: string;
-  country: string;
+  country: CreateWithdrawalRequestCountry;
   operator: string;
   /** Withdrawal code obtained by the user from 1xBet */
   code: string;

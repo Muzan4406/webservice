@@ -67,7 +67,7 @@ export function SocialAuthButtons({
   referralCode,
 }: {
   mode: AuthMode;
-  country?: string;
+  country?: "Togo";
   referralCode?: string;
 }) {
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? "";

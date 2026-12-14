@@ -42,15 +42,6 @@ type PhoneMetadata = {
 };
 
 const PHONE_METADATA: Record<string, PhoneMetadata> = {
-  BJ: { callingCode: "229", nationalNumberLength: 8 },
-  BF: { callingCode: "226", nationalNumberLength: 8 },
-  CM: { callingCode: "237", nationalNumberLength: 9 },
-  CI: { callingCode: "225", nationalNumberLength: 10 },
-  GA: { callingCode: "241", nationalNumberLength: 8 },
-  ML: { callingCode: "223", nationalNumberLength: 8 },
-  NE: { callingCode: "227", nationalNumberLength: 8 },
-  CD: { callingCode: "243", nationalNumberLength: 9 },
-  SN: { callingCode: "221", nationalNumberLength: 9 },
   TG: { callingCode: "228", nationalNumberLength: 8 },
 };
 

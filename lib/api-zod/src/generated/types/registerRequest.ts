@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { RegisterRequestCountry } from './registerRequestCountry';
 
 export interface RegisterRequest {
   /** @minLength 3 */
@@ -13,7 +14,7 @@ export interface RegisterRequest {
   password: string;
   confirmPassword: string;
   /** Country chosen by the user at registration */
-  country: string;
+  country: RegisterRequestCountry;
   referralCode?: string;
   /** Unique device identifier for one-account-per-device enforcement */
   deviceId?: string;

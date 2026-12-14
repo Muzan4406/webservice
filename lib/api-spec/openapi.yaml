@@ -1602,6 +1602,7 @@ components:
           type: string
         country:
           type: string
+          enum: [Togo]
           description: Country chosen by the user at registration
         referralCode:
           type: string
@@ -1623,6 +1624,7 @@ components:
           description: Unique device identifier for one-account-per-device enforcement
         country:
           type: string
+          enum: [Togo]
         referralCode:
           type: string
       description: Provide either credential or the legacy accessToken.
@@ -1815,6 +1817,7 @@ components:
           type: string
         country:
           type: string
+          enum: [Togo]
 
     DepositListResponse:
       type: object
@@ -1886,6 +1889,7 @@ components:
           type: string
         country:
           type: string
+          enum: [Togo]
         operator:
           type: string
         code:

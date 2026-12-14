@@ -4,6 +4,7 @@ import {
   appSettingsTable,
   db,
   depositsTable,
+  isDatabaseConfigured,
   pendingSpDepositsTable,
   usersTable,
   vipPaymentsTable,
@@ -14,7 +15,7 @@ import { logger } from "../lib/logger.js";
 const router: IRouter = Router();
 
 router.get("/healthz", async (_req, res): Promise<void> => {
-  if (!process.env.PG_URL) {
+  if (!isDatabaseConfigured) {
     res.status(503).json({ status: "unavailable", reason: "database_not_configured" });
     return;
   }

@@ -4,11 +4,12 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateWithdrawalRequestCountry } from './createWithdrawalRequestCountry';
 
 export interface CreateWithdrawalRequest {
   amount: number;
   phone: string;
-  country: string;
+  country: CreateWithdrawalRequestCountry;
   operator: string;
   /** Withdrawal code obtained by the user from 1xBet */
   code: string;

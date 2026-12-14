@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import {
   db,
+  isDatabaseConfigured,
   footballApiErrorsTable,
   footballApiUsageTable,
   footballDataCacheTable,
@@ -126,7 +127,7 @@ function minuteBudgetAvailable(limit: number): boolean {
 }
 
 async function ensureSettings() {
-  if (!process.env.PG_URL?.trim()) {
+  if (!isDatabaseConfigured) {
     throw new FootballServiceError(
       "La base de données du service football n’est pas configurée sur ce serveur.",
       503,

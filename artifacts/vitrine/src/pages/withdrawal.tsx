@@ -4,7 +4,6 @@ import { BottomNav } from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/lib/toast';
 import { ArrowLeft, Info, MapPin } from 'lucide-react';
 import { useLocation } from 'wouter';
@@ -13,34 +12,6 @@ const COUNTRY_OPERATORS: Record<string, { label: string; value: string }[]> = {
   Togo: [
     { label: 'T-Money', value: 'tmoney' },
     { label: 'Moov', value: 'moov_money' },
-  ],
-  Bénin: [
-    { label: 'MTN MoMo', value: 'mtn_momo' },
-    { label: 'Moov', value: 'moov_money' },
-  ],
-  "Côte d'Ivoire": [
-    { label: 'Orange Money', value: 'orange_money' },
-    { label: 'MTN MoMo', value: 'mtn_momo' },
-    { label: 'Wave', value: 'wave' },
-    { label: 'Moov', value: 'moov_money' },
-  ],
-  'Burkina Faso': [
-    { label: 'Orange Money', value: 'orange_money' },
-    { label: 'Moov', value: 'moov_money' },
-    { label: 'Wave', value: 'wave' },
-  ],
-  Cameroun: [
-    { label: 'Orange Money', value: 'orange_money' },
-    { label: 'MTN MoMo', value: 'mtn_momo' },
-  ],
-  'Congo démocratique': [
-    { label: 'Airtel Money', value: 'airtel_money' },
-    { label: 'Orange Money', value: 'orange_money' },
-    { label: 'M-Pesa', value: 'mpesa' },
-  ],
-  'Congo Brazzaville': [
-    { label: 'Airtel Money', value: 'airtel_money' },
-    { label: 'MTN MoMo', value: 'mtn_momo' },
   ],
 };
 
@@ -79,7 +50,7 @@ export default function WithdrawalPage() {
       .catch(() => {});
   }, []);
 
-  const [country, setCountry] = useState('Togo');
+  const country = 'Togo' as const;
   const [operator, setOperator] = useState('tmoney');
   const [phone, setPhone] = useState('');
   const [amount, setAmount] = useState('');
@@ -185,25 +156,10 @@ export default function WithdrawalPage() {
               {/* Country */}
               <div className="space-y-2">
                 <Label className="text-gray-700 font-medium">Pays</Label>
-                <Select
-                  value={country}
-                  onValueChange={(val) => {
-                    setCountry(val);
-                    const ops = COUNTRY_OPERATORS[val];
-                    setOperator(ops?.[0]?.value ?? '');
-                  }}
-                >
-                  <SelectTrigger className="h-14 text-base bg-gray-50 border-gray-200 rounded-xl">
-                    <SelectValue placeholder="Sélectionner votre pays" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.keys(COUNTRY_OPERATORS).map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex h-14 items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm font-medium text-gray-700">
+                  <MapPin size={16} className="text-[#1a3aff]" />
+                  <span>Togo</span>
+                </div>
               </div>
 
               {/* Operator */}

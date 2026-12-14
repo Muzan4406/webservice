@@ -61013,7 +61013,7 @@ var RegisterBody = objectType({
   "phone": stringType(),
   "password": stringType().min(registerBodyPasswordMin),
   "confirmPassword": stringType(),
-  "country": stringType().describe("Country chosen by the user at registration"),
+  "country": enumType(["Togo"]).describe("Country chosen by the user at registration"),
   "referralCode": stringType().optional(),
   "deviceId": stringType().optional().describe("Unique device identifier for one-account-per-device enforcement")
 });
@@ -61061,7 +61061,7 @@ var GoogleAuthBody = objectType({
   "accessToken": stringType().optional().describe("Legacy Google OAuth2 access token"),
   "credential": stringType().optional().describe("Google Identity Services ID token credential"),
   "deviceId": stringType().optional().describe("Unique device identifier for one-account-per-device enforcement"),
-  "country": stringType().optional(),
+  "country": enumType(["Togo"]).optional(),
   "referralCode": stringType().optional()
 }).describe("Provide either credential or the legacy accessToken.");
 var GoogleAuthResponse = objectType({
@@ -61165,7 +61165,7 @@ var CreateDepositBody = objectType({
   "amount": numberType(),
   "referenceId": stringType().optional(),
   "screenshotUrl": stringType().optional(),
-  "country": stringType().optional()
+  "country": enumType(["Togo"]).optional()
 });
 var CreateDepositResponse = objectType({
   "id": numberType(),
@@ -61257,7 +61257,7 @@ var GetWithdrawalsResponse = objectType({
 var CreateWithdrawalBody = objectType({
   "amount": numberType(),
   "phone": stringType(),
-  "country": stringType(),
+  "country": enumType(["Togo"]),
   "operator": stringType(),
   "code": stringType().describe("Withdrawal code obtained by the user from 1xBet")
 });
@@ -81564,12 +81564,14 @@ var footballApiErrorsTable = pgTable(
 
 // ../../lib/db/src/index.ts
 var { Pool: Pool3 } = esm_default;
-if (!process.env.PG_URL) {
+var databaseUrl = process.env.PG_URL?.trim() || (process.env.NODE_ENV === "development" ? process.env.DATABASE_URL?.trim() : void 0);
+var isDatabaseConfigured = Boolean(databaseUrl);
+if (!databaseUrl) {
   console.warn(
-    "[db] PG_URL is not set \u2014 the server will start but all database queries will fail. Set PG_URL in your environment variables to connect to PostgreSQL."
+    "[db] No development or production PostgreSQL URL is configured \u2014 database queries will fail."
   );
 }
-var pool = new Pool3({ connectionString: process.env.PG_URL });
+var pool = new Pool3({ connectionString: databaseUrl });
 var db = drizzle(pool, { schema: schema_exports });
 
 // src/lib/database-errors.ts
@@ -81582,7 +81584,7 @@ var CONNECTION_ERROR_CODES = /* @__PURE__ */ new Set([
   "28P01",
   "3D000"
 ]);
-function getDatabaseIssue(error40, databaseConfigured = Boolean(process.env.PG_URL)) {
+function getDatabaseIssue(error40, databaseConfigured = isDatabaseConfigured) {
   if (!databaseConfigured) {
     return {
       code: "database_not_configured",
@@ -81638,7 +81640,7 @@ var logger = (0, import_pino.default)({
 // src/routes/health.ts
 var router = (0, import_express.Router)();
 router.get("/healthz", async (_req, res) => {
-  if (!process.env.PG_URL) {
+  if (!isDatabaseConfigured) {
     res.status(503).json({ status: "unavailable", reason: "database_not_configured" });
     return;
   }
@@ -83689,6 +83691,10 @@ router2.post("/auth/register", async (req, res) => {
     return;
   }
   const { username, phone, password, confirmPassword, country, referralCode, deviceId } = parsed.data;
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les inscriptions sont actuellement ouvertes uniquement au Togo." });
+    return;
+  }
   if (password !== confirmPassword) {
     res.status(400).json({ error: "Passwords do not match" });
     return;
@@ -83842,6 +83848,10 @@ router2.post("/auth/google", async (req, res) => {
     const { token: token2 } = await createSession(existingUser.id);
     const referralCount = await db.$count(usersTable, eq(usersTable.referredById, existingUser.id));
     res.json({ user: buildUserResponse(existingUser, referralCount), token: token2 });
+    return;
+  }
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les inscriptions Google sont actuellement ouvertes uniquement au Togo." });
     return;
   }
   const baseUsername = (name ?? email3?.split("@")[0] ?? `google_${googleId.slice(-8)}`).toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || `google_${googleId.slice(-8)}`;
@@ -84045,6 +84055,10 @@ router4.post("/deposits", requireAuth, async (req, res) => {
     return;
   }
   const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
+  if (country !== void 0 && country !== "Togo") {
+    res.status(400).json({ error: "Les d\xE9p\xF4ts sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
   if (referenceId) {
     const existing = await db.select().from(depositsTable).where(eq(depositsTable.referenceId, referenceId));
     if (existing.length > 0) {
@@ -84062,7 +84076,7 @@ router4.post("/deposits", requireAuth, async (req, res) => {
       amount: String(amount),
       referenceId,
       screenshotUrl,
-      country,
+      country: "Togo",
       status: "pending"
     }).returning();
   } catch (err) {
@@ -84327,6 +84341,10 @@ router5.post("/withdrawals", requireAuth, async (req, res) => {
     return;
   }
   const { amount, phone, country, operator, code } = parsed.data;
+  if (country !== "Togo") {
+    res.status(400).json({ error: "Les retraits sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
   const [withdrawal] = await db.insert(withdrawalsTable).values({
     userId: req.userId,
     amount: String(amount),
@@ -85934,15 +85952,6 @@ var import_node_crypto3 = require("node:crypto");
 // src/lib/ashtechpay.ts
 var ASHTECHPAY_API_BASE = "https://www.ashtechpay.com";
 var PHONE_METADATA = {
-  BJ: { callingCode: "229", nationalNumberLength: 8 },
-  BF: { callingCode: "226", nationalNumberLength: 8 },
-  CM: { callingCode: "237", nationalNumberLength: 9 },
-  CI: { callingCode: "225", nationalNumberLength: 10 },
-  GA: { callingCode: "241", nationalNumberLength: 8 },
-  ML: { callingCode: "223", nationalNumberLength: 8 },
-  NE: { callingCode: "227", nationalNumberLength: 8 },
-  CD: { callingCode: "243", nationalNumberLength: 9 },
-  SN: { callingCode: "221", nationalNumberLength: 9 },
   TG: { callingCode: "228", nationalNumberLength: 8 }
 };
 var AshtechPayError = class extends Error {
@@ -86232,7 +86241,7 @@ function responseRequestId(orderId, prefix, userId) {
 async function getCountries() {
   if (countryCache && countryCache.expiresAt > Date.now()) return countryCache.countries;
   const { data } = await ashtechPayRequest("/v1/countries");
-  const countries = normalizeAshtechCountries(data);
+  const countries = normalizeAshtechCountries(data).filter((country) => country.code === "TG");
   if (!countries.length) throw new AshtechPayError("Aucun corridor Mobile Money compatible n'est actif.", 503);
   countryCache = { countries, expiresAt: Date.now() + COUNTRY_CACHE_MS };
   return countries;

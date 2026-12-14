@@ -4,14 +4,17 @@ import * as schema from "./schema";
 
 const { Pool } = pg;
 
-if (!process.env.PG_URL) {
+export const databaseUrl = process.env.PG_URL?.trim() ||
+  (process.env.NODE_ENV === "development" ? process.env.DATABASE_URL?.trim() : undefined);
+export const isDatabaseConfigured = Boolean(databaseUrl);
+
+if (!databaseUrl) {
   console.warn(
-    "[db] PG_URL is not set — the server will start but all database queries will fail. " +
-    "Set PG_URL in your environment variables to connect to PostgreSQL.",
+    "[db] No development or production PostgreSQL URL is configured — database queries will fail.",
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.PG_URL });
+export const pool = new Pool({ connectionString: databaseUrl });
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";
