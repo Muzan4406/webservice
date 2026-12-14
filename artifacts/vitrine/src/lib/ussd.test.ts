@@ -11,6 +11,7 @@ test("builds the complete T-Money code without requesting a PIN", () => {
 
 test("fills a configured Moov USSD template and rejects incomplete templates", () => {
   assert.equal(buildDialableUssdCode("*155*MONTANT*NUMERO#", "500", "90 00 00 00"), "*155*500*90000000#");
+  assert.equal(buildDialableUssdCode("*155*MONTANT", "500"), "*155*500#");
   assert.equal(buildDialableUssdCode("*155*MONTANT#", "", null), null);
 });
 

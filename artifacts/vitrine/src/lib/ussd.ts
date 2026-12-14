@@ -9,7 +9,8 @@ export function buildDialableUssdCode(template: string, amount: string, recipien
     code = code.replace(/NUM[EÉ]RO(?:\s+DESTINATAIRE)?/gi, recipient.replace(/\D/g, ''));
   }
   code = code.replace(/\*?\s*(?:CODE\s+SECRET|PIN)\s*#?/gi, '*').replace(/\s+/g, '');
-  return /^[*#][*#\d]*$/.test(code) ? code : null;
+  if (!/^[*#][*#\d]*$/.test(code)) return null;
+  return code.endsWith('#') ? code : `${code}#`;
 }
 
 export function extractUssdCodeFromInstructions(instructions: string | undefined): string | null {

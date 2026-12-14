@@ -409,7 +409,7 @@ export default function DepositPage() {
                 )}
                 {operator === 'moov_money' && config?.moovMoneyUssdCode && (
                   <code className="mt-4 block break-all rounded-xl bg-[#edf2f8] px-4 py-4 text-center font-mono text-[15px] font-extrabold leading-6 text-[#1b315f]">
-                    {config.moovMoneyUssdCode}
+                    {dialCode ?? config.moovMoneyUssdCode}
                   </code>
                 )}
                 {(operator === 'tmoney' || Boolean(config?.moovMoneyUssdCode)) && (
