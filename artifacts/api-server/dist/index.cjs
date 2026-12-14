@@ -81114,35 +81114,39 @@ var createInsertSchema = (entity, refine2) => {
 };
 
 // ../../lib/db/src/schema/users.ts
-var usersTable = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  phone: text("phone").unique(),
-  // nullable: Google users may not have a phone
-  passwordHash: text("password_hash"),
-  // nullable: Google users have no password
-  userId: text("user_id").notNull().unique(),
-  // display ID like MS-00123
-  referralCode: text("referral_code").notNull().unique(),
-  referredById: integer("referred_by_id"),
-  // FK to users.id (self-referential)
-  isVip: boolean("is_vip").notNull().default(false),
-  vipExpiresAt: timestamp("vip_expires_at"),
-  isBanned: boolean("is_banned").notNull().default(false),
-  isAdmin: boolean("is_admin").notNull().default(false),
-  photoUrl: text("photo_url"),
-  country: text("country"),
-  googleId: text("google_id").unique(),
-  // Google OAuth sub
-  appleId: text("apple_id").unique(),
-  // Retained for compatibility; Apple sign-in is disabled
-  deviceId: text("device_id").unique(),
-  // one account per device
-  pushToken: text("push_token"),
-  // Expo push notification token
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow()
-});
+var usersTable = pgTable(
+  "users",
+  {
+    id: serial("id").primaryKey(),
+    username: text("username").notNull().unique(),
+    phone: text("phone").unique(),
+    // nullable: Google users may not have a phone
+    passwordHash: text("password_hash"),
+    // nullable: Google users have no password
+    userId: text("user_id").notNull().unique(),
+    // display ID like MS-00123
+    referralCode: text("referral_code").notNull().unique(),
+    referredById: integer("referred_by_id"),
+    // FK to users.id (self-referential)
+    isVip: boolean("is_vip").notNull().default(false),
+    vipExpiresAt: timestamp("vip_expires_at"),
+    isBanned: boolean("is_banned").notNull().default(false),
+    isAdmin: boolean("is_admin").notNull().default(false),
+    photoUrl: text("photo_url"),
+    country: text("country"),
+    googleId: text("google_id").unique(),
+    // Google OAuth sub
+    appleId: text("apple_id"),
+    // Retained for compatibility; Apple sign-in is disabled
+    deviceId: text("device_id").unique(),
+    // one account per device
+    pushToken: text("push_token"),
+    // Expo push notification token
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow()
+  },
+  (table) => [uniqueIndex("users_apple_id_unique").on(table.appleId)]
+);
 var insertUserSchema = createInsertSchema(usersTable).omit({
   id: true,
   createdAt: true,
@@ -81376,20 +81380,28 @@ var vipPaymentsTable = pgTable("vip_payments", {
 ]);
 
 // ../../lib/db/src/schema/pending_sp_deposits.ts
-var pendingSpDepositsTable = pgTable("pending_sp_deposits", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
-  paymentProvider: text("payment_provider").notNull().default("ashtechpay"),
-  providerReference: text("provider_reference").unique(),
-  providerTransactionId: text("provider_transaction_id").unique(),
-  otpUssdCode: text("otp_ussd_code"),
-  externalReference: text("external_reference").notNull().unique(),
-  amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
-  currency: text("currency").notNull(),
-  payerCountry: text("payer_country").notNull(),
-  oneXbetAccountId: text("one_xbet_account_id").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow()
-});
+var pendingSpDepositsTable = pgTable(
+  "pending_sp_deposits",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull(),
+    paymentProvider: text("payment_provider").notNull().default("ashtechpay"),
+    providerReference: text("provider_reference"),
+    providerTransactionId: text("provider_transaction_id"),
+    otpUssdCode: text("otp_ussd_code"),
+    externalReference: text("external_reference").notNull(),
+    amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
+    currency: text("currency").notNull(),
+    payerCountry: text("payer_country").notNull(),
+    oneXbetAccountId: text("one_xbet_account_id").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex("pending_sp_deposits_sendavapay_reference_unique").on(table.providerReference),
+    uniqueIndex("pending_sp_deposits_provider_transaction_id_unique").on(table.providerTransactionId),
+    uniqueIndex("pending_sp_deposits_external_reference_unique").on(table.externalReference)
+  ]
+);
 
 // ../../lib/db/src/schema/chat_messages.ts
 var chatMessagesTable = pgTable("chat_messages", {

@@ -4,3 +4,4 @@
 - [Referral point rules](referral-points-rules.md) — award 1% rounded down; do not backfill deposits already approved before launch.
 - [Social sign-in provider](social-signin-provider.md) — keep Google as the only social sign-in provider unless the user asks to add another.
 - [Manual deposit review](deposit-review-policy.md) — keep deposits pending for manual review; never imply player-ID verification or automatic bookmaker credit.
+- [External schema sync](external-schema-sync.md) — inspect live indexes before Drizzle push; mismatched unique-index declarations can trigger unsafe truncate prompts.
