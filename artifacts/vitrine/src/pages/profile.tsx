@@ -1,11 +1,10 @@
-import { useGetProfile, useGetAppSettings, useLogout } from '@workspace/api-client-react';
+import { useGetProfile, useLogout } from '@workspace/api-client-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { BottomNav } from '@/components/BottomNav';
 import {
-  Star, ChevronRight, MessageCircle, Send, History, Users,
-  LogOut, Calendar, AtSign, Smartphone, Shield, Phone, UserRound,
+  Star, ChevronRight, LogOut, Calendar, AtSign, Smartphone, Shield, Phone, UserRound,
 } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { toast } from '@/lib/toast';
@@ -32,7 +31,6 @@ export default function ProfilePage() {
   const { logout: authLogout, updateUser, user: cachedUser } = useAuth();
   const [, setLocation] = useLocation();
   const profile = useGetProfile();
-  const appSettings = useGetAppSettings();
   const logoutMutation = useLogout();
 
   // Sync fresh profile data back into AuthContext so other pages reflect VIP status immediately.
@@ -59,7 +57,6 @@ export default function ProfilePage() {
   };
 
   const user = (profile.data ?? cachedUser) as any;
-  const settings = appSettings.data as any;
   const profileErrorMessage = profile.error instanceof Error
     ? profile.error.message
     : 'Impossible de récupérer les informations du profil.';
@@ -178,28 +175,6 @@ export default function ProfilePage() {
             </div>
           </Section>
 
-          <Section label="Finances">
-            <NavRow icon={<History className="h-4 w-4" />} iconBg="bg-emerald-50 text-emerald-700" label="Historique des transactions" onClick={() => setLocation('/transactions')} />
-          </Section>
-
-          <Section label="Parrainage">
-            <NavRow
-              icon={<Users className="h-4 w-4" />}
-              iconBg="bg-emerald-50 text-emerald-700"
-              label={<span className="flex flex-col gap-0.5"><span className="text-xs font-medium text-slate-500">Mon code</span><span className="font-bold tracking-wider text-emerald-700">{user.referralCode}</span></span>}
-              onClick={() => setLocation('/referral')}
-            />
-          </Section>
-
-          {(settings?.whatsappChannelUrl || settings?.whatsappSupport1Url || settings?.whatsappSupport2Url || settings?.telegramSupportUrl) && (
-            <Section label="Support">
-              {settings?.whatsappChannelUrl && <SupportLink href={settings.whatsappChannelUrl} icon={<MessageCircle className="h-4 w-4" />} label="Chaîne WhatsApp" detail="Suivre nos annonces" tone="green" />}
-              {settings?.whatsappSupport1Url && <><Divider /><SupportLink href={settings.whatsappSupport1Url} icon={<MessageCircle className="h-4 w-4" />} label="WhatsApp Support 1" detail="Contacter un conseiller" tone="green" /></>}
-              {settings?.whatsappSupport2Url && <><Divider /><SupportLink href={settings.whatsappSupport2Url} icon={<MessageCircle className="h-4 w-4" />} label="WhatsApp Support 2" detail="Contacter un conseiller" tone="green" /></>}
-              {settings?.telegramSupportUrl && <><Divider /><SupportLink href={settings.telegramSupportUrl} icon={<Send className="h-4 w-4" />} label="Telegram Support" detail="Contacter un conseiller" tone="blue" /></>}
-            </Section>
-          )}
-
           <button
             onClick={handleLogout}
             disabled={logoutMutation.isPending}
@@ -241,37 +216,3 @@ function Divider() {
   return <div className="mx-4 h-px bg-slate-100 sm:mx-5" />;
 }
 
-function NavRow({ icon, iconBg, label, onClick }: {
-  icon: React.ReactNode;
-  iconBg: string;
-  label: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button onClick={onClick} className="flex min-h-[68px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-slate-50 sm:px-5">
-      <span className="flex min-w-0 items-center gap-3.5">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}>{icon}</span>
-        <span className="text-sm font-semibold text-slate-800">{label}</span>
-      </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-    </button>
-  );
-}
-
-function SupportLink({ href, icon, label, detail, tone }: {
-  href: string; icon: React.ReactNode; label: string; detail: string; tone: 'green' | 'blue';
-}) {
-  const tint = tone === 'green' ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700';
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-[68px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50 sm:px-5">
-      <span className="flex min-w-0 items-center gap-3.5">
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tint}`}>{icon}</span>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-slate-800">{label}</span>
-          <span className="mt-0.5 block text-xs text-slate-500">{detail}</span>
-        </span>
-      </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
-    </a>
-  );
-}

@@ -305,7 +305,7 @@ export default function ChatPage() {
             <ArrowLeft className="h-6 w-6" />
           </Link>
           <div className="min-w-0">
-            <p className="text-[18px] font-extrabold leading-tight tracking-[-.025em] text-[#202633]">Support AWALKO</p>
+            <p className="text-[18px] font-extrabold leading-tight tracking-[-.025em] text-[#202633]">Support Muzan service</p>
             <p className="mt-1 text-[13px] font-medium text-[#57977a]">Disponible</p>
           </div>
         </div>
@@ -320,7 +320,7 @@ export default function ChatPage() {
             <div className="mb-5 flex h-[86px] w-[86px] items-center justify-center rounded-full bg-[#e9edf5] text-[#203765]">
               <MessageCircle size={42} strokeWidth={1.9} />
             </div>
-            <p className="text-[20px] font-extrabold tracking-[-.025em] text-[#303743]">Support AWALKO</p>
+            <p className="text-[20px] font-extrabold tracking-[-.025em] text-[#303743]">Support Muzan service</p>
           </div>
         )}
         {messages.map((msg) => <MessageBubble key={msg.id} msg={msg} onDelete={handleDeleteMessage} />)}

@@ -92,7 +92,7 @@ export default function WithdrawalPage() {
       { data: { amount: amountNumber, phone: phone.trim(), country: 'Togo', operator, code: code.trim(), playerId: playerId.trim() } },
       {
         onSuccess: () => {
-          toast.success('Votre demande a bien été soumise. Elle est en attente de traitement par notre équipe.');
+          toast.success('Demande de retrait envoyée.');
           setLocation('/transactions');
         },
         onError: (error: any) => toast.error(error?.data?.error ?? error?.error ?? 'Impossible de soumettre la demande. Réessayez.'),
@@ -142,7 +142,6 @@ export default function WithdrawalPage() {
             )}
           </div>
         </div>
-        <p className="text-sm leading-6 text-[#778397]">Nous vous guidons dans la préparation de votre demande. Les informations saisies sont transmises à l’équipe pour examen.</p>
       </div>
     );
     if (step === 2) return (
@@ -165,7 +164,6 @@ export default function WithdrawalPage() {
           )}
           <Input value={playerId} onChange={(event) => setPlayerId(event.target.value)} placeholder="Saisissez votre identifiant" autoComplete="off" className="h-12 rounded-xl border-[#dfe5ed] bg-[#fbfcfe] text-base" />
         </Field>
-        <p className="text-sm leading-6 text-[#778397]">Cet identifiant est saisi manuellement. Nous ne le vérifions pas auprès de 1XBET.</p>
       </div>
     );
     if (step === 3) return (
@@ -218,7 +216,7 @@ export default function WithdrawalPage() {
         <Field label="Votre code de retrait">
           <Input type="password" autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} placeholder="Saisissez votre code" className="h-12 rounded-xl border-[#dfe5ed] bg-[#fbfcfe] text-base" />
         </Field>
-        <p className="text-sm leading-6 text-[#778397]">Assurez-vous que le code correspond bien à votre retrait 1XBET. Il sera transmis à l’équipe pour examiner votre demande.</p>
+        <p className="text-sm leading-6 text-[#778397]">Assurez-vous que le code correspond bien à votre retrait 1XBET.</p>
       </div>
     );
     return (
@@ -238,9 +236,6 @@ export default function WithdrawalPage() {
               <span className="text-sm text-[#8791a0]">{label}</span><span className="max-w-[60%] break-all text-right text-sm font-bold text-[#34445e]">{value}</span>
             </div>
           ))}
-        </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-          L’envoi crée une demande en attente. Aucun paiement ni crédit automatique n’est effectué. L’équipe examinera votre demande.
         </div>
       </div>
     );
@@ -273,9 +268,6 @@ export default function WithdrawalPage() {
                 <h2 className="text-xl font-extrabold text-[#203765]">Effectuer un retrait</h2>
                 <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#8791a0]">Suivez les étapes pour préparer et envoyer votre demande à notre équipe.</p>
               </div>
-              <div className="mt-6 rounded-2xl bg-[#f8fafc] px-4 py-3 text-center text-xs leading-5 text-[#788496]">
-                Demande examinée par l’équipe · aucun transfert automatique
-              </div>
               <Button onClick={() => setStep(1)} disabled={!locationData || locationLoading} className="mt-5 h-12 w-full rounded-xl bg-[#203765] text-base font-bold text-white hover:bg-[#182c53] disabled:opacity-50">
                 Commencer <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -300,7 +292,6 @@ export default function WithdrawalPage() {
                   {step === 6 ? (createWithdrawal.isPending ? 'Envoi…' : <><CheckCircle2 className="mr-2 h-4 w-4" /> Envoyer la demande</>) : <>Continuer <ArrowRight className="ml-2 h-4 w-4" /></>}
                 </Button>
               </div>
-              {step === 6 && <p className="text-center text-xs leading-5 text-[#8c96a4]">En confirmant, vous transmettez une demande à examiner. Les fonds ne sont pas envoyés automatiquement.</p>}
             </form>
           </section>
         )}

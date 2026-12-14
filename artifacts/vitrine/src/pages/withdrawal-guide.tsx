@@ -84,9 +84,6 @@ export default function WithdrawalGuidePage() {
           </ol>
         </section>
 
-        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-          La demande envoyée dans l’application reste en attente d’examen. Muzan Service ne vérifie pas automatiquement votre compte 1XBET et aucun paiement automatique n’est effectué.
-        </div>
         <Link href="/withdrawal" className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-[#203765] font-bold text-white transition hover:bg-[#182c53]">
           Préparer ma demande <ArrowRight className="ml-2 h-4 w-4" />
         </Link>
