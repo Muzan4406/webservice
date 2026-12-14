@@ -11,8 +11,6 @@ export interface CreateDepositRequest {
   operator: string;
   /** User's 1xBet account ID */
   oneXbetAccountId: string;
-  /** Chosen payment operator, required for international deposits */
-  internationalOperator?: string;
   amount: number;
   referenceId?: string;
   screenshotUrl?: string;

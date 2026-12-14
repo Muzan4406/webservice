@@ -220,10 +220,9 @@ export const GetDepositsResponse = zod.object({
  * @summary Submit a deposit request
  */
 export const CreateDepositBody = zod.object({
-  "type": zod.enum(['national', 'international']),
+  "type": zod.enum(['national']),
   "operator": zod.string(),
   "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
-  "internationalOperator": zod.string().optional().describe('Chosen payment operator, required for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().optional(),
   "screenshotUrl": zod.string().optional(),
@@ -623,33 +622,6 @@ export const GetAshtechPayCountriesResponse = zod.array(GetAshtechPayCountriesRe
 
 
 /**
- * @summary Collect an international deposit through Ashtechpay
- */
-export const CollectAshtechPayDepositBody = zod.object({
-  "requestId": zod.string(),
-  "amount": zod.number(),
-  "phone": zod.string(),
-  "operator": zod.string(),
-  "countryCode": zod.string(),
-  "oneXbetAccountId": zod.string().nullish(),
-  "otp": zod.string().nullish(),
-  "confirmedNoCharge": zod.boolean().nullish()
-})
-
-export const CollectAshtechPayDepositResponse = zod.object({
-  "status": zod.enum(['pending', 'success', 'failed', 'otp_required', 'confirmation_required']),
-  "transactionId": zod.string().nullish(),
-  "requestId": zod.string().nullish(),
-  "type": zod.string().nullish(),
-  "paymentUrl": zod.string().nullish(),
-  "ussdCode": zod.string().nullish(),
-  "otpBySms": zod.boolean().optional(),
-  "requiresNoChargeConfirmation": zod.boolean().optional(),
-  "diagnosticId": zod.string().nullish()
-})
-
-
-/**
  * @summary Collect a VIP payment through Ashtechpay
  */
 export const CollectAshtechPayVipBody = zod.object({
@@ -688,82 +660,6 @@ export const GetAshtechPayPaymentStatusResponse = zod.object({
   "transactionId": zod.string(),
   "requestId": zod.string().nullish(),
   "ussdCode": zod.string().nullish()
-})
-
-
-/**
- * @summary Get active promotions
- */
-export const GetPromotionsResponse = zod.object({
-  "promotions": zod.array(zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "content": zod.string(),
-  "imageUrl": zod.string().nullish(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.coerce.date()
-}))
-})
-
-
-/**
- * @summary Admin - create a promotion
- */
-export const createPromotionBodyIsActiveDefault = true;
-
-export const CreatePromotionBody = zod.object({
-  "title": zod.string(),
-  "content": zod.string(),
-  "imageUrl": zod.string().optional(),
-  "isActive": zod.boolean().default(createPromotionBodyIsActiveDefault)
-})
-
-export const CreatePromotionResponse = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "content": zod.string(),
-  "imageUrl": zod.string().nullish(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.coerce.date()
-})
-
-
-/**
- * @summary Admin - update a promotion
- */
-export const UpdatePromotionParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const updatePromotionBodyIsActiveDefault = true;
-
-export const UpdatePromotionBody = zod.object({
-  "title": zod.string(),
-  "content": zod.string(),
-  "imageUrl": zod.string().optional(),
-  "isActive": zod.boolean().default(updatePromotionBodyIsActiveDefault)
-})
-
-export const UpdatePromotionResponse = zod.object({
-  "id": zod.number(),
-  "title": zod.string(),
-  "content": zod.string(),
-  "imageUrl": zod.string().nullish(),
-  "isActive": zod.boolean(),
-  "createdAt": zod.coerce.date()
-})
-
-
-/**
- * @summary Admin - delete a promotion
- */
-export const DeletePromotionParams = zod.object({
-  "id": zod.coerce.number()
-})
-
-export const DeletePromotionResponse = zod.object({
-  "success": zod.boolean(),
-  "message": zod.string().optional()
 })
 
 
@@ -2122,8 +2018,6 @@ export const UpdatePaymentConfigResponse = zod.object({
 export const GetAppSettingsResponse = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
-  "internationalDepositMaintenance": zod.boolean(),
-  "internationalDepositMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2138,8 +2032,6 @@ export const GetAppSettingsResponse = zod.object({
 export const UpdateAppSettingsBody = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
-  "internationalDepositMaintenance": zod.boolean(),
-  "internationalDepositMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),
@@ -2150,8 +2042,6 @@ export const UpdateAppSettingsBody = zod.object({
 export const UpdateAppSettingsResponse = zod.object({
   "maintenanceMode": zod.boolean(),
   "maintenanceMessage": zod.string().nullish(),
-  "internationalDepositMaintenance": zod.boolean(),
-  "internationalDepositMaintenanceMessage": zod.string().nullish(),
   "vipPriceFcfa": zod.number(),
   "whatsappChannelUrl": zod.string().nullish(),
   "whatsappSupport1Url": zod.string().nullish(),

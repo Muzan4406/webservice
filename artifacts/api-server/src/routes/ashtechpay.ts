@@ -121,15 +121,12 @@ async function fetchVerifiedTransaction(transactionId: string): Promise<AshtechP
   return getAshtechPayTransaction(transactionId);
 }
 
-type PaymentFlow = "international" | "vip";
-
 type PaymentInput = {
   requestId: string;
   amount: number;
   country: AshtechPayCountry;
   operator: string;
   phone: string;
-  oneXbetAccountId?: string;
   otp?: string;
   confirmedNoCharge: boolean;
 };
@@ -165,18 +162,12 @@ async function validatePaymentInput(
   const otp = typeof body.otp === "string" ? body.otp.trim() : "";
   if (otp && !/^\d{4,8}$/.test(otp)) return { error: "Le code OTP doit contenir entre 4 et 8 chiffres." };
 
-  const oneXbetAccountId = typeof body.oneXbetAccountId === "string" ? body.oneXbetAccountId.trim() : undefined;
-  if (oneXbetAccountId !== undefined && (!oneXbetAccountId || oneXbetAccountId.length > 100)) {
-    return { error: "Entrez un identifiant de compte 1xBet valide." };
-  }
-
   return {
     requestId,
     amount,
     country,
     operator: operator.code,
     phone,
-    ...(oneXbetAccountId ? { oneXbetAccountId } : {}),
     ...(otp ? { otp } : {}),
     confirmedNoCharge: body.confirmedNoCharge === true,
   };
@@ -214,17 +205,16 @@ function getExistingPaymentResponse(
   return null;
 }
 
-async function collectPayment(
+async function collectVipPayment(
   req: AuthRequest,
   res: Response,
-  flow: PaymentFlow,
 ): Promise<void> {
   const body = req.body as Record<string, unknown>;
   let input: PaymentInput | { error: string };
   try {
     input = await validatePaymentInput(body);
   } catch (error) {
-    sendPaymentError(res, error, flow);
+    sendPaymentError(res, error, "vip");
     return;
   }
   if ("error" in input) {
@@ -232,117 +222,26 @@ async function collectPayment(
     return;
   }
   const userId = req.userId!;
-  let orderId = `${flow === "vip" ? "vip" : "dep"}_${userId}_${input.requestId}`;
+  let orderId = `vip_${userId}_${input.requestId}`;
   let activeRequestId = input.requestId;
 
-  if (flow === "international" && !input.oneXbetAccountId) {
-    res.status(400).json({ error: "Entrez un identifiant de compte 1xBet valide." });
-    return;
-  }
-
-  let pendingDepositId: number | undefined;
   let vipPaymentId: number | undefined;
-  let pendingDeposit: typeof pendingSpDepositsTable.$inferSelect | undefined;
   let vipPayment: typeof vipPaymentsTable.$inferSelect | undefined;
   let providerReferenceForAttempt = orderId;
   let providerRequestStarted = false;
 
   try {
-    if (flow === "vip") {
-      const [settings] = await db.select().from(appSettingsTable).limit(1);
-      const vipPrice = settings ? Number(settings.vipPriceFcfa) : 5000;
-      if (!Number.isSafeInteger(vipPrice) || vipPrice < MIN_AMOUNT || vipPrice > MAX_AMOUNT) {
-        res.status(503).json({ error: "Le prix VIP n'est pas configuré correctement." });
-        return;
-      }
-      if (input.amount !== vipPrice) {
-        res.status(409).json({ error: "Le prix VIP a changé. Actualisez la page avant de réessayer." });
-        return;
-      }
+    const [settings] = await db.select().from(appSettingsTable).limit(1);
+    const vipPrice = settings ? Number(settings.vipPriceFcfa) : 5000;
+    if (!Number.isSafeInteger(vipPrice) || vipPrice < MIN_AMOUNT || vipPrice > MAX_AMOUNT) {
+      res.status(503).json({ error: "Le prix VIP n'est pas configuré correctement." });
+      return;
     }
-
-    if (flow === "international") {
-      [pendingDeposit] = await db.select()
-        .from(pendingSpDepositsTable)
-        .where(and(
-          eq(pendingSpDepositsTable.userId, userId),
-          eq(pendingSpDepositsTable.paymentProvider, "ashtechpay"),
-          eq(pendingSpDepositsTable.externalReference, orderId),
-        ))
-        .limit(1);
-
-      if (pendingDeposit && (
-        Number(pendingDeposit.amount) !== input.amount ||
-        pendingDeposit.currency !== input.country.currency ||
-        pendingDeposit.payerCountry !== input.country.code ||
-        pendingDeposit.oneXbetAccountId !== input.oneXbetAccountId
-      )) {
-        res.status(409).json({ error: "Cette demande existe déjà avec d'autres informations." });
-        return;
-      }
-
-      const [otherPending] = await db.select()
-        .from(pendingSpDepositsTable)
-        .where(and(
-          eq(pendingSpDepositsTable.userId, userId),
-          eq(pendingSpDepositsTable.paymentProvider, "ashtechpay"),
-        ))
-        .orderBy(desc(pendingSpDepositsTable.createdAt))
-        .limit(1);
-
-      if (!pendingDeposit && otherPending) {
-        const existingResponse = getExistingPaymentResponse(
-          otherPending.externalReference,
-          userId,
-          "dep",
-          otherPending.providerReference,
-          otherPending.providerTransactionId,
-          otherPending.otpUssdCode,
-        );
-        if (existingResponse?.status === "confirmation_required" && input.confirmedNoCharge) {
-          pendingDeposit = otherPending;
-        } else if (existingResponse) {
-          res.json(existingResponse);
-          return;
-        }
-        if (!pendingDeposit && input.confirmedNoCharge) pendingDeposit = otherPending;
-        if (pendingDeposit === otherPending && otherPending) {
-          if (
-            Number(otherPending.amount) !== input.amount ||
-            otherPending.currency !== input.country.currency ||
-            otherPending.payerCountry !== input.country.code ||
-            otherPending.oneXbetAccountId !== input.oneXbetAccountId
-          ) {
-            res.status(409).json({ error: "Vérifiez d'abord l'ancienne demande avant d'en lancer une nouvelle." });
-            return;
-          }
-          orderId = otherPending.externalReference;
-          activeRequestId = responseRequestId(orderId, "dep", userId) ?? activeRequestId;
-        }
-        if (!pendingDeposit && !input.confirmedNoCharge) {
-          res.json({ status: "confirmation_required", requiresNoChargeConfirmation: true });
-          return;
-        }
-      }
-
-      if (!pendingDeposit) {
-        [pendingDeposit] = await db.insert(pendingSpDepositsTable).values({
-          userId,
-          paymentProvider: "ashtechpay",
-          externalReference: orderId,
-          amount: String(input.amount),
-          currency: input.country.currency,
-          payerCountry: input.country.code,
-          oneXbetAccountId: input.oneXbetAccountId!,
-        }).returning();
-      }
-      if (!pendingDeposit) {
-        res.status(409).json({ error: "Cette demande de paiement est déjà en cours." });
-        return;
-      }
-      pendingDepositId = pendingDeposit.id;
-    } else {
-      [vipPayment] = await db.select()
+    if (input.amount !== vipPrice) {
+      res.status(409).json({ error: "Le prix VIP a changé. Actualisez la page avant de réessayer." });
+      return;
+    }
+    [vipPayment] = await db.select()
         .from(vipPaymentsTable)
         .where(and(
           eq(vipPaymentsTable.userId, userId),
@@ -425,25 +324,20 @@ async function collectPayment(
         res.status(409).json({ error: "Cette demande VIP n'est plus en attente. Recommencez le paiement." });
         return;
       }
-    }
 
-    const savedProviderReference = flow === "vip"
-      ? vipPayment?.providerReference
-      : pendingDeposit?.providerReference;
+    const savedProviderReference = vipPayment?.providerReference;
     const retryingUnknownOutcome = getUncertainReference(savedProviderReference) !== undefined;
     providerReferenceForAttempt = getUncertainReference(savedProviderReference)
       ?? savedProviderReference
       ?? orderId;
-    const savedTransactionId = flow === "vip"
-      ? vipPayment?.providerTransactionId
-      : pendingDeposit?.providerTransactionId;
-    const savedUssdCode = flow === "vip" ? vipPayment?.otpUssdCode : pendingDeposit?.otpUssdCode;
+    const savedTransactionId = vipPayment?.providerTransactionId;
+    const savedUssdCode = vipPayment?.otpUssdCode;
 
     if (savedTransactionId) {
       const response = getExistingPaymentResponse(
         orderId,
         userId,
-        flow === "vip" ? "vip" : "dep",
+        "vip",
         savedProviderReference ?? null,
         savedTransactionId,
         savedUssdCode ?? null,
@@ -476,15 +370,9 @@ async function collectPayment(
     const apiKey = getAshtechPayApiKey();
     const ashtechUserId = getAshtechPayUserId();
     const inFlightReference = uncertainReference(IN_FLIGHT_PREFIX, providerReferenceForAttempt);
-    if (flow === "vip" && vipPayment) {
-      await db.update(vipPaymentsTable)
-        .set({ providerReference: inFlightReference, updatedAt: new Date() })
-        .where(eq(vipPaymentsTable.id, vipPayment.id));
-    } else if (pendingDeposit) {
-      await db.update(pendingSpDepositsTable)
-        .set({ providerReference: inFlightReference })
-        .where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-    }
+    await db.update(vipPaymentsTable)
+      .set({ providerReference: inFlightReference, updatedAt: new Date() })
+      .where(eq(vipPaymentsTable.id, vipPayment.id));
     const payload: Record<string, unknown> = {
       user_id: ashtechUserId,
       amount: input.amount,
@@ -508,15 +396,9 @@ async function collectPayment(
         throw new AshtechPayError("La réponse OTP est incomplète; aucun nouvel essai automatique n'a été lancé.", 502, true);
       }
       const ussdCode = typeof response.ussd_code === "string" ? response.ussd_code : null;
-      if (flow === "vip" && vipPayment) {
-        await db.update(vipPaymentsTable)
-          .set({ providerReference: response.reference, otpUssdCode: ussdCode, updatedAt: new Date() })
-          .where(eq(vipPaymentsTable.id, vipPayment.id));
-      } else if (pendingDeposit) {
-        await db.update(pendingSpDepositsTable)
-          .set({ providerReference: response.reference, otpUssdCode: ussdCode })
-          .where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-      }
+      await db.update(vipPaymentsTable)
+        .set({ providerReference: response.reference, otpUssdCode: ussdCode, updatedAt: new Date() })
+        .where(eq(vipPaymentsTable.id, vipPayment.id));
       res.json({
         status: "otp_required",
         transactionId: orderId,
@@ -537,24 +419,14 @@ async function collectPayment(
       throw new AshtechPayError("Ashtechpay n'a pas renvoyé l'identifiant de transaction.", 502, true);
     }
 
-    if (flow === "vip" && vipPayment) {
-      await db.update(vipPaymentsTable)
-        .set({
-          providerReference,
-          providerTransactionId: transactionId || null,
-          otpUssdCode: null,
-          updatedAt: new Date(),
-        })
-        .where(eq(vipPaymentsTable.id, vipPayment.id));
-    } else if (pendingDeposit) {
-      await db.update(pendingSpDepositsTable)
-        .set({
-          providerReference,
-          providerTransactionId: transactionId || null,
-          otpUssdCode: null,
-        })
-        .where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-    }
+    await db.update(vipPaymentsTable)
+      .set({
+        providerReference,
+        providerTransactionId: transactionId || null,
+        otpUssdCode: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(vipPaymentsTable.id, vipPayment.id));
 
     if (normalizedStatus === "success") {
       await settleAshtechPayPayment({
@@ -585,38 +457,12 @@ async function collectPayment(
       (providerRequestStarted && !(error instanceof AshtechPayError));
     if (outcomeUnknown) {
       const uncertainRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
-      if (pendingDepositId) {
-        await db.update(pendingSpDepositsTable)
-          .set({ providerReference: uncertainRef })
-          .where(eq(pendingSpDepositsTable.id, pendingDepositId))
-          .catch(() => undefined);
-      }
       if (vipPaymentId) {
         await db.update(vipPaymentsTable)
           .set({ providerReference: uncertainRef, updatedAt: new Date() })
           .where(eq(vipPaymentsTable.id, vipPaymentId))
           .catch(() => undefined);
       }
-    } else if (pendingDepositId) {
-      const unknownRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
-      const inFlightRef = uncertainReference(IN_FLIGHT_PREFIX, providerReferenceForAttempt);
-      await db.update(pendingSpDepositsTable)
-        .set({ providerReference: null })
-        .where(and(
-          eq(pendingSpDepositsTable.id, pendingDepositId),
-          or(
-            eq(pendingSpDepositsTable.providerReference, unknownRef),
-            eq(pendingSpDepositsTable.providerReference, inFlightRef),
-          ),
-        ))
-        .catch(() => undefined);
-      await db.delete(pendingSpDepositsTable)
-        .where(and(
-          eq(pendingSpDepositsTable.id, pendingDepositId),
-          isNull(pendingSpDepositsTable.providerReference),
-          isNull(pendingSpDepositsTable.providerTransactionId),
-        ))
-        .catch(() => undefined);
     }
     if (!outcomeUnknown && vipPaymentId) {
       const unknownRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
@@ -644,7 +490,7 @@ async function collectPayment(
     if (outcomeUnknown) {
       const diagnosticId = randomUUID();
       logger.error(
-        { diagnosticId, flow, ...safePaymentErrorMetadata(error) },
+        { diagnosticId, flow: "vip", ...safePaymentErrorMetadata(error) },
         "Ashtechpay payment outcome is unknown; waiting for user confirmation before retry",
       );
       res.json({
@@ -656,7 +502,7 @@ async function collectPayment(
       });
       return;
     }
-    sendPaymentError(res, error, flow);
+    sendPaymentError(res, error, "vip");
   }
 }
 
@@ -668,12 +514,8 @@ router.get("/ashtechpay/countries", requireAuth, async (_req: AuthRequest, res):
   }
 });
 
-router.post("/ashtechpay/collect", requireAuth, async (req: AuthRequest, res): Promise<void> => {
-  await collectPayment(req, res, "international");
-});
-
 router.post("/ashtechpay/collect-vip", requireAuth, async (req: AuthRequest, res): Promise<void> => {
-  await collectPayment(req, res, "vip");
+  await collectVipPayment(req, res);
 });
 
 async function resolveOrderStatus(

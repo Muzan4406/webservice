@@ -156,7 +156,6 @@ export type CreateDepositRequestType = typeof CreateDepositRequestType[keyof typ
 
 export const CreateDepositRequestType = {
   national: 'national',
-  international: 'international',
 } as const;
 
 export interface CreateDepositRequest {
@@ -164,8 +163,6 @@ export interface CreateDepositRequest {
   operator: string;
   /** User's 1xBet account ID */
   oneXbetAccountId: string;
-  /** Chosen payment operator, required for international deposits */
-  internationalOperator?: string;
   amount: number;
   referenceId?: string;
   screenshotUrl?: string;
@@ -289,27 +286,6 @@ export interface VipPurchaseResponse {
 
 export interface ConfirmVipPurchaseRequest {
   userId: number;
-}
-
-export interface Promotion {
-  id: number;
-  title: string;
-  content: string;
-  /** @nullable */
-  imageUrl?: string | null;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface CreatePromotionRequest {
-  title: string;
-  content: string;
-  imageUrl?: string;
-  isActive?: boolean;
-}
-
-export interface PromotionListResponse {
-  promotions: Promotion[];
 }
 
 export interface ReferralBalance {
@@ -514,9 +490,6 @@ export interface AppSettings {
   maintenanceMode: boolean;
   /** @nullable */
   maintenanceMessage?: string | null;
-  internationalDepositMaintenance: boolean;
-  /** @nullable */
-  internationalDepositMaintenanceMessage?: string | null;
   vipPriceFcfa: number;
   /** @nullable */
   whatsappChannelUrl?: string | null;

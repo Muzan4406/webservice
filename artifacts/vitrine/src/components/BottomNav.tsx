@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 const navItems = [
   { path: '/',              icon: Home,          label: 'Accueil'  },
   { path: '/coupons',       icon: FileText,       label: 'Coupons'  },
-  { path: '/chat',          icon: MessageCircle,  label: 'Support'  },
+  { path: '/chat',          icon: MessageCircle,  label: 'Support', prominent: true },
   { path: '/notifications', icon: Bell,           label: 'Alertes'  },
   { path: '/profile',       icon: User,           label: 'Profil'   },
 ];
@@ -34,6 +34,7 @@ export function BottomNav() {
       style={{ boxShadow: '0 -4px 20px rgba(0,0,0,0.08)' }}>
       <div className="flex items-stretch h-16">
         {navItems.map((item) => {
+          const isProminent = 'prominent' in item;
           const isActive = item.path === '/'
             ? location === '/'
             : location.startsWith(item.path);
@@ -44,10 +45,10 @@ export function BottomNav() {
             <Link
               key={item.path}
               href={item.path}
-              className="flex-1 flex flex-col items-center justify-center relative overflow-hidden"
+              className={`flex-1 flex flex-col items-center justify-center relative ${isProminent ? 'overflow-visible' : 'overflow-hidden'}`}
             >
               {/* Active top bar */}
-              {isActive && (
+              {isActive && !isProminent && (
                 <motion.div
                   layoutId="nav-bar"
                   className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-[3px] bg-[#1a2a5e] rounded-b-full"
@@ -60,8 +61,12 @@ export function BottomNav() {
                 className="flex flex-col items-center gap-1 relative"
               >
                 {/* Icon container */}
-                <div className={`relative flex items-center justify-center w-10 h-6 rounded-full transition-colors duration-200 ${isActive ? 'text-[#1a2a5e]' : 'text-gray-400'}`}>
-                  <Icon className="w-5 h-5" />
+                <div className={`relative flex items-center justify-center transition-colors duration-200 ${
+                  isProminent
+                    ? '-mt-7 mb-1 h-14 w-14 rounded-full bg-[#1a2a5e] text-white shadow-[0_5px_16px_rgba(26,42,94,0.3)] ring-4 ring-white'
+                    : `w-10 h-6 rounded-full ${isActive ? 'text-[#1a2a5e]' : 'text-gray-400'}`
+                }`}>
+                  <Icon className={isProminent ? 'h-6 w-6' : 'h-5 w-5'} />
                   {badge > 0 && (
                     <span className="absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-0.5 leading-none">
                       {badge > 9 ? '9+' : badge}

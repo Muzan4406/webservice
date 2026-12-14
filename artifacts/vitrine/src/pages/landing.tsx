@@ -84,7 +84,7 @@ const steps = [
   {
     number: '02',
     title: 'Dépose avec Mobile Money',
-    description: 'Choisis un dépôt national ou international et suis les instructions selon ton opérateur.',
+    description: 'Choisis ton mode de dépôt et suis les instructions selon ton opérateur.',
   },
   {
     number: '03',
@@ -191,7 +191,7 @@ export default function LandingPage() {
               <span className="block">Au même endroit.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-7 text-[#607592] sm:text-lg">
-              Dépose au niveau national ou international, retire via 1xBet et accède à tes coupons gratuits, VIP et Montante avec un paiement Mobile Money simple.
+              Effectue tes dépôts, retire via 1xBet et accède à tes coupons gratuits, VIP et Montante avec un paiement Mobile Money simple.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -269,7 +269,7 @@ export default function LandingPage() {
                     <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-4">
                     <div className="flex items-center gap-2 text-[#8bc3ff]"><Globe className="h-4 w-4" /><span className="text-[10px] font-bold">SERVICES</span></div>
                       <p className="mt-3 text-sm font-bold text-white">Dépôt & retrait</p>
-                      <p className="mt-1 text-[10px] text-white/40">National, international, 1xBet</p>
+                      <p className="mt-1 text-[10px] text-white/40">Mobile Money, 1xBet</p>
                     </div>
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export default function LandingPage() {
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-px border-y border-[#dce6f5] bg-[#dce6f5] sm:grid-cols-3">
           {[
-            ['01', 'Dépôt national & international', 'Avec Mobile Money'],
+            ['01', 'Dépôt Mobile Money', 'Avec les opérateurs disponibles'],
             ['02', 'Retrait 1xBet', 'Parcours accompagné'],
             ['03', 'Coupons gratuits, VIP & Montante', 'Des sélections chaque jour'],
           ].map(([number, title, subtitle]) => (
@@ -373,7 +373,7 @@ export default function LandingPage() {
                 ['Mobile Money', 'Dépose avec l’opérateur disponible dans ton pays.'],
                 ['Retrait 1xBet', 'Un parcours clair jusqu’à ton code de retrait.'],
                 ['Coupons & Montante', 'Gratuit, validé, VIP et Montante au même endroit.'],
-                ['Promos & parrainage', 'Partage ton lien et profite des offres actives.'],
+                ['Parrainage', 'Partage ton lien et suis tes invitations.'],
               ].map(([title, description]) => (
                 <div key={title} className="flex gap-3">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#2874df]" />

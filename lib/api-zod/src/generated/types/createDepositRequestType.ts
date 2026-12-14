@@ -10,5 +10,4 @@ export type CreateDepositRequestType = typeof CreateDepositRequestType[keyof typ
 
 export const CreateDepositRequestType = {
   national: 'national',
-  international: 'international',
 } as const;

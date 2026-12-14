@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
-  CircleHelp,
   Crown,
   ShieldCheck,
   TicketCheck,
@@ -177,16 +176,6 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <Link href="/chat" className="group mt-auto flex min-h-[82px] items-center gap-4 rounded-[22px] bg-[#e5ecf5] px-4 py-4 transition-colors hover:bg-[#dce6f2] md:mt-8">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#20365f] text-white shadow-sm">
-              <CircleHelp size={23} strokeWidth={1.8} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-extrabold tracking-[-0.02em]">Besoin d’aide ?</span>
-              <span className="mt-1 block text-xs text-[#718097]">Notre service client est à votre écoute</span>
-            </span>
-            <ArrowRight size={20} className="shrink-0 text-[#50627c] transition-transform group-hover:translate-x-1" />
-          </Link>
         </main>
       </div>
       <BottomNav />

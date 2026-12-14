@@ -20816,27 +20816,27 @@ var require_router = __commonJS({
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
-    module2.exports = Router20;
+    module2.exports = Router19;
     module2.exports.Route = Route;
-    function Router20(options) {
-      if (!(this instanceof Router20)) {
-        return new Router20(options);
+    function Router19(options) {
+      if (!(this instanceof Router19)) {
+        return new Router19(options);
       }
       const opts = options || {};
-      function router20(req, res, next) {
-        router20.handle(req, res, next);
+      function router19(req, res, next) {
+        router19.handle(req, res, next);
       }
-      Object.setPrototypeOf(router20, this);
-      router20.caseSensitive = opts.caseSensitive;
-      router20.mergeParams = opts.mergeParams;
-      router20.params = {};
-      router20.strict = opts.strict;
-      router20.stack = [];
-      return router20;
+      Object.setPrototypeOf(router19, this);
+      router19.caseSensitive = opts.caseSensitive;
+      router19.mergeParams = opts.mergeParams;
+      router19.params = {};
+      router19.strict = opts.strict;
+      router19.stack = [];
+      return router19;
     }
-    Router20.prototype = function() {
+    Router19.prototype = function() {
     };
-    Router20.prototype.param = function param(name, fn) {
+    Router19.prototype.param = function param(name, fn) {
       if (!name) {
         throw new TypeError("argument name is required");
       }
@@ -20856,7 +20856,7 @@ var require_router = __commonJS({
       params.push(fn);
       return this;
     };
-    Router20.prototype.handle = function handle(req, res, callback) {
+    Router19.prototype.handle = function handle(req, res, callback) {
       if (!callback) {
         throw new TypeError("argument callback is required");
       }
@@ -20983,7 +20983,7 @@ var require_router = __commonJS({
         }
       }
     };
-    Router20.prototype.use = function use(handler) {
+    Router19.prototype.use = function use(handler) {
       let offset = 0;
       let path = "/";
       if (typeof handler !== "function") {
@@ -21016,7 +21016,7 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router20.prototype.route = function route(path) {
+    Router19.prototype.route = function route(path) {
       const route2 = new Route(path);
       const layer = new Layer(path, {
         sensitive: this.caseSensitive,
@@ -21031,7 +21031,7 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router20.prototype[method] = function(path) {
+      Router19.prototype[method] = function(path) {
         const route = this.route(path);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
@@ -21214,13 +21214,13 @@ var require_application = __commonJS({
     var compileTrust = require_utils3().compileTrust;
     var resolve2 = require("node:path").resolve;
     var once = require_once();
-    var Router20 = require_router();
+    var Router19 = require_router();
     var slice = Array.prototype.slice;
     var flatten = Array.prototype.flat;
     var app2 = exports2 = module2.exports = {};
     var trustProxyDefaultSymbol = "@@symbol:trust_proxy_default";
     app2.init = function init2() {
-      var router20 = null;
+      var router19 = null;
       this.cache = /* @__PURE__ */ Object.create(null);
       this.engines = /* @__PURE__ */ Object.create(null);
       this.settings = /* @__PURE__ */ Object.create(null);
@@ -21229,13 +21229,13 @@ var require_application = __commonJS({
         configurable: true,
         enumerable: true,
         get: function getrouter() {
-          if (router20 === null) {
-            router20 = new Router20({
+          if (router19 === null) {
+            router19 = new Router19({
               caseSensitive: this.enabled("case sensitive routing"),
               strict: this.enabled("strict routing")
             });
           }
-          return router20;
+          return router19;
         }
       });
     };
@@ -21306,15 +21306,15 @@ var require_application = __commonJS({
       if (fns.length === 0) {
         throw new TypeError("app.use() requires a middleware function");
       }
-      var router20 = this.router;
+      var router19 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router20.use(path, fn2);
+          return router19.use(path, fn2);
         }
         debug(".use app under %s", path);
         fn2.mountpath = path;
         fn2.parent = this;
-        router20.use(path, function mounted_app(req, res, next) {
+        router19.use(path, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -23979,7 +23979,7 @@ var require_express = __commonJS({
     var EventEmitter = require("node:events").EventEmitter;
     var mixin = require_merge_descriptors();
     var proto = require_application();
-    var Router20 = require_router();
+    var Router19 = require_router();
     var req = require_request();
     var res = require_response();
     exports2 = module2.exports = createApplication;
@@ -24001,8 +24001,8 @@ var require_express = __commonJS({
     exports2.application = proto;
     exports2.request = req;
     exports2.response = res;
-    exports2.Route = Router20.Route;
-    exports2.Router = Router20;
+    exports2.Route = Router19.Route;
+    exports2.Router = Router19;
     exports2.json = bodyParser.json;
     exports2.raw = bodyParser.raw;
     exports2.static = require_serve_static();
@@ -57107,14 +57107,14 @@ var require_src6 = __commonJS({
 });
 
 // src/app.ts
-var import_express20 = __toESM(require_express2(), 1);
+var import_express19 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
 var import_node_path5 = require("node:path");
 var import_node_url3 = require("node:url");
 
 // src/routes/index.ts
-var import_express19 = __toESM(require_express2(), 1);
+var import_express18 = __toESM(require_express2(), 1);
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -61159,10 +61159,9 @@ var GetDepositsResponse = objectType({
   "limit": numberType()
 });
 var CreateDepositBody = objectType({
-  "type": enumType(["national", "international"]),
+  "type": enumType(["national"]),
   "operator": stringType(),
   "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
-  "internationalOperator": stringType().optional().describe("Chosen payment operator, required for international deposits"),
   "amount": numberType(),
   "referenceId": stringType().optional(),
   "screenshotUrl": stringType().optional(),
@@ -61446,27 +61445,6 @@ var GetAshtechPayCountriesResponseItem = objectType({
   }))
 });
 var GetAshtechPayCountriesResponse = arrayType(GetAshtechPayCountriesResponseItem);
-var CollectAshtechPayDepositBody = objectType({
-  "requestId": stringType(),
-  "amount": numberType(),
-  "phone": stringType(),
-  "operator": stringType(),
-  "countryCode": stringType(),
-  "oneXbetAccountId": stringType().nullish(),
-  "otp": stringType().nullish(),
-  "confirmedNoCharge": booleanType().nullish()
-});
-var CollectAshtechPayDepositResponse = objectType({
-  "status": enumType(["pending", "success", "failed", "otp_required", "confirmation_required"]),
-  "transactionId": stringType().nullish(),
-  "requestId": stringType().nullish(),
-  "type": stringType().nullish(),
-  "paymentUrl": stringType().nullish(),
-  "ussdCode": stringType().nullish(),
-  "otpBySms": booleanType().optional(),
-  "requiresNoChargeConfirmation": booleanType().optional(),
-  "diagnosticId": stringType().nullish()
-});
 var CollectAshtechPayVipBody = objectType({
   "requestId": stringType(),
   "amount": numberType(),
@@ -61496,56 +61474,6 @@ var GetAshtechPayPaymentStatusResponse = objectType({
   "transactionId": stringType(),
   "requestId": stringType().nullish(),
   "ussdCode": stringType().nullish()
-});
-var GetPromotionsResponse = objectType({
-  "promotions": arrayType(objectType({
-    "id": numberType(),
-    "title": stringType(),
-    "content": stringType(),
-    "imageUrl": stringType().nullish(),
-    "isActive": booleanType(),
-    "createdAt": coerce.date()
-  }))
-});
-var createPromotionBodyIsActiveDefault = true;
-var CreatePromotionBody = objectType({
-  "title": stringType(),
-  "content": stringType(),
-  "imageUrl": stringType().optional(),
-  "isActive": booleanType().default(createPromotionBodyIsActiveDefault)
-});
-var CreatePromotionResponse = objectType({
-  "id": numberType(),
-  "title": stringType(),
-  "content": stringType(),
-  "imageUrl": stringType().nullish(),
-  "isActive": booleanType(),
-  "createdAt": coerce.date()
-});
-var UpdatePromotionParams = objectType({
-  "id": coerce.number()
-});
-var updatePromotionBodyIsActiveDefault = true;
-var UpdatePromotionBody = objectType({
-  "title": stringType(),
-  "content": stringType(),
-  "imageUrl": stringType().optional(),
-  "isActive": booleanType().default(updatePromotionBodyIsActiveDefault)
-});
-var UpdatePromotionResponse = objectType({
-  "id": numberType(),
-  "title": stringType(),
-  "content": stringType(),
-  "imageUrl": stringType().nullish(),
-  "isActive": booleanType(),
-  "createdAt": coerce.date()
-});
-var DeletePromotionParams = objectType({
-  "id": coerce.number()
-});
-var DeletePromotionResponse = objectType({
-  "success": booleanType(),
-  "message": stringType().optional()
 });
 var GetReferralsResponse = objectType({
   "referralCode": stringType(),
@@ -62546,8 +62474,6 @@ var UpdatePaymentConfigResponse = objectType({
 var GetAppSettingsResponse = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
-  "internationalDepositMaintenance": booleanType(),
-  "internationalDepositMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62557,8 +62483,6 @@ var GetAppSettingsResponse = objectType({
 var UpdateAppSettingsBody = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
-  "internationalDepositMaintenance": booleanType(),
-  "internationalDepositMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -62568,8 +62492,6 @@ var UpdateAppSettingsBody = objectType({
 var UpdateAppSettingsResponse = objectType({
   "maintenanceMode": booleanType(),
   "maintenanceMessage": stringType().nullish(),
-  "internationalDepositMaintenance": booleanType(),
-  "internationalDepositMaintenanceMessage": stringType().nullish(),
   "vipPriceFcfa": numberType(),
   "whatsappChannelUrl": stringType().nullish(),
   "whatsappSupport1Url": stringType().nullish(),
@@ -81329,8 +81251,6 @@ var appSettingsTable = pgTable("app_settings", {
   id: serial("id").primaryKey(),
   maintenanceMode: boolean("maintenance_mode").notNull().default(false),
   maintenanceMessage: text("maintenance_message"),
-  internationalDepositMaintenance: boolean("international_deposit_maintenance").notNull().default(false),
-  internationalDepositMaintenanceMessage: text("international_deposit_maintenance_message"),
   liveScoresMaintenance: boolean("live_scores_maintenance").notNull().default(false),
   liveScoresMaintenanceMessage: text("live_scores_maintenance_message"),
   vipPriceFcfa: numeric("vip_price_fcfa", { precision: 12, scale: 2 }).notNull().default("5000"),
@@ -81727,9 +81647,7 @@ router.get("/healthz", async (_req, res) => {
       ["accounts", () => db.select({ id: usersTable.id, vipExpiresAt: usersTable.vipExpiresAt }).from(usersTable).limit(0)],
       ["app_settings", () => db.select({
         id: appSettingsTable.id,
-        vipPrice: appSettingsTable.vipPriceFcfa,
-        internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
-        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage
+        vipPrice: appSettingsTable.vipPriceFcfa
       }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,
@@ -84126,11 +84044,7 @@ router4.post("/deposits", requireAuth, async (req, res) => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const { type, operator, oneXbetAccountId, internationalOperator, amount, referenceId, screenshotUrl, country } = parsed.data;
-  if (type === "international" && !internationalOperator) {
-    res.status(400).json({ error: "internationalOperator is required for international deposits" });
-    return;
-  }
+  const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
   if (referenceId) {
     const existing = await db.select().from(depositsTable).where(eq(depositsTable.referenceId, referenceId));
     if (existing.length > 0) {
@@ -84145,7 +84059,6 @@ router4.post("/deposits", requireAuth, async (req, res) => {
       type,
       operator,
       oneXbetAccountId,
-      internationalOperator: type === "international" ? internationalOperator : void 0,
       amount: String(amount),
       referenceId,
       screenshotUrl,
@@ -84688,72 +84601,10 @@ router7.post("/vip/confirm", requireAuth, async (req, res) => {
 });
 var vip_default = router7;
 
-// src/routes/promotions.ts
+// src/routes/referrals.ts
 var import_express8 = __toESM(require_express2(), 1);
 var router8 = (0, import_express8.Router)();
-function formatPromotion(p) {
-  return { ...p, imageUrl: p.imageUrl ?? null };
-}
-router8.get("/promotions", requireAuth, async (req, res) => {
-  try {
-    const promotions = await db.select().from(promotionsTable).where(req.isAdmin ? void 0 : eq(promotionsTable.isActive, true)).orderBy(desc(promotionsTable.createdAt));
-    res.json({ promotions: promotions.map(formatPromotion) });
-  } catch (err) {
-    res.status(500).json({ error: "Failed to fetch promotions" });
-  }
-});
-router8.post("/promotions", requireAuth, async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return;
-  }
-  const parsed = CreatePromotionBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const [promotion] = await db.insert(promotionsTable).values(parsed.data).returning();
-  res.status(201).json(formatPromotion(promotion));
-});
-router8.put("/promotions/:id", requireAuth, async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return;
-  }
-  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const parsed = CreatePromotionBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-  const [promotion] = await db.update(promotionsTable).set({ ...parsed.data, updatedAt: /* @__PURE__ */ new Date() }).where(eq(promotionsTable.id, id)).returning();
-  if (!promotion) {
-    res.status(404).json({ error: "Promotion not found" });
-    return;
-  }
-  res.json(formatPromotion(promotion));
-});
-router8.delete("/promotions/:id", requireAuth, async (req, res) => {
-  if (!req.isAdmin) {
-    res.status(403).json({ error: "Admin access required" });
-    return;
-  }
-  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-  const id = parseInt(rawId, 10);
-  const [deleted] = await db.delete(promotionsTable).where(eq(promotionsTable.id, id)).returning();
-  if (!deleted) {
-    res.status(404).json({ error: "Promotion not found" });
-    return;
-  }
-  res.json({ success: true });
-});
-var promotions_default = router8;
-
-// src/routes/referrals.ts
-var import_express9 = __toESM(require_express2(), 1);
-var router9 = (0, import_express9.Router)();
-router9.get("/referrals", requireAuth, async (req, res) => {
+router8.get("/referrals", requireAuth, async (req, res) => {
   try {
     const user = req.user;
     const referrals = await db.select({ id: usersTable.id, username: usersTable.username, createdAt: usersTable.createdAt }).from(usersTable).where(eq(usersTable.referredById, user.id)).orderBy(desc(usersTable.createdAt));
@@ -84839,12 +84690,12 @@ router9.get("/referrals", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Impossible de charger votre parrainage." });
   }
 });
-var referrals_default = router9;
+var referrals_default = router8;
 
 // src/routes/referral-point-requests.ts
 var import_node_crypto = require("node:crypto");
-var import_express10 = __toESM(require_express2(), 1);
-var router10 = (0, import_express10.Router)();
+var import_express9 = __toESM(require_express2(), 1);
+var router9 = (0, import_express9.Router)();
 var publicRequest = (request) => ({
   id: request.id,
   reference: request.reference,
@@ -84857,7 +84708,7 @@ var publicRequest = (request) => ({
   updatedAt: request.updatedAt,
   completedAt: request.completedAt
 });
-router10.get("/referral-deposit-requests", requireAuth, async (req, res) => {
+router9.get("/referral-deposit-requests", requireAuth, async (req, res) => {
   try {
     const rows = await db.select().from(pointDepositRequestsTable).where(eq(pointDepositRequestsTable.userId, req.userId)).orderBy(desc(pointDepositRequestsTable.createdAt)).limit(50);
     res.json({ requests: rows.map(publicRequest) });
@@ -84866,7 +84717,7 @@ router10.get("/referral-deposit-requests", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Impossible de charger vos demandes." });
   }
 });
-router10.post("/referral-deposit-requests", requireAuth, async (req, res) => {
+router9.post("/referral-deposit-requests", requireAuth, async (req, res) => {
   const parsed = CreatePointDepositRequestBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -84976,11 +84827,11 @@ router10.post("/referral-deposit-requests", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Impossible d\u2019envoyer la demande pour le moment." });
   }
 });
-var referral_point_requests_default = router10;
+var referral_point_requests_default = router9;
 
 // src/routes/admin-referral-points.ts
-var import_express11 = __toESM(require_express2(), 1);
-var router11 = (0, import_express11.Router)();
+var import_express10 = __toESM(require_express2(), 1);
+var router10 = (0, import_express10.Router)();
 var PAGE_SIZE = 20;
 function adminOnly(req, res) {
   if (req.isAdmin) return true;
@@ -85126,7 +84977,7 @@ function adminRequest(request, user) {
     username: user.username
   };
 }
-router11.get("/admin/referral-points", requireAuth, async (req, res) => {
+router10.get("/admin/referral-points", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const parsed = GetAdminReferralPointsQueryParams.safeParse(req.query);
   const page = parsed.success ? parsed.data.page ?? 1 : 1;
@@ -85153,7 +85004,7 @@ router11.get("/admin/referral-points", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Impossible de charger les comptes de parrainage." });
   }
 });
-router11.get("/admin/referral-points/:userId", requireAuth, async (req, res) => {
+router10.get("/admin/referral-points/:userId", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const userId = Number(req.params.userId);
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -85176,7 +85027,7 @@ router11.get("/admin/referral-points/:userId", requireAuth, async (req, res) => 
     res.status(500).json({ error: "Impossible de charger le d\xE9tail du parrainage." });
   }
 });
-router11.post("/admin/referral-points/:userId/adjust", requireAuth, async (req, res) => {
+router10.post("/admin/referral-points/:userId/adjust", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const userId = Number(req.params.userId);
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -85234,7 +85085,7 @@ router11.post("/admin/referral-points/:userId/adjust", requireAuth, async (req, 
     res.status(500).json({ error: "Impossible de modifier le solde." });
   }
 });
-router11.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
+router10.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const parsed = GetAdminPointDepositRequestsQueryParams.safeParse(req.query);
   const page = parsed.success ? parsed.data.page ?? 1 : 1;
@@ -85268,7 +85119,7 @@ router11.get("/admin/point-deposit-requests", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Impossible de charger les demandes de d\xE9p\xF4t." });
   }
 });
-router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
+router10.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -85305,7 +85156,7 @@ router11.get("/admin/point-deposit-requests/:id", requireAuth, async (req, res) 
     res.status(500).json({ error: "Impossible de charger le d\xE9tail de la demande." });
   }
 });
-router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
+router10.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res) => {
   if (!adminOnly(req, res)) return;
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) {
@@ -85415,12 +85266,12 @@ router11.patch("/admin/point-deposit-requests/:id", requireAuth, async (req, res
     res.status(500).json({ error: "Impossible de mettre \xE0 jour la demande." });
   }
 });
-var admin_referral_points_default = router11;
+var admin_referral_points_default = router10;
 
 // src/routes/notifications.ts
-var import_express12 = __toESM(require_express2(), 1);
-var router12 = (0, import_express12.Router)();
-router12.get("/notifications", requireAuth, async (req, res) => {
+var import_express11 = __toESM(require_express2(), 1);
+var router11 = (0, import_express11.Router)();
+router11.get("/notifications", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(notificationsTable).where(or(eq(notificationsTable.userId, userId), eq(notificationsTable.userId, -1))).orderBy(desc(notificationsTable.createdAt)).limit(50);
@@ -85448,7 +85299,7 @@ router12.get("/notifications", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to fetch notifications" });
   }
 });
-router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
+router11.patch("/notifications/:id/read", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const notifId = parseInt(req.params.id, 10);
@@ -85474,7 +85325,7 @@ router12.patch("/notifications/:id/read", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark notification as read" });
   }
 });
-router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
+router11.patch("/notifications/read-all", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     await db.update(notificationsTable).set({ isRead: true }).where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.isRead, false)));
@@ -85500,7 +85351,7 @@ router12.patch("/notifications/read-all", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to mark all as read" });
   }
 });
-router12.delete("/notifications/:id", requireAuth, async (req, res) => {
+router11.delete("/notifications/:id", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -85522,7 +85373,7 @@ router12.delete("/notifications/:id", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to delete notification" });
   }
 });
-router12.get("/push/vapid-public-key", (_req, res) => {
+router11.get("/push/vapid-public-key", (_req, res) => {
   const publicKey = process.env["VAPID_PUBLIC_KEY"];
   if (!publicKey) {
     res.status(503).json({ error: "Push notifications not configured" });
@@ -85530,7 +85381,7 @@ router12.get("/push/vapid-public-key", (_req, res) => {
   }
   res.json({ publicKey });
 });
-router12.post("/push-token", requireAuth, async (req, res) => {
+router11.post("/push-token", requireAuth, async (req, res) => {
   try {
     const { token } = req.body;
     if (!token || typeof token !== "string") {
@@ -85543,7 +85394,7 @@ router12.post("/push-token", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to save push token" });
   }
 });
-router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
+router11.post("/notifications/broadcast", requireAuth, async (req, res) => {
   try {
     if (!req.isAdmin) {
       res.status(403).json({ error: "Admin access required" });
@@ -85566,12 +85417,12 @@ router12.post("/notifications/broadcast", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Failed to broadcast notification" });
   }
 });
-var notifications_default = router12;
+var notifications_default = router11;
 
 // src/routes/admin.ts
-var import_express13 = __toESM(require_express2(), 1);
-var router13 = (0, import_express13.Router)();
-router13.get("/admin/stats", requireAuth, async (req, res) => {
+var import_express12 = __toESM(require_express2(), 1);
+var router12 = (0, import_express12.Router)();
+router12.get("/admin/stats", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85604,7 +85455,7 @@ router13.get("/admin/stats", requireAuth, async (req, res) => {
     totalReferrals
   });
 });
-router13.get("/admin/users", requireAuth, async (req, res) => {
+router12.get("/admin/users", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85649,7 +85500,7 @@ router13.get("/admin/users", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.put("/admin/users/:id", requireAuth, async (req, res) => {
+router12.put("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85703,7 +85554,7 @@ router13.put("/admin/users/:id", requireAuth, async (req, res) => {
     createdAt: user.createdAt
   });
 });
-router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
+router12.delete("/admin/users/:id", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85741,7 +85592,7 @@ router13.delete("/admin/users/:id", requireAuth, async (req, res) => {
   }
   res.json({ success: true });
 });
-router13.get("/admin/deposits", requireAuth, async (req, res) => {
+router12.get("/admin/deposits", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85773,7 +85624,7 @@ router13.get("/admin/deposits", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
+router12.get("/admin/withdrawals", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85802,7 +85653,7 @@ router13.get("/admin/withdrawals", requireAuth, async (req, res) => {
     limit
   });
 });
-router13.get("/config/payment", async (_req, res) => {
+router12.get("/config/payment", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -85815,7 +85666,7 @@ router13.get("/config/payment", async (_req, res) => {
     res.json({ tmoneyEnabled: true, moovMoneyEnabled: false, moovMoneyNumber: null, moovMoneyUssdCode: null });
   }
 });
-router13.get("/config/withdrawal-location", async (_req, res) => {
+router12.get("/config/withdrawal-location", async (_req, res) => {
   try {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
@@ -85826,7 +85677,7 @@ router13.get("/config/withdrawal-location", async (_req, res) => {
     res.json({ city: "Tsevie", street: "Kpali24" });
   }
 });
-router13.get("/admin/payment-config", requireAuth, async (req, res) => {
+router12.get("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85844,7 +85695,7 @@ router13.get("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: config2.withdrawStreet ?? "Kpali24"
   });
 });
-router13.put("/admin/payment-config", requireAuth, async (req, res) => {
+router12.put("/admin/payment-config", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85875,7 +85726,7 @@ router13.put("/admin/payment-config", requireAuth, async (req, res) => {
     withdrawStreet: existing.withdrawStreet ?? "Kpali24"
   });
 });
-router13.put("/admin/app-settings", requireAuth, async (req, res) => {
+router12.put("/admin/app-settings", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85888,8 +85739,6 @@ router13.put("/admin/app-settings", requireAuth, async (req, res) => {
   const {
     maintenanceMode,
     maintenanceMessage,
-    internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage,
     vipPriceFcfa,
     whatsappChannelUrl,
     whatsappSupport1Url,
@@ -85899,8 +85748,6 @@ router13.put("/admin/app-settings", requireAuth, async (req, res) => {
   const patch = {
     maintenanceMode,
     maintenanceMessage,
-    internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage,
     vipPriceFcfa: String(vipPriceFcfa),
     whatsappChannelUrl: whatsappChannelUrl ?? null,
     whatsappSupport1Url: whatsappSupport1Url ?? null,
@@ -85916,8 +85763,6 @@ router13.put("/admin/app-settings", requireAuth, async (req, res) => {
   res.json({
     maintenanceMode: existing.maintenanceMode,
     maintenanceMessage: existing.maintenanceMessage ?? null,
-    internationalDepositMaintenance: existing.internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage: existing.internationalDepositMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(existing.vipPriceFcfa),
     whatsappChannelUrl: existing.whatsappChannelUrl ?? null,
     whatsappSupport1Url: existing.whatsappSupport1Url ?? null,
@@ -85925,7 +85770,7 @@ router13.put("/admin/app-settings", requireAuth, async (req, res) => {
     telegramSupportUrl: existing.telegramSupportUrl ?? null
   });
 });
-router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
+router12.post("/admin/users/:id/reset-password", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85948,7 +85793,7 @@ router13.post("/admin/users/:id/reset-password", requireAuth, async (req, res) =
   }
   res.json({ success: true });
 });
-router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
+router12.post("/admin/reset-counters", requireAuth, async (req, res) => {
   if (!req.isAdmin) {
     res.status(403).json({ error: "Admin access required" });
     return;
@@ -85963,10 +85808,10 @@ router13.post("/admin/reset-counters", requireAuth, async (req, res) => {
     deletedWithdrawals: deletedWithdrawals.length
   });
 });
-var admin_default = router13;
+var admin_default = router12;
 
 // src/routes/upload.ts
-var import_express14 = __toESM(require_express2(), 1);
+var import_express13 = __toESM(require_express2(), 1);
 var import_node_crypto2 = require("node:crypto");
 var import_promises = require("node:fs/promises");
 var import_node_path3 = require("node:path");
@@ -85980,8 +85825,8 @@ var serverRoot = (0, import_node_path2.basename)(currentDirectory) === "dist" ? 
 var UPLOADS_DIR = (0, import_node_path2.join)(serverRoot, "uploads");
 
 // src/routes/upload.ts
-var router14 = (0, import_express14.Router)();
-router14.post("/upload", requireAuth, async (req, res) => {
+var router13 = (0, import_express13.Router)();
+router13.post("/upload", requireAuth, async (req, res) => {
   try {
     const { base64: base643, mimeType } = req.body;
     if (!base643 || !mimeType) {
@@ -86001,7 +85846,7 @@ router14.post("/upload", requireAuth, async (req, res) => {
     res.status(500).json({ error: msg });
   }
 });
-router14.get("/uploads/:filename", async (req, res) => {
+router13.get("/uploads/:filename", async (req, res) => {
   try {
     const filename = req.params.filename;
     if (filename.includes("..") || filename.includes("/")) {
@@ -86026,12 +85871,12 @@ router14.get("/uploads/:filename", async (req, res) => {
     res.status(500).json({ error: "Could not serve file" });
   }
 });
-var upload_default = router14;
+var upload_default = router13;
 
 // src/routes/app-settings.ts
-var import_express15 = __toESM(require_express2(), 1);
-var router15 = (0, import_express15.Router)();
-router15.get("/app-settings", async (_req, res) => {
+var import_express14 = __toESM(require_express2(), 1);
+var router14 = (0, import_express14.Router)();
+router14.get("/app-settings", async (_req, res) => {
   let [settings] = await db.select().from(appSettingsTable).limit(1);
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
@@ -86039,8 +85884,6 @@ router15.get("/app-settings", async (_req, res) => {
   res.json({
     maintenanceMode: settings.maintenanceMode,
     maintenanceMessage: settings.maintenanceMessage ?? null,
-    internationalDepositMaintenance: settings.internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage: settings.internationalDepositMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(settings.vipPriceFcfa),
     whatsappChannelUrl: settings.whatsappChannelUrl ?? null,
     whatsappSupport1Url: settings.whatsappSupport1Url ?? null,
@@ -86048,12 +85891,12 @@ router15.get("/app-settings", async (_req, res) => {
     telegramSupportUrl: settings.telegramSupportUrl ?? null
   });
 });
-var app_settings_default = router15;
+var app_settings_default = router14;
 
 // src/routes/transactions.ts
-var import_express16 = __toESM(require_express2(), 1);
-var router16 = (0, import_express16.Router)();
-router16.get("/transactions", requireAuth, async (req, res) => {
+var import_express15 = __toESM(require_express2(), 1);
+var router15 = (0, import_express15.Router)();
+router15.get("/transactions", requireAuth, async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = 20;
   const [deposits, withdrawals] = await Promise.all([
@@ -86082,10 +85925,10 @@ router16.get("/transactions", requireAuth, async (req, res) => {
   const transactions = all.slice((page - 1) * limit, page * limit);
   res.json({ transactions, total, page, limit });
 });
-var transactions_default = router16;
+var transactions_default = router15;
 
 // src/routes/ashtechpay.ts
-var import_express17 = __toESM(require_express2(), 1);
+var import_express16 = __toESM(require_express2(), 1);
 var import_node_crypto3 = require("node:crypto");
 
 // src/lib/ashtechpay.ts
@@ -86361,7 +86204,7 @@ async function settleAshtechPayPayment(payment) {
 }
 
 // src/routes/ashtechpay.ts
-var router17 = (0, import_express17.Router)();
+var router16 = (0, import_express16.Router)();
 var REQUEST_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 var MIN_AMOUNT = 50;
 var MAX_AMOUNT = 1e6;
@@ -86457,17 +86300,12 @@ async function validatePaymentInput(body) {
   }
   const otp = typeof body.otp === "string" ? body.otp.trim() : "";
   if (otp && !/^\d{4,8}$/.test(otp)) return { error: "Le code OTP doit contenir entre 4 et 8 chiffres." };
-  const oneXbetAccountId = typeof body.oneXbetAccountId === "string" ? body.oneXbetAccountId.trim() : void 0;
-  if (oneXbetAccountId !== void 0 && (!oneXbetAccountId || oneXbetAccountId.length > 100)) {
-    return { error: "Entrez un identifiant de compte 1xBet valide." };
-  }
   return {
     requestId,
     amount,
     country,
     operator: operator.code,
     phone,
-    ...oneXbetAccountId ? { oneXbetAccountId } : {},
     ...otp ? { otp } : {},
     confirmedNoCharge: body.confirmedNoCharge === true
   };
@@ -86496,13 +86334,13 @@ function getExistingPaymentResponse(orderId, userId, prefix, providerReference, 
   }
   return null;
 }
-async function collectPayment(req, res, flow) {
+async function collectVipPayment(req, res) {
   const body = req.body;
   let input;
   try {
     input = await validatePaymentInput(body);
   } catch (error40) {
-    sendPaymentError(res, error40, flow);
+    sendPaymentError(res, error40, "vip");
     return;
   }
   if ("error" in input) {
@@ -86510,168 +86348,99 @@ async function collectPayment(req, res, flow) {
     return;
   }
   const userId = req.userId;
-  let orderId = `${flow === "vip" ? "vip" : "dep"}_${userId}_${input.requestId}`;
+  let orderId = `vip_${userId}_${input.requestId}`;
   let activeRequestId = input.requestId;
-  if (flow === "international" && !input.oneXbetAccountId) {
-    res.status(400).json({ error: "Entrez un identifiant de compte 1xBet valide." });
-    return;
-  }
-  let pendingDepositId;
   let vipPaymentId;
-  let pendingDeposit;
   let vipPayment;
   let providerReferenceForAttempt = orderId;
   let providerRequestStarted = false;
   try {
-    if (flow === "vip") {
-      const [settings] = await db.select().from(appSettingsTable).limit(1);
-      const vipPrice = settings ? Number(settings.vipPriceFcfa) : 5e3;
-      if (!Number.isSafeInteger(vipPrice) || vipPrice < MIN_AMOUNT || vipPrice > MAX_AMOUNT) {
-        res.status(503).json({ error: "Le prix VIP n'est pas configur\xE9 correctement." });
+    const [settings] = await db.select().from(appSettingsTable).limit(1);
+    const vipPrice = settings ? Number(settings.vipPriceFcfa) : 5e3;
+    if (!Number.isSafeInteger(vipPrice) || vipPrice < MIN_AMOUNT || vipPrice > MAX_AMOUNT) {
+      res.status(503).json({ error: "Le prix VIP n'est pas configur\xE9 correctement." });
+      return;
+    }
+    if (input.amount !== vipPrice) {
+      res.status(409).json({ error: "Le prix VIP a chang\xE9. Actualisez la page avant de r\xE9essayer." });
+      return;
+    }
+    [vipPayment] = await db.select().from(vipPaymentsTable).where(and(
+      eq(vipPaymentsTable.userId, userId),
+      eq(vipPaymentsTable.paymentProvider, "ashtechpay"),
+      eq(vipPaymentsTable.externalReference, orderId)
+    )).limit(1);
+    if (vipPayment && (Number(vipPayment.amount) !== input.amount || vipPayment.currency !== input.country.currency)) {
+      res.status(409).json({ error: "Cette demande VIP existe d\xE9j\xE0 avec d'autres informations." });
+      return;
+    }
+    const [otherPending] = await db.select().from(vipPaymentsTable).where(and(
+      eq(vipPaymentsTable.userId, userId),
+      eq(vipPaymentsTable.paymentProvider, "ashtechpay"),
+      eq(vipPaymentsTable.status, "pending")
+    )).orderBy(desc(vipPaymentsTable.createdAt)).limit(1);
+    if (!vipPayment && otherPending) {
+      const existingResponse = getExistingPaymentResponse(
+        otherPending.externalReference ?? "",
+        userId,
+        "vip",
+        otherPending.providerReference,
+        otherPending.providerTransactionId,
+        otherPending.otpUssdCode
+      );
+      if (existingResponse?.status === "confirmation_required" && input.confirmedNoCharge) {
+        vipPayment = otherPending;
+      } else if (existingResponse) {
+        res.json(existingResponse);
         return;
       }
-      if (input.amount !== vipPrice) {
-        res.status(409).json({ error: "Le prix VIP a chang\xE9. Actualisez la page avant de r\xE9essayer." });
+      if (!vipPayment && input.confirmedNoCharge) vipPayment = otherPending;
+      if (vipPayment === otherPending && otherPending) {
+        if (Number(otherPending.amount) !== input.amount || otherPending.currency !== input.country.currency) {
+          res.status(409).json({ error: "V\xE9rifiez d'abord l'ancienne demande VIP avant d'en lancer une nouvelle." });
+          return;
+        }
+        orderId = otherPending.externalReference ?? orderId;
+        activeRequestId = responseRequestId(orderId, "vip", userId) ?? activeRequestId;
+      }
+      if (!vipPayment && !input.confirmedNoCharge) {
+        res.json({ status: "confirmation_required", requiresNoChargeConfirmation: true });
         return;
       }
     }
-    if (flow === "international") {
-      [pendingDeposit] = await db.select().from(pendingSpDepositsTable).where(and(
-        eq(pendingSpDepositsTable.userId, userId),
-        eq(pendingSpDepositsTable.paymentProvider, "ashtechpay"),
-        eq(pendingSpDepositsTable.externalReference, orderId)
-      )).limit(1);
-      if (pendingDeposit && (Number(pendingDeposit.amount) !== input.amount || pendingDeposit.currency !== input.country.currency || pendingDeposit.payerCountry !== input.country.code || pendingDeposit.oneXbetAccountId !== input.oneXbetAccountId)) {
-        res.status(409).json({ error: "Cette demande existe d\xE9j\xE0 avec d'autres informations." });
-        return;
-      }
-      const [otherPending] = await db.select().from(pendingSpDepositsTable).where(and(
-        eq(pendingSpDepositsTable.userId, userId),
-        eq(pendingSpDepositsTable.paymentProvider, "ashtechpay")
-      )).orderBy(desc(pendingSpDepositsTable.createdAt)).limit(1);
-      if (!pendingDeposit && otherPending) {
-        const existingResponse = getExistingPaymentResponse(
-          otherPending.externalReference,
-          userId,
-          "dep",
-          otherPending.providerReference,
-          otherPending.providerTransactionId,
-          otherPending.otpUssdCode
-        );
-        if (existingResponse?.status === "confirmation_required" && input.confirmedNoCharge) {
-          pendingDeposit = otherPending;
-        } else if (existingResponse) {
-          res.json(existingResponse);
-          return;
-        }
-        if (!pendingDeposit && input.confirmedNoCharge) pendingDeposit = otherPending;
-        if (pendingDeposit === otherPending && otherPending) {
-          if (Number(otherPending.amount) !== input.amount || otherPending.currency !== input.country.currency || otherPending.payerCountry !== input.country.code || otherPending.oneXbetAccountId !== input.oneXbetAccountId) {
-            res.status(409).json({ error: "V\xE9rifiez d'abord l'ancienne demande avant d'en lancer une nouvelle." });
-            return;
-          }
-          orderId = otherPending.externalReference;
-          activeRequestId = responseRequestId(orderId, "dep", userId) ?? activeRequestId;
-        }
-        if (!pendingDeposit && !input.confirmedNoCharge) {
-          res.json({ status: "confirmation_required", requiresNoChargeConfirmation: true });
-          return;
-        }
-      }
-      if (!pendingDeposit) {
-        [pendingDeposit] = await db.insert(pendingSpDepositsTable).values({
-          userId,
-          paymentProvider: "ashtechpay",
-          externalReference: orderId,
-          amount: String(input.amount),
-          currency: input.country.currency,
-          payerCountry: input.country.code,
-          oneXbetAccountId: input.oneXbetAccountId
-        }).returning();
-      }
-      if (!pendingDeposit) {
-        res.status(409).json({ error: "Cette demande de paiement est d\xE9j\xE0 en cours." });
-        return;
-      }
-      pendingDepositId = pendingDeposit.id;
-    } else {
-      [vipPayment] = await db.select().from(vipPaymentsTable).where(and(
-        eq(vipPaymentsTable.userId, userId),
-        eq(vipPaymentsTable.paymentProvider, "ashtechpay"),
-        eq(vipPaymentsTable.externalReference, orderId)
-      )).limit(1);
-      if (vipPayment && (Number(vipPayment.amount) !== input.amount || vipPayment.currency !== input.country.currency)) {
-        res.status(409).json({ error: "Cette demande VIP existe d\xE9j\xE0 avec d'autres informations." });
-        return;
-      }
-      const [otherPending] = await db.select().from(vipPaymentsTable).where(and(
-        eq(vipPaymentsTable.userId, userId),
-        eq(vipPaymentsTable.paymentProvider, "ashtechpay"),
-        eq(vipPaymentsTable.status, "pending")
-      )).orderBy(desc(vipPaymentsTable.createdAt)).limit(1);
-      if (!vipPayment && otherPending) {
-        const existingResponse = getExistingPaymentResponse(
-          otherPending.externalReference ?? "",
-          userId,
-          "vip",
-          otherPending.providerReference,
-          otherPending.providerTransactionId,
-          otherPending.otpUssdCode
-        );
-        if (existingResponse?.status === "confirmation_required" && input.confirmedNoCharge) {
-          vipPayment = otherPending;
-        } else if (existingResponse) {
-          res.json(existingResponse);
-          return;
-        }
-        if (!vipPayment && input.confirmedNoCharge) vipPayment = otherPending;
-        if (vipPayment === otherPending && otherPending) {
-          if (Number(otherPending.amount) !== input.amount || otherPending.currency !== input.country.currency) {
-            res.status(409).json({ error: "V\xE9rifiez d'abord l'ancienne demande VIP avant d'en lancer une nouvelle." });
-            return;
-          }
-          orderId = otherPending.externalReference ?? orderId;
-          activeRequestId = responseRequestId(orderId, "vip", userId) ?? activeRequestId;
-        }
-        if (!vipPayment && !input.confirmedNoCharge) {
-          res.json({ status: "confirmation_required", requiresNoChargeConfirmation: true });
-          return;
-        }
-      }
-      if (!vipPayment) {
-        [vipPayment] = await db.insert(vipPaymentsTable).values({
-          userId,
-          paymentProvider: "ashtechpay",
-          externalReference: orderId,
-          amount: String(input.amount),
-          currency: input.country.currency,
-          status: "pending"
-        }).returning();
-      }
-      if (!vipPayment) {
-        res.status(409).json({ error: "Cette demande VIP est d\xE9j\xE0 en cours." });
-        return;
-      }
-      vipPaymentId = vipPayment.id;
-      if (vipPayment.status === "completed") {
-        res.json({ status: "success", transactionId: orderId });
-        return;
-      }
-      if (vipPayment.status !== "pending") {
-        res.status(409).json({ error: "Cette demande VIP n'est plus en attente. Recommencez le paiement." });
-        return;
-      }
+    if (!vipPayment) {
+      [vipPayment] = await db.insert(vipPaymentsTable).values({
+        userId,
+        paymentProvider: "ashtechpay",
+        externalReference: orderId,
+        amount: String(input.amount),
+        currency: input.country.currency,
+        status: "pending"
+      }).returning();
     }
-    const savedProviderReference = flow === "vip" ? vipPayment?.providerReference : pendingDeposit?.providerReference;
+    if (!vipPayment) {
+      res.status(409).json({ error: "Cette demande VIP est d\xE9j\xE0 en cours." });
+      return;
+    }
+    vipPaymentId = vipPayment.id;
+    if (vipPayment.status === "completed") {
+      res.json({ status: "success", transactionId: orderId });
+      return;
+    }
+    if (vipPayment.status !== "pending") {
+      res.status(409).json({ error: "Cette demande VIP n'est plus en attente. Recommencez le paiement." });
+      return;
+    }
+    const savedProviderReference = vipPayment?.providerReference;
     const retryingUnknownOutcome = getUncertainReference(savedProviderReference) !== void 0;
     providerReferenceForAttempt = getUncertainReference(savedProviderReference) ?? savedProviderReference ?? orderId;
-    const savedTransactionId = flow === "vip" ? vipPayment?.providerTransactionId : pendingDeposit?.providerTransactionId;
-    const savedUssdCode = flow === "vip" ? vipPayment?.otpUssdCode : pendingDeposit?.otpUssdCode;
+    const savedTransactionId = vipPayment?.providerTransactionId;
+    const savedUssdCode = vipPayment?.otpUssdCode;
     if (savedTransactionId) {
       const response2 = getExistingPaymentResponse(
         orderId,
         userId,
-        flow === "vip" ? "vip" : "dep",
+        "vip",
         savedProviderReference ?? null,
         savedTransactionId,
         savedUssdCode ?? null
@@ -86701,11 +86470,7 @@ async function collectPayment(req, res, flow) {
     const apiKey = getAshtechPayApiKey();
     const ashtechUserId = getAshtechPayUserId();
     const inFlightReference = uncertainReference(IN_FLIGHT_PREFIX, providerReferenceForAttempt);
-    if (flow === "vip" && vipPayment) {
-      await db.update(vipPaymentsTable).set({ providerReference: inFlightReference, updatedAt: /* @__PURE__ */ new Date() }).where(eq(vipPaymentsTable.id, vipPayment.id));
-    } else if (pendingDeposit) {
-      await db.update(pendingSpDepositsTable).set({ providerReference: inFlightReference }).where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-    }
+    await db.update(vipPaymentsTable).set({ providerReference: inFlightReference, updatedAt: /* @__PURE__ */ new Date() }).where(eq(vipPaymentsTable.id, vipPayment.id));
     const payload = {
       user_id: ashtechUserId,
       amount: input.amount,
@@ -86727,11 +86492,7 @@ async function collectPayment(req, res, flow) {
         throw new AshtechPayError("La r\xE9ponse OTP est incompl\xE8te; aucun nouvel essai automatique n'a \xE9t\xE9 lanc\xE9.", 502, true);
       }
       const ussdCode = typeof response.ussd_code === "string" ? response.ussd_code : null;
-      if (flow === "vip" && vipPayment) {
-        await db.update(vipPaymentsTable).set({ providerReference: response.reference, otpUssdCode: ussdCode, updatedAt: /* @__PURE__ */ new Date() }).where(eq(vipPaymentsTable.id, vipPayment.id));
-      } else if (pendingDeposit) {
-        await db.update(pendingSpDepositsTable).set({ providerReference: response.reference, otpUssdCode: ussdCode }).where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-      }
+      await db.update(vipPaymentsTable).set({ providerReference: response.reference, otpUssdCode: ussdCode, updatedAt: /* @__PURE__ */ new Date() }).where(eq(vipPaymentsTable.id, vipPayment.id));
       res.json({
         status: "otp_required",
         transactionId: orderId,
@@ -86747,20 +86508,12 @@ async function collectPayment(req, res, flow) {
     if (!transactionId && normalizedStatus !== "success") {
       throw new AshtechPayError("Ashtechpay n'a pas renvoy\xE9 l'identifiant de transaction.", 502, true);
     }
-    if (flow === "vip" && vipPayment) {
-      await db.update(vipPaymentsTable).set({
-        providerReference,
-        providerTransactionId: transactionId || null,
-        otpUssdCode: null,
-        updatedAt: /* @__PURE__ */ new Date()
-      }).where(eq(vipPaymentsTable.id, vipPayment.id));
-    } else if (pendingDeposit) {
-      await db.update(pendingSpDepositsTable).set({
-        providerReference,
-        providerTransactionId: transactionId || null,
-        otpUssdCode: null
-      }).where(eq(pendingSpDepositsTable.id, pendingDeposit.id));
-    }
+    await db.update(vipPaymentsTable).set({
+      providerReference,
+      providerTransactionId: transactionId || null,
+      otpUssdCode: null,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq(vipPaymentsTable.id, vipPayment.id));
     if (normalizedStatus === "success") {
       await settleAshtechPayPayment({
         ...response,
@@ -86788,27 +86541,9 @@ async function collectPayment(req, res, flow) {
     const outcomeUnknown = error40 instanceof AshtechPayError && error40.outcomeUnknown || providerRequestStarted && !(error40 instanceof AshtechPayError);
     if (outcomeUnknown) {
       const uncertainRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
-      if (pendingDepositId) {
-        await db.update(pendingSpDepositsTable).set({ providerReference: uncertainRef }).where(eq(pendingSpDepositsTable.id, pendingDepositId)).catch(() => void 0);
-      }
       if (vipPaymentId) {
         await db.update(vipPaymentsTable).set({ providerReference: uncertainRef, updatedAt: /* @__PURE__ */ new Date() }).where(eq(vipPaymentsTable.id, vipPaymentId)).catch(() => void 0);
       }
-    } else if (pendingDepositId) {
-      const unknownRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
-      const inFlightRef = uncertainReference(IN_FLIGHT_PREFIX, providerReferenceForAttempt);
-      await db.update(pendingSpDepositsTable).set({ providerReference: null }).where(and(
-        eq(pendingSpDepositsTable.id, pendingDepositId),
-        or(
-          eq(pendingSpDepositsTable.providerReference, unknownRef),
-          eq(pendingSpDepositsTable.providerReference, inFlightRef)
-        )
-      )).catch(() => void 0);
-      await db.delete(pendingSpDepositsTable).where(and(
-        eq(pendingSpDepositsTable.id, pendingDepositId),
-        isNull(pendingSpDepositsTable.providerReference),
-        isNull(pendingSpDepositsTable.providerTransactionId)
-      )).catch(() => void 0);
     }
     if (!outcomeUnknown && vipPaymentId) {
       const unknownRef = uncertainReference(UNKNOWN_OUTCOME_PREFIX, providerReferenceForAttempt);
@@ -86830,7 +86565,7 @@ async function collectPayment(req, res, flow) {
     if (outcomeUnknown) {
       const diagnosticId = (0, import_node_crypto3.randomUUID)();
       logger.error(
-        { diagnosticId, flow, ...safePaymentErrorMetadata(error40) },
+        { diagnosticId, flow: "vip", ...safePaymentErrorMetadata(error40) },
         "Ashtechpay payment outcome is unknown; waiting for user confirmation before retry"
       );
       res.json({
@@ -86842,21 +86577,18 @@ async function collectPayment(req, res, flow) {
       });
       return;
     }
-    sendPaymentError(res, error40, flow);
+    sendPaymentError(res, error40, "vip");
   }
 }
-router17.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
+router16.get("/ashtechpay/countries", requireAuth, async (_req, res) => {
   try {
     res.json(await getCountries());
   } catch (error40) {
     sendPaymentError(res, error40, "countries");
   }
 });
-router17.post("/ashtechpay/collect", requireAuth, async (req, res) => {
-  await collectPayment(req, res, "international");
-});
-router17.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
-  await collectPayment(req, res, "vip");
+router16.post("/ashtechpay/collect-vip", requireAuth, async (req, res) => {
+  await collectVipPayment(req, res);
 });
 async function resolveOrderStatus(userId, reference) {
   const [pendingDeposit] = await db.select().from(pendingSpDepositsTable).where(and(
@@ -86926,7 +86658,7 @@ async function resolveOrderStatus(userId, reference) {
     transactionId: pendingDeposit?.externalReference ?? vipPayment?.externalReference ?? reference
   };
 }
-router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
+router16.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
   const reference = Array.isArray(req.params.reference) ? req.params.reference[0] : req.params.reference;
   if (!reference || reference.length > 128) {
     res.status(400).json({ error: "R\xE9f\xE9rence de paiement invalide." });
@@ -86943,13 +86675,13 @@ router17.get("/ashtechpay/status/:reference", requireAuth, async (req, res) => {
     sendPaymentError(res, error40, "status_check");
   }
 });
-var ashtechpay_default = router17;
+var ashtechpay_default = router16;
 
 // src/routes/chat.ts
-var import_express18 = __toESM(require_express2(), 1);
+var import_express17 = __toESM(require_express2(), 1);
 var import_promises2 = require("node:fs/promises");
 var import_node_path4 = require("node:path");
-var router18 = (0, import_express18.Router)();
+var router17 = (0, import_express17.Router)();
 async function removeMessageFile(fileUrl) {
   if (!fileUrl?.startsWith("/api/uploads/")) return;
   const filename = fileUrl.slice("/api/uploads/".length);
@@ -86957,7 +86689,7 @@ async function removeMessageFile(fileUrl) {
   await (0, import_promises2.unlink)((0, import_node_path4.join)(UPLOADS_DIR, filename)).catch(() => {
   });
 }
-router18.get("/chat", requireAuth, async (req, res) => {
+router17.get("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const messages = await db.select().from(chatMessagesTable).where(eq(chatMessagesTable.userId, userId)).orderBy(desc(chatMessagesTable.createdAt)).limit(100);
@@ -86973,7 +86705,7 @@ router18.get("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors du chargement des messages" });
   }
 });
-router18.post("/chat", requireAuth, async (req, res) => {
+router17.post("/chat", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const { content, type = "text", fileUrl } = req.body;
@@ -87006,7 +86738,7 @@ router18.post("/chat", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi du message" });
   }
 });
-router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
+router17.delete("/chat/:messageId", requireAuth, async (req, res) => {
   try {
     const messageId = Number.parseInt(req.params.messageId, 10);
     if (Number.isNaN(messageId)) {
@@ -87029,7 +86761,7 @@ router18.delete("/chat/:messageId", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-router18.get("/chat/unread", requireAuth, async (req, res) => {
+router17.get("/chat/unread", requireAuth, async (req, res) => {
   try {
     const userId = req.userId;
     const rows = await db.select().from(chatMessagesTable).where(
@@ -87044,7 +86776,7 @@ router18.get("/chat/unread", requireAuth, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
+router17.get("/admin/chat/users", requireAdmin, async (_req, res) => {
   try {
     const rows = await db.selectDistinct({ userId: chatMessagesTable.userId }).from(chatMessagesTable).orderBy(chatMessagesTable.userId);
     const userIds = rows.map((r2) => r2.userId);
@@ -87080,7 +86812,7 @@ router18.get("/admin/chat/users", requireAdmin, async (_req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router17.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -87100,7 +86832,7 @@ router18.get("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur" });
   }
 });
-router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
+router17.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
   try {
     const uid = parseInt(req.params.userId, 10);
     if (isNaN(uid)) {
@@ -87132,7 +86864,7 @@ router18.post("/admin/chat/:userId", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Erreur lors de l'envoi" });
   }
 });
-router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
+router17.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res) => {
   try {
     const userId = Number.parseInt(req.params.userId, 10);
     const messageId = Number.parseInt(req.params.messageId, 10);
@@ -87156,44 +86888,31 @@ router18.delete("/admin/chat/:userId/:messageId", requireAdmin, async (req, res)
     res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 });
-var chat_default = router18;
+var chat_default = router17;
 
 // src/routes/index.ts
-var router19 = (0, import_express19.Router)();
-router19.use(health_default);
-router19.use(auth_default);
-router19.use(profile_default);
-router19.use(deposits_default);
-router19.use(withdrawals_default);
-router19.use(coupons_default);
-router19.use(vip_default);
-router19.use(promotions_default);
-router19.use(referrals_default);
-router19.use(referral_point_requests_default);
-router19.use(admin_referral_points_default);
-router19.use(notifications_default);
-router19.use(admin_default);
-router19.use(upload_default);
-router19.use(app_settings_default);
-router19.use(transactions_default);
-router19.use(ashtechpay_default);
-router19.use(chat_default);
-var routes_default = router19;
+var router18 = (0, import_express18.Router)();
+router18.use(health_default);
+router18.use(auth_default);
+router18.use(profile_default);
+router18.use(deposits_default);
+router18.use(withdrawals_default);
+router18.use(coupons_default);
+router18.use(vip_default);
+router18.use(referrals_default);
+router18.use(referral_point_requests_default);
+router18.use(admin_referral_points_default);
+router18.use(notifications_default);
+router18.use(admin_default);
+router18.use(upload_default);
+router18.use(app_settings_default);
+router18.use(transactions_default);
+router18.use(ashtechpay_default);
+router18.use(chat_default);
+var routes_default = router18;
 
 // src/middlewares/maintenance.ts
 var ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
-function getFeatureMaintenance(req, settings) {
-  const isInternationalDepositRequest = req.method === "GET" && req.path === "/ashtechpay/countries" || req.method === "POST" && req.path === "/ashtechpay/collect" || req.method === "POST" && req.path === "/deposits" && req.body?.type === "international";
-  if (isInternationalDepositRequest) {
-    return {
-      enabled: settings.internationalDepositMaintenance,
-      message: settings.internationalDepositMaintenanceMessage,
-      code: "international_deposit_maintenance",
-      fallbackMessage: "Les d\xE9p\xF4ts internationaux sont temporairement en maintenance. Vous pouvez r\xE9essayer plus tard."
-    };
-  }
-  return null;
-}
 async function isAdminSession(req) {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) return false;
@@ -87212,21 +86931,12 @@ async function maintenanceGate(req, res, next) {
   if (!settings) {
     [settings] = await db.insert(appSettingsTable).values({}).returning();
   }
-  const featureMaintenance = getFeatureMaintenance(req, settings);
-  if (!settings.maintenanceMode && (!featureMaintenance || !featureMaintenance.enabled)) {
+  if (!settings.maintenanceMode) {
     next();
     return;
   }
   if (await isAdminSession(req)) {
     next();
-    return;
-  }
-  if (!settings.maintenanceMode && featureMaintenance?.enabled) {
-    res.status(503).json({
-      error: "maintenance",
-      code: featureMaintenance.code,
-      message: featureMaintenance.message ?? featureMaintenance.fallbackMessage
-    });
     return;
   }
   res.status(503).json({
@@ -87238,7 +86948,7 @@ async function maintenanceGate(req, res, next) {
 // src/app.ts
 var import_meta2 = {};
 var _dirname = typeof __dirname !== "undefined" ? __dirname : (0, import_node_path5.dirname)((0, import_node_url3.fileURLToPath)(import_meta2.url));
-var app = (0, import_express20.default)();
+var app = (0, import_express19.default)();
 app.use(
   (0, import_pino_http.default)({
     logger,
@@ -87265,14 +86975,14 @@ app.use(
     // allow all in dev / when not configured
   )
 );
-app.use(import_express20.default.json({ limit: "25mb" }));
-app.use(import_express20.default.urlencoded({ extended: true }));
-app.use("/api/uploads", import_express20.default.static(UPLOADS_DIR));
+app.use(import_express19.default.json({ limit: "25mb" }));
+app.use(import_express19.default.urlencoded({ extended: true }));
+app.use("/api/uploads", import_express19.default.static(UPLOADS_DIR));
 app.use("/api", maintenanceGate, routes_default);
 if (process.env.NODE_ENV === "production") {
   const frontendDist = (0, import_node_path5.join)(_dirname, "../../vitrine/dist");
   app.use(
-    import_express20.default.static(frontendDist, {
+    import_express19.default.static(frontendDist, {
       setHeaders(res, filePath) {
         if (filePath.endsWith("/index.html") || filePath.endsWith("/manifest.json") || filePath.endsWith("/sw.js")) {
           res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");

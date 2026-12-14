@@ -9,9 +9,6 @@ export interface AppSettings {
   maintenanceMode: boolean;
   /** @nullable */
   maintenanceMessage?: string | null;
-  internationalDepositMaintenance: boolean;
-  /** @nullable */
-  internationalDepositMaintenanceMessage?: string | null;
   vipPriceFcfa: number;
   /** @nullable */
   whatsappChannelUrl?: string | null;
