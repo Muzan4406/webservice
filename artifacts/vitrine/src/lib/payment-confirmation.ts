@@ -1,5 +1,5 @@
 export type PaymentConfirmation = {
-  kind: 'vip' | 'international_deposit';
+  kind: 'vip';
   amount?: number;
   currency: string;
   expiresAt?: string | null;
@@ -30,7 +30,7 @@ export function readPaymentConfirmation(): PaymentConfirmation | null {
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<PaymentConfirmation>;
     if (
-      (value.kind !== 'vip' && value.kind !== 'international_deposit') ||
+      value.kind !== 'vip' ||
       (value.amount !== undefined && (
         typeof value.amount !== 'number' ||
         !Number.isFinite(value.amount) ||

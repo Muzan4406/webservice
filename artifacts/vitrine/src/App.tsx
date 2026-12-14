@@ -17,7 +17,6 @@ import LandingPage from '@/pages/landing';
 import CouponsPage from '@/pages/coupons';
 import DepositPage from '@/pages/deposit';
 import WithdrawalPage from '@/pages/withdrawal';
-import PromotionsPage from '@/pages/promotions';
 import ReferralPage from '@/pages/referral';
 import TransactionsPage from '@/pages/transactions';
 import NotificationsPage from '@/pages/notifications';
@@ -35,7 +34,6 @@ import AdminDepositsPage from '@/pages/admin/deposits';
 import AdminWithdrawalsPage from '@/pages/admin/withdrawals';
 import AdminCouponsPage from '@/pages/admin/coupons';
 import AdminNotificationsPage from '@/pages/admin/notifications';
-import AdminPromotionsPage from '@/pages/admin/promotions';
 import AdminReferralPointsPage from '@/pages/admin/referral-points';
 import AdminPointDepositRequestsPage from '@/pages/admin/point-deposit-requests';
 import AdminConfigPage from '@/pages/admin/config';
@@ -75,9 +73,6 @@ function Router() {
       </Route>
       <Route path="/withdrawal">
         <ProtectedRoute><WithdrawalPage /></ProtectedRoute>
-      </Route>
-      <Route path="/promotions">
-        <ProtectedRoute><PromotionsPage /></ProtectedRoute>
       </Route>
       <Route path="/referral">
         <ProtectedRoute><ReferralPage /></ProtectedRoute>
@@ -119,9 +114,6 @@ function Router() {
       </Route>
       <Route path="/admin/notifications">
         <AdminRoute><AdminNotificationsPage /></AdminRoute>
-      </Route>
-      <Route path="/admin/promotions">
-        <AdminRoute><AdminPromotionsPage /></AdminRoute>
       </Route>
       <Route path="/admin/referral-points">
         <AdminRoute><AdminReferralPointsPage /></AdminRoute>

@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft, Users, Star, ArrowDownCircle, ArrowUpCircle,
-  RotateCcw, ChevronRight, Bell, Tag, Megaphone, Coins, ClipboardList, Settings, MessageCircle,
+  RotateCcw, ChevronRight, Bell, Tag, Coins, ClipboardList, Settings, MessageCircle,
 } from 'lucide-react';
 
 const BASE = '/admin';
@@ -70,15 +70,6 @@ const MENU = [
     path: `${BASE}/coupons`,
     iconBg: 'bg-violet-100',
     iconColor: 'text-violet-600',
-  },
-  {
-    id: 'promotions',
-    label: 'Promotions',
-    desc: 'Gérer les offres',
-    icon: Megaphone,
-    path: `${BASE}/promotions`,
-    iconBg: 'bg-orange-100',
-    iconColor: 'text-orange-600',
   },
   {
     id: 'notifications',

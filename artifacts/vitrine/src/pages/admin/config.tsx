@@ -31,7 +31,6 @@ export default function AdminConfigPage() {
   });
   const [appForm, setAppForm] = useState({
     maintenanceMode: false, maintenanceMessage: '',
-    internationalDepositMaintenance: false, internationalDepositMaintenanceMessage: '',
     vipPriceFcfa: 5000,
     whatsappChannelUrl: '', whatsappSupport1Url: '', whatsappSupport2Url: '',
     telegramSupportUrl: '',
@@ -56,8 +55,6 @@ export default function AdminConfigPage() {
       setAppForm({
         maintenanceMode: appSettings.maintenanceMode,
         maintenanceMessage: appSettings.maintenanceMessage || '',
-        internationalDepositMaintenance: appSettings.internationalDepositMaintenance,
-        internationalDepositMaintenanceMessage: appSettings.internationalDepositMaintenanceMessage || '',
         vipPriceFcfa: appSettings.vipPriceFcfa,
         whatsappChannelUrl: appSettings.whatsappChannelUrl || '',
         whatsappSupport1Url: appSettings.whatsappSupport1Url || '',
@@ -79,8 +76,6 @@ export default function AdminConfigPage() {
       data: {
         maintenanceMode: appForm.maintenanceMode,
         maintenanceMessage: appForm.maintenanceMessage || undefined,
-        internationalDepositMaintenance: appForm.internationalDepositMaintenance,
-        internationalDepositMaintenanceMessage: appForm.internationalDepositMaintenanceMessage || undefined,
         vipPriceFcfa: appForm.vipPriceFcfa,
         whatsappChannelUrl: appForm.whatsappChannelUrl || undefined,
         whatsappSupport1Url: appForm.whatsappSupport1Url || undefined,
@@ -132,31 +127,6 @@ export default function AdminConfigPage() {
               </div>
             )}
             <Separator />
-            <p className="text-sm font-medium text-muted-foreground">Maintenance par service</p>
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-semibold">Dépôt international</p>
-                <p className="text-xs text-muted-foreground">Le dépôt national reste disponible.</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={appForm.internationalDepositMaintenance}
-                onChange={e => sa('internationalDepositMaintenance', e.target.checked)}
-                aria-label="Mettre le dépôt international en maintenance"
-                className="w-5 h-5 rounded"
-              />
-            </div>
-            {appForm.internationalDepositMaintenance && (
-              <div className="space-y-1.5">
-                <Label>Message pour le dépôt international</Label>
-                <Input
-                  value={appForm.internationalDepositMaintenanceMessage}
-                  onChange={e => sa('internationalDepositMaintenanceMessage', e.target.value)}
-                  placeholder="Ex. Le dépôt international revient bientôt."
-                />
-              </div>
-            )}
-            <Separator />
             <div className="space-y-1.5">
               <Label>Prix VIP (FCFA)</Label>
               <Input type="number" value={appForm.vipPriceFcfa} onChange={e => sa('vipPriceFcfa', Number(e.target.value))} />
@@ -200,7 +170,7 @@ export default function AdminConfigPage() {
             </div>
             <Separator />
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-              Ashtechpay fonctionne avec la clé serveur configurée dans Plesk. Ne saisissez pas de clé API sur cette page.
+              Le paiement VIP utilise la clé Ashtech Pay configurée côté serveur. Ne saisissez pas de clé API sur cette page.
             </div>
             {[
               { key: 'moovMoneyNumber', label: 'Numéro Moov Money', ph: '9X XX XX XX' },

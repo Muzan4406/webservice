@@ -461,7 +461,6 @@ router.put("/admin/app-settings", requireAuth, async (req: AuthRequest, res): Pr
 
   const {
     maintenanceMode, maintenanceMessage,
-    internationalDepositMaintenance, internationalDepositMaintenanceMessage,
     vipPriceFcfa,
     whatsappChannelUrl, whatsappSupport1Url, whatsappSupport2Url, telegramSupportUrl,
   } = parsed.data;
@@ -469,8 +468,6 @@ router.put("/admin/app-settings", requireAuth, async (req: AuthRequest, res): Pr
   const patch = {
     maintenanceMode,
     maintenanceMessage,
-    internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage,
     vipPriceFcfa: String(vipPriceFcfa),
     whatsappChannelUrl: whatsappChannelUrl ?? null,
     whatsappSupport1Url: whatsappSupport1Url ?? null,
@@ -493,8 +490,6 @@ router.put("/admin/app-settings", requireAuth, async (req: AuthRequest, res): Pr
   res.json({
     maintenanceMode: existing.maintenanceMode,
     maintenanceMessage: existing.maintenanceMessage ?? null,
-    internationalDepositMaintenance: existing.internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage: existing.internationalDepositMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(existing.vipPriceFcfa),
     whatsappChannelUrl: existing.whatsappChannelUrl ?? null,
     whatsappSupport1Url: existing.whatsappSupport1Url ?? null,

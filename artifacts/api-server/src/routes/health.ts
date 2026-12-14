@@ -27,8 +27,6 @@ router.get("/healthz", async (_req, res): Promise<void> => {
       ["app_settings", () => db.select({
         id: appSettingsTable.id,
         vipPrice: appSettingsTable.vipPriceFcfa,
-        internationalDepositMaintenance: appSettingsTable.internationalDepositMaintenance,
-        internationalDepositMaintenanceMessage: appSettingsTable.internationalDepositMaintenanceMessage,
       }).from(appSettingsTable).limit(0)],
       ["vip_payments", () => db.select({
         id: vipPaymentsTable.id,

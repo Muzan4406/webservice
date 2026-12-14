@@ -578,31 +578,6 @@ paths:
                 items:
                   $ref: '#/components/schemas/AshtechPayCountry'
 
-  /ashtechpay/collect:
-    post:
-      operationId: collectAshtechPayDeposit
-      tags: [Ashtechpay]
-      summary: Collect an international deposit through Ashtechpay
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AshtechPayCollectRequest'
-      responses:
-        '200':
-          description: Payment initiated or OTP required
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AshtechPayCollectResponse'
-        '400':
-          description: Error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
   /ashtechpay/collect-vip:
     post:
       operationId: collectAshtechPayVip
@@ -646,79 +621,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AshtechPayPaymentStatusResponse'
-
-  # ─── Promotions ──────────────────────────────────────────────
-  /promotions:
-    get:
-      operationId: getPromotions
-      tags: [Promotions]
-      summary: Get active promotions
-      responses:
-        '200':
-          description: Promotions list
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PromotionListResponse'
-    post:
-      operationId: createPromotion
-      tags: [Promotions]
-      summary: Admin - create a promotion
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreatePromotionRequest'
-      responses:
-        '201':
-          description: Promotion created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Promotion'
-
-  /promotions/{id}:
-    put:
-      operationId: updatePromotion
-      tags: [Promotions]
-      summary: Admin - update a promotion
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreatePromotionRequest'
-      responses:
-        '200':
-          description: Promotion updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Promotion'
-    delete:
-      operationId: deletePromotion
-      tags: [Promotions]
-      summary: Admin - delete a promotion
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Promotion deleted
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessResponse'
 
   # ─── Referrals ───────────────────────────────────────────────
   /referrals:
@@ -1899,15 +1801,12 @@ components:
       properties:
         type:
           type: string
-          enum: [national, international]
+          enum: [national]
         operator:
           type: string
         oneXbetAccountId:
           type: string
           description: User's 1xBet account ID
-        internationalOperator:
-          type: string
-          description: Chosen payment operator, required for international deposits
         amount:
           type: number
         referenceId:
@@ -2095,49 +1994,6 @@ components:
       properties:
         userId:
           type: integer
-
-    # ─── Promotions ────────────────────────────────────────────
-    Promotion:
-      type: object
-      required: [id, title, content, isActive, createdAt]
-      properties:
-        id:
-          type: integer
-        title:
-          type: string
-        content:
-          type: string
-        imageUrl:
-          type: string
-          nullable: true
-        isActive:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-
-    CreatePromotionRequest:
-      type: object
-      required: [title, content]
-      properties:
-        title:
-          type: string
-        content:
-          type: string
-        imageUrl:
-          type: string
-        isActive:
-          type: boolean
-          default: true
-
-    PromotionListResponse:
-      type: object
-      required: [promotions]
-      properties:
-        promotions:
-          type: array
-          items:
-            $ref: '#/components/schemas/Promotion'
 
     # ─── Referrals ─────────────────────────────────────────────
     ReferralResponse:
@@ -2501,17 +2357,11 @@ components:
       type: object
       required:
         - maintenanceMode
-        - internationalDepositMaintenance
         - vipPriceFcfa
       properties:
         maintenanceMode:
           type: boolean
         maintenanceMessage:
-          type: string
-          nullable: true
-        internationalDepositMaintenance:
-          type: boolean
-        internationalDepositMaintenanceMessage:
           type: string
           nullable: true
         vipPriceFcfa:

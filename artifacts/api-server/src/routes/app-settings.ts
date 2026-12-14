@@ -15,8 +15,6 @@ router.get("/app-settings", async (_req, res): Promise<void> => {
   res.json({
     maintenanceMode: settings.maintenanceMode,
     maintenanceMessage: settings.maintenanceMessage ?? null,
-    internationalDepositMaintenance: settings.internationalDepositMaintenance,
-    internationalDepositMaintenanceMessage: settings.internationalDepositMaintenanceMessage ?? null,
     vipPriceFcfa: parseFloat(settings.vipPriceFcfa),
     whatsappChannelUrl: settings.whatsappChannelUrl ?? null,
     whatsappSupport1Url: settings.whatsappSupport1Url ?? null,

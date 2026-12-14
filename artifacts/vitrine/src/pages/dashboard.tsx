@@ -1,176 +1,194 @@
+import { useEffect } from 'react';
 import { Link } from 'wouter';
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import {
+  ArrowDownLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bell,
+  CircleHelp,
+  Crown,
+  ShieldCheck,
+  TicketCheck,
+  UserRound,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGetProfile } from '@workspace/api-client-react';
 import { BottomNav } from '@/components/BottomNav';
 import { WhatsAppPopup } from '@/components/WhatsAppPopup';
 
-const BASE_URL = import.meta.env.BASE_URL;
-type ServiceCard = {
-  name: string;
-  path: string;
-  icon: string;
-  vip?: boolean;
-} | null;
-
 export default function DashboardPage() {
   const { user, updateUser } = useAuth();
   const isVip = !!user?.isVip;
-
-  // Re-fetch fresh profile on every dashboard visit and sync VIP status into context
   const profileQuery = useGetProfile();
+
+  // Refresh the profile each time the dashboard is visited and keep auth context in sync.
   useEffect(() => {
-    const fresh = profileQuery.data as any;
-    if (fresh && user) {
-      // Only update if something meaningful changed (avoids infinite loops)
-      if (
-        fresh.isVip !== user.isVip ||
-        fresh.vipExpiresAt !== user.vipExpiresAt ||
-        fresh.username !== user.username ||
-        fresh.referralCount !== user.referralCount
-      ) {
-        updateUser({
-          isVip: fresh.isVip,
-          vipExpiresAt: fresh.vipExpiresAt ?? null,
-          username: fresh.username,
-          referralCount: fresh.referralCount,
-        });
-      }
+    const fresh = profileQuery.data;
+    if (fresh && user && (
+      fresh.isVip !== user.isVip ||
+      fresh.vipExpiresAt !== user.vipExpiresAt ||
+      fresh.username !== user.username ||
+      fresh.referralCount !== user.referralCount
+    )) {
+      updateUser({
+        isVip: fresh.isVip,
+        vipExpiresAt: fresh.vipExpiresAt ?? null,
+        username: fresh.username,
+        referralCount: fresh.referralCount,
+      });
     }
   }, [profileQuery.data]);
 
-  const services: ServiceCard[] = [
-    { name: 'Dépôt',        path: '/deposit',                              icon: 'deposit.png'   },
-    { name: 'Retrait',       path: '/withdrawal',                           icon: 'withdrawal.png'},
-    { name: 'Coupon du Jour',path: '/coupons',                              icon: 'coupon.png'    },
-    { name: 'Coupon VIP',    path: isVip ? '/coupons' : '/vip-purchase',   icon: 'vip.png', vip: true },
-    { name: 'Promotions',    path: '/promotions',                           icon: 'promo.png'     },
-    { name: 'Parrainage',    path: '/referral',                             icon: 'referral.png'  },
-    null,
-    { name: 'Profil',        path: '/profile',                              icon: 'profile.png'   },
-  ];
+  const vipPath = isVip ? '/coupons' : '/vip-purchase';
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-[#F4F6FB]">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-[#1a2a5e] to-[#0f1a3e] px-5 pt-8 pb-6 rounded-b-3xl shadow-lg shrink-0">
-        <div className="flex items-center gap-4">
-          <div className="relative w-14 h-14 shrink-0">
-            <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center overflow-hidden">
-              <img src="/logo.png" alt="avatar" className="w-full h-full object-cover" />
-            </div>
-            {/* VIP crown on avatar */}
-            {isVip && (
-              <div className="absolute -top-2 -right-1 w-6 h-6 bg-[#FFD700] rounded-full flex items-center justify-center shadow-md border-2 border-[#0f1a3e]">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-3 h-3 text-[#7a5c00]">
-                  <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
-                </svg>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <p className="text-white/60 text-sm font-medium">Bonjour,</p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-bold text-white leading-tight truncate">{user?.username}</h2>
-              {isVip && (
-                <motion.span
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  className="inline-flex items-center gap-1 bg-gradient-to-r from-[#FFD700] to-[#FFA500] text-black text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm"
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="w-2.5 h-2.5">
-                    <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
-                  </svg>
-                  VIP
-                </motion.span>
-              )}
-            </div>
-            <p className="text-white/50 text-xs mt-0.5">ID: {(user as any)?.userId}</p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+    <div className="min-h-[100dvh] overflow-x-hidden bg-[#f3f5f8] text-[#1d2636]">
+      <div className="mx-auto flex min-h-[100dvh] w-full max-w-[520px] flex-col pb-28 md:pb-8">
+        <header className="flex items-center justify-between border-b border-[#e5e8ed] bg-[#fbfcfd] px-5 py-4">
+          <Link href="/" className="flex min-w-0 items-center gap-3" aria-label="Muzan Service, accueil">
+            <img
+              src="/logo.png"
+              alt="Muzan Service"
+              className="h-10 w-10 shrink-0 rounded-full object-contain"
+              onError={(event) => { event.currentTarget.style.display = 'none'; }}
+            />
+            <span className="text-[17px] font-extrabold tracking-[-0.04em] text-[#202b40]">Muzan Service</span>
+          </Link>
+          <div className="flex items-center gap-2">
             {(user as any)?.isAdmin && (
-              <Link href="/admin">
-                <motion.div
-                  whileTap={{ scale: 0.95 }}
-                  className="px-3 py-1.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold border border-amber-400/30"
-                >
-                  Admin
-                </motion.div>
+              <Link href="/admin" className="rounded-full border border-[#e8d6a3] bg-[#fcf6e7] px-3 py-2 text-[11px] font-bold text-[#83611b]">
+                Admin
               </Link>
             )}
-            <Link href="/notifications">
-              <motion.div
-                whileTap={{ scale: 0.95 }}
-                className="p-2 rounded-full bg-white/10"
-              >
-                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-              </motion.div>
+            <Link
+              href="/notifications"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#465266] transition-colors hover:bg-[#eef1f5]"
+              aria-label="Notifications"
+            >
+              <Bell size={20} strokeWidth={1.8} />
+            </Link>
+            <Link href="/profile" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#20365f] text-sm font-bold text-white" aria-label="Mon profil">
+              {(user?.username?.[0] ?? 'M').toUpperCase()}
             </Link>
           </div>
-        </div>
+        </header>
 
-        {/* VIP banner strip */}
-        {isVip && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
+        <main className="flex flex-1 flex-col px-5 pt-6">
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 rounded-xl bg-gradient-to-r from-[#FFD700]/20 to-[#FFA500]/10 border border-[#FFD700]/30 px-4 py-2 flex items-center gap-2"
+            transition={{ duration: 0.3 }}
+            className="relative overflow-hidden rounded-[26px] bg-[#202a3d] px-6 py-6 text-white shadow-[0_14px_30px_rgba(27,39,59,0.16)]"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 text-[#FFD700] shrink-0">
-              <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
-            </svg>
-            <p className="text-[#FFD700] text-xs font-semibold">Membre VIP — accès complet aux coupons premium</p>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Services grid — fills remaining space, no scroll */}
-      <div className="flex-1 min-h-0 px-4 pt-4 pb-20 flex flex-col">
-        <p className="text-sm font-semibold text-gray-500 mb-3 shrink-0">Services rapides</p>
-        <div className="flex-1 min-h-0 grid grid-cols-2 gap-3" style={{ gridTemplateRows: `repeat(${Math.ceil(services.length / 2)}, minmax(0, 1fr))` }}>
-          {services.map((service, index) => (
-            service === null ? (
-              <div key={`reserved-feature-slot-${index}`} aria-hidden="true" className="min-h-0" />
-            ) : (
-            <Link key={service.name} href={service.path}>
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.04 }}
-                whileTap={{ scale: 0.97 }}
-                className="h-full bg-white rounded-2xl flex flex-col items-center justify-center gap-2 shadow-sm border border-gray-100 cursor-pointer relative overflow-hidden"
-              >
-                <div className="w-12 h-12 flex items-center justify-center">
-                  <img
-                    src={`${BASE_URL}${service.icon}`}
-                    alt={service.name}
-                    className="w-12 h-12 object-contain"
-                    style={{ mixBlendMode: 'multiply' }}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-                <span className="text-sm font-semibold text-gray-800 text-center leading-tight px-2">
-                  {service.name}
+            <div className="absolute -right-12 -top-16 h-48 w-48 rounded-full border border-white/[0.08]" aria-hidden="true" />
+            <div className="absolute -right-2 -top-7 h-32 w-32 rounded-full border border-white/[0.07]" aria-hidden="true" />
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <span className="inline-flex rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#c8d4ea]">
+                  ESPACE MEMBRE
                 </span>
-                {service.vip && (
-                  <span className="absolute top-2 right-2 bg-gradient-to-r from-[#FFD700] to-[#FFA500] text-black text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm">
-                    VIP
-                  </span>
+                <p className="mt-5 text-sm font-medium text-[#aeb9ca]">Bonjour,</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                  <h1 className="truncate text-[30px] font-extrabold leading-tight tracking-[-0.05em]">
+                    {user?.username || 'Membre'}
+                  </h1>
+                  {isVip && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e2bd72] px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#3f3217]">
+                      <Crown size={12} /> VIP
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 max-w-[270px] text-sm leading-6 text-[#c0c8d5]">
+                  Gérez vos dépôts, retraits et pronostics en quelques clics.
+                </p>
+                {user?.userId && (
+                  <p className="mt-4 font-mono text-[11px] tracking-[0.16em] text-[#8795aa]">ID · {user.userId}</p>
                 )}
-              </motion.div>
-            </Link>
-            )
-          ))}
-        </div>
-      </div>
+              </div>
+              <Link
+                href="/profile"
+                aria-label="Accéder à mon profil"
+                className="mt-12 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f8fafc] text-[#263854] transition-transform hover:-translate-y-0.5"
+              >
+                <UserRound size={21} strokeWidth={1.8} />
+              </Link>
+            </div>
+            {isVip && (
+              <div className="relative mt-5 flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-medium text-[#e2c985]">
+                <ShieldCheck size={15} />
+                Accès VIP actif · vos sélections premium vous attendent
+              </div>
+            )}
+          </motion.section>
 
+          <section className="mt-7" aria-label="Actions rapides">
+            <div className="grid grid-cols-2 gap-4">
+              <Link href="/deposit" className="group flex flex-col items-center gap-2.5 rounded-2xl py-1 text-center">
+                <motion.span whileTap={{ scale: 0.94 }} className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#c9eee3] text-[#1f8b71] shadow-[0_6px_14px_rgba(41,119,100,0.12)] transition-transform group-hover:-translate-y-1">
+                  <ArrowDownLeft size={32} strokeWidth={2.4} />
+                </motion.span>
+                <span className="text-[15px] font-bold">Dépôt</span>
+                <span className="-mt-2 text-xs text-[#8992a0]">Ajouter des fonds</span>
+              </Link>
+              <Link href="/withdrawal" className="group flex flex-col items-center gap-2.5 rounded-2xl py-1 text-center">
+                <motion.span whileTap={{ scale: 0.94 }} className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-[#f4d6dc] text-[#bc5365] shadow-[0_6px_14px_rgba(154,69,86,0.11)] transition-transform group-hover:-translate-y-1">
+                  <ArrowUpRight size={32} strokeWidth={2.4} />
+                </motion.span>
+                <span className="text-[15px] font-bold">Retrait</span>
+                <span className="-mt-2 text-xs text-[#8992a0]">Retirer vos gains</span>
+              </Link>
+            </div>
+          </section>
+
+          <section className="mt-8">
+            <div className="mb-4">
+              <h2 className="text-[21px] font-extrabold tracking-[-0.04em]">Pronostics</h2>
+              <p className="mt-0.5 text-sm text-[#8a93a1]">Nos sélections du moment</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3.5">
+              <Link href="/coupons" className="group min-h-[184px] rounded-[22px] border border-[#e4e8f0] bg-[#f8f9fe] p-4 shadow-[0_5px_16px_rgba(34,48,73,0.04)] transition-transform hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-[#20365f] text-white">
+                    <TicketCheck size={23} strokeWidth={1.8} />
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e9edf3] bg-white text-[#30415d] transition-transform group-hover:translate-x-1">
+                    <ArrowRight size={18} />
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[16px] font-extrabold leading-tight tracking-[-0.03em]">Coupons du jour</h3>
+                <p className="mt-2 text-[13px] leading-[1.55] text-[#858e9c]">Découvre nos sélections de matchs préparées pour aujourd’hui.</p>
+              </Link>
+              <Link href={vipPath} className="group min-h-[184px] rounded-[22px] border border-[#eadfca] bg-[#fffaf0] p-4 shadow-[0_5px_16px_rgba(83,64,28,0.04)] transition-transform hover:-translate-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-[#c69336] text-white">
+                    <Crown size={23} strokeWidth={1.8} />
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#efe7d9] bg-white text-[#6c542c] transition-transform group-hover:translate-x-1">
+                    <ArrowRight size={18} />
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[16px] font-extrabold leading-tight tracking-[-0.03em]">Espace VIP</h3>
+                <p className="mt-2 text-[13px] leading-[1.55] text-[#918777]">
+                  {isVip ? 'Retrouve ici tes pronostics premium.' : 'Accède à nos sélections premium.'}
+                </p>
+                {!isVip && <span className="mt-2 inline-block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#a97822]">Accès premium</span>}
+              </Link>
+            </div>
+          </section>
+
+          <Link href="/chat" className="group mt-auto flex min-h-[82px] items-center gap-4 rounded-[22px] bg-[#e5ecf5] px-4 py-4 transition-colors hover:bg-[#dce6f2] md:mt-8">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#20365f] text-white shadow-sm">
+              <CircleHelp size={23} strokeWidth={1.8} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-extrabold tracking-[-0.02em]">Besoin d’aide ?</span>
+              <span className="mt-1 block text-xs text-[#718097]">Notre service client est à votre écoute</span>
+            </span>
+            <ArrowRight size={20} className="shrink-0 text-[#50627c] transition-transform group-hover:translate-x-1" />
+          </Link>
+        </main>
+      </div>
       <BottomNav />
       <WhatsAppPopup />
     </div>

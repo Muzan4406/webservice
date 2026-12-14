@@ -89,7 +89,7 @@ const steps = [
   {
     number: '03',
     title: 'Profite de tous les services',
-    description: 'Coupons gratuits, VIP, Montante, retrait 1xBet, scores en direct, promotions et parrainage.',
+    description: 'Coupons gratuits, VIP, Montante, retrait 1xBet, scores en direct et parrainage.',
   },
 ];
 

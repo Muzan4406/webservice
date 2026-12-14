@@ -53,12 +53,7 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
     return;
   }
 
-  const { type, operator, oneXbetAccountId, internationalOperator, amount, referenceId, screenshotUrl, country } = parsed.data;
-
-  if (type === "international" && !internationalOperator) {
-    res.status(400).json({ error: "internationalOperator is required for international deposits" });
-    return;
-  }
+  const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
 
   // Check unique referenceId (also enforced at the DB level as a safety net against races)
   if (referenceId) {
@@ -81,7 +76,6 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
         type,
         operator,
         oneXbetAccountId,
-        internationalOperator: type === "international" ? internationalOperator : undefined,
         amount: String(amount),
         referenceId,
         screenshotUrl,

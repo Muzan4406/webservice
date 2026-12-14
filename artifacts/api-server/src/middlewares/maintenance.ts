@@ -7,31 +7,6 @@ import { eq, and, gt } from "drizzle-orm";
 // in and turn maintenance back off).
 const ALWAYS_ALLOWED_PREFIXES = ["/app-settings", "/healthz", "/auth/login"];
 
-type FeatureMaintenance = {
-  enabled: boolean;
-  message: string | null;
-  code: string;
-  fallbackMessage: string;
-};
-
-function getFeatureMaintenance(req: Request, settings: AppSettings): FeatureMaintenance | null {
-  const isInternationalDepositRequest =
-    (req.method === "GET" && req.path === "/ashtechpay/countries") ||
-    (req.method === "POST" && req.path === "/ashtechpay/collect") ||
-    (req.method === "POST" && req.path === "/deposits" && (req.body as { type?: unknown } | undefined)?.type === "international");
-
-  if (isInternationalDepositRequest) {
-    return {
-      enabled: settings.internationalDepositMaintenance,
-      message: settings.internationalDepositMaintenanceMessage,
-      code: "international_deposit_maintenance",
-      fallbackMessage: "Les dépôts internationaux sont temporairement en maintenance. Vous pouvez réessayer plus tard.",
-    };
-  }
-
-  return null;
-}
-
 async function isAdminSession(req: Request): Promise<boolean> {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) return false;
@@ -60,8 +35,7 @@ export async function maintenanceGate(
     // No row yet — auto-create defaults and let the request through.
     [settings] = await db.insert(appSettingsTable).values({}).returning();
   }
-  const featureMaintenance = getFeatureMaintenance(req, settings);
-  if (!settings.maintenanceMode && (!featureMaintenance || !featureMaintenance.enabled)) {
+  if (!settings.maintenanceMode) {
     next();
     return;
   }
@@ -69,15 +43,6 @@ export async function maintenanceGate(
   // Admins keep working during maintenance so they can manage the app.
   if (await isAdminSession(req)) {
     next();
-    return;
-  }
-
-  if (!settings.maintenanceMode && featureMaintenance?.enabled) {
-    res.status(503).json({
-      error: "maintenance",
-      code: featureMaintenance.code,
-      message: featureMaintenance.message ?? featureMaintenance.fallbackMessage,
-    });
     return;
   }
 
