@@ -57,7 +57,7 @@ export default function AdminDepositDetailPage() {
             {deposit.phone && <span className="text-white/60">{deposit.phone}</span>}
             {deposit.oneXbetAccountId && (
               <span className="text-white/80">
-                <span className="text-white/40">1xBet : </span>
+                <span className="text-white/40">{deposit.bookmaker === 'melbet' ? 'Melbet' : '1xBet'} · ID joueur : </span>
                 <span className="font-mono font-semibold">{deposit.oneXbetAccountId}</span>
               </span>
             )}

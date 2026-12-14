@@ -4,16 +4,23 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { CreateDepositRequestBookmaker } from './createDepositRequestBookmaker';
 import type { CreateDepositRequestCountry } from './createDepositRequestCountry';
 import type { CreateDepositRequestType } from './createDepositRequestType';
 
 export interface CreateDepositRequest {
   type: CreateDepositRequestType;
+  bookmaker: CreateDepositRequestBookmaker;
   operator: string;
-  /** User's 1xBet account ID */
+  /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
+  /**
+     * @minimum 300
+     * @maximum 500000
+     */
   amount: number;
   referenceId?: string;
-  screenshotUrl?: string;
+  /** @minLength 1 */
+  screenshotUrl: string;
   country?: CreateDepositRequestCountry;
 }

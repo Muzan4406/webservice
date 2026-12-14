@@ -43,6 +43,7 @@ export const tg = {
     userId: string;
     amount: number;
     type: string;
+    bookmaker: string;
     operator: string;
     oneXbetAccountId: string;
     country?: string | null;
@@ -53,7 +54,7 @@ export const tg = {
       `👤 ${opts.username} (${opts.userId})\n` +
       `💵 ${fmt(opts.amount)} FCFA\n` +
       `📱 ${opts.operator} • ${opts.type}${flag ? ` • ${flag}` : ""}\n` +
-      `🏦 Compte 1xBet : <code>${opts.oneXbetAccountId}</code>`
+      `🏦 ${opts.bookmaker === "melbet" ? "Melbet" : "1xBet"} · ID : <code>${opts.oneXbetAccountId}</code>`
     );
   },
 

@@ -99,7 +99,8 @@ export default function AdminDepositsPage() {
                     {[
                       ['Utilisateur', item.username],
                       ['Téléphone', item.phone],
-                      ['ID 1xBet', item.oneXbetAccountId],
+                      ['Bookmaker', item.bookmaker === 'melbet' ? 'Melbet' : '1xBet'],
+                      ['ID joueur', item.oneXbetAccountId],
                       ['Opérateur', item.operator],
                       ['Pays', item.country],
                       ['Référence', item.referenceId],

@@ -287,6 +287,7 @@ router.get("/admin/deposits", requireAuth, async (req: AuthRequest, res): Promis
       referenceId: d.referenceId ?? null,
       screenshotUrl: d.screenshotUrl ?? null,
       country: d.country ?? null,
+      bookmaker: d.bookmaker,
       rejectionReason: d.rejectionReason ?? null,
     })),
     total,

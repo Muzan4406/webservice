@@ -9,8 +9,9 @@ export const depositsTable = pgTable(
     userId: integer("user_id").notNull(),
     paymentProvider: text("payment_provider").notNull().default("legacy"),
     type: text("type").notNull(), // 'national' | 'international'
+    bookmaker: text("bookmaker").notNull().default("1xbet"), // '1xbet' | 'melbet'
     operator: text("operator").notNull(), // 'tmoney' | 'moov_money' | 'other'
-    oneXbetAccountId: text("one_xbet_account_id").notNull(), // user's 1xBet account ID
+    oneXbetAccountId: text("one_xbet_account_id").notNull(), // selected bookmaker's player account ID
     internationalOperator: text("international_operator"), // chosen payment operator, international deposits only
     amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
     referenceId: text("reference_id"), // unique enforced via DB index below

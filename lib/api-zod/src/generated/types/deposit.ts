@@ -4,6 +4,7 @@
  * Api
  * OpenAPI spec version: 1.0.0
  */
+import type { DepositBookmaker } from './depositBookmaker';
 import type { DepositOperator } from './depositOperator';
 import type { DepositStatus } from './depositStatus';
 import type { DepositType } from './depositType';
@@ -13,8 +14,9 @@ export interface Deposit {
   userId: number;
   username?: string;
   type: DepositType;
+  bookmaker: DepositBookmaker;
   operator: DepositOperator;
-  /** User's 1xBet account ID */
+  /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**
      * Chosen payment operator for international deposits

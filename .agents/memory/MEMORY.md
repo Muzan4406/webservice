@@ -3,3 +3,4 @@
 - [Nested PostgreSQL errors](database-error-causes.md) — Drizzle may wrap SQLSTATE under `cause`; inspect nested causes before classifying a database failure.
 - [Referral point rules](referral-points-rules.md) — award 1% rounded down; do not backfill deposits already approved before launch.
 - [Social sign-in provider](social-signin-provider.md) — keep Google as the only social sign-in provider unless the user asks to add another.
+- [Manual deposit review](deposit-review-policy.md) — keep deposits pending for manual review; never imply player-ID verification or automatic bookmaker credit.

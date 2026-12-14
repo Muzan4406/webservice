@@ -199,8 +199,9 @@ export const GetDepositsResponse = zod.object({
   "userId": zod.number(),
   "username": zod.string().optional(),
   "type": zod.enum(['national', 'international']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.enum(['tmoney', 'moov_money', 'other']),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "internationalOperator": zod.string().nullish().describe('Chosen payment operator for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().nullish(),
@@ -219,13 +220,20 @@ export const GetDepositsResponse = zod.object({
 /**
  * @summary Submit a deposit request
  */
+export const createDepositBodyAmountMin = 300;
+export const createDepositBodyAmountMax = 500000;
+
+
+
+
 export const CreateDepositBody = zod.object({
   "type": zod.enum(['national']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.string(),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
-  "amount": zod.number(),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
+  "amount": zod.number().min(createDepositBodyAmountMin).max(createDepositBodyAmountMax),
   "referenceId": zod.string().optional(),
-  "screenshotUrl": zod.string().optional(),
+  "screenshotUrl": zod.string().min(1),
   "country": zod.enum(['Togo']).optional()
 })
 
@@ -234,8 +242,9 @@ export const CreateDepositResponse = zod.object({
   "userId": zod.number(),
   "username": zod.string().optional(),
   "type": zod.enum(['national', 'international']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.enum(['tmoney', 'moov_money', 'other']),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "internationalOperator": zod.string().nullish().describe('Chosen payment operator for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().nullish(),
@@ -272,8 +281,9 @@ export const ValidateDepositResponse = zod.object({
   "userId": zod.number(),
   "username": zod.string().optional(),
   "type": zod.enum(['national', 'international']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.enum(['tmoney', 'moov_money', 'other']),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "internationalOperator": zod.string().nullish().describe('Chosen payment operator for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().nullish(),
@@ -301,8 +311,9 @@ export const RejectDepositResponse = zod.object({
   "userId": zod.number(),
   "username": zod.string().optional(),
   "type": zod.enum(['national', 'international']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.enum(['tmoney', 'moov_money', 'other']),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "internationalOperator": zod.string().nullish().describe('Chosen payment operator for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().nullish(),
@@ -1937,8 +1948,9 @@ export const GetAdminDepositsResponse = zod.object({
   "userId": zod.number(),
   "username": zod.string().optional(),
   "type": zod.enum(['national', 'international']),
+  "bookmaker": zod.enum(['1xbet', 'melbet']),
   "operator": zod.enum(['tmoney', 'moov_money', 'other']),
-  "oneXbetAccountId": zod.string().describe('User\'s 1xBet account ID'),
+  "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "internationalOperator": zod.string().nullish().describe('Chosen payment operator for international deposits'),
   "amount": zod.number(),
   "referenceId": zod.string().nullish(),

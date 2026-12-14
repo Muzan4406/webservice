@@ -124,6 +124,14 @@ export const DepositType = {
   international: 'international',
 } as const;
 
+export type DepositBookmaker = typeof DepositBookmaker[keyof typeof DepositBookmaker];
+
+
+export const DepositBookmaker = {
+  '1xbet': '1xbet',
+  melbet: 'melbet',
+} as const;
+
 export type DepositOperator = typeof DepositOperator[keyof typeof DepositOperator];
 
 
@@ -147,8 +155,9 @@ export interface Deposit {
   userId: number;
   username?: string;
   type: DepositType;
+  bookmaker: DepositBookmaker;
   operator: DepositOperator;
-  /** User's 1xBet account ID */
+  /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**
      * Chosen payment operator for international deposits
@@ -175,6 +184,14 @@ export const CreateDepositRequestType = {
   national: 'national',
 } as const;
 
+export type CreateDepositRequestBookmaker = typeof CreateDepositRequestBookmaker[keyof typeof CreateDepositRequestBookmaker];
+
+
+export const CreateDepositRequestBookmaker = {
+  '1xbet': '1xbet',
+  melbet: 'melbet',
+} as const;
+
 export type CreateDepositRequestCountry = typeof CreateDepositRequestCountry[keyof typeof CreateDepositRequestCountry];
 
 
@@ -184,12 +201,18 @@ export const CreateDepositRequestCountry = {
 
 export interface CreateDepositRequest {
   type: CreateDepositRequestType;
+  bookmaker: CreateDepositRequestBookmaker;
   operator: string;
-  /** User's 1xBet account ID */
+  /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
+  /**
+     * @minimum 300
+     * @maximum 500000
+     */
   amount: number;
   referenceId?: string;
-  screenshotUrl?: string;
+  /** @minLength 1 */
+  screenshotUrl: string;
   country?: CreateDepositRequestCountry;
 }
 

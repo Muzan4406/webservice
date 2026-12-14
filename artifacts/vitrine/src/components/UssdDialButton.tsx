@@ -3,9 +3,10 @@ import { PhoneCall } from 'lucide-react';
 type UssdDialButtonProps = {
   code: string | null;
   variant?: 'blue' | 'purple';
+  label?: string;
 };
 
-export function UssdDialButton({ code, variant = 'blue' }: UssdDialButtonProps) {
+export function UssdDialButton({ code, variant = 'blue', label = 'Ouvrir le téléphone avec le code prérempli' }: UssdDialButtonProps) {
   const enabledStyles = variant === 'purple'
     ? 'bg-purple-600 text-white hover:bg-purple-700 focus-visible:ring-purple-500'
     : 'bg-[#1a3aff] text-white hover:bg-blue-700 focus-visible:ring-blue-500';
@@ -15,7 +16,7 @@ export function UssdDialButton({ code, variant = 'blue' }: UssdDialButtonProps) 
     <button
       type="button"
       disabled={!code}
-      aria-label="Ouvrir le téléphone avec le code USSD prérempli"
+      aria-label={label}
       onClick={() => {
         if (code) window.location.href = `tel:${encodeURIComponent(code)}`;
       }}
@@ -24,7 +25,7 @@ export function UssdDialButton({ code, variant = 'blue' }: UssdDialButtonProps) 
       }`}
     >
       <PhoneCall className="h-4 w-4 shrink-0" />
-      Ouvrir le téléphone avec le code prérempli
+      {label}
     </button>
   );
 }

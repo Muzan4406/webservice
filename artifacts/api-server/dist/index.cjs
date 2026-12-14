@@ -61143,8 +61143,9 @@ var GetDepositsResponse = objectType({
     "userId": numberType(),
     "username": stringType().optional(),
     "type": enumType(["national", "international"]),
+    "bookmaker": enumType(["1xbet", "melbet"]),
     "operator": enumType(["tmoney", "moov_money", "other"]),
-    "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
+    "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
     "internationalOperator": stringType().nullish().describe("Chosen payment operator for international deposits"),
     "amount": numberType(),
     "referenceId": stringType().nullish(),
@@ -61158,13 +61159,16 @@ var GetDepositsResponse = objectType({
   "page": numberType(),
   "limit": numberType()
 });
+var createDepositBodyAmountMin = 300;
+var createDepositBodyAmountMax = 5e5;
 var CreateDepositBody = objectType({
   "type": enumType(["national"]),
+  "bookmaker": enumType(["1xbet", "melbet"]),
   "operator": stringType(),
-  "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
-  "amount": numberType(),
+  "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
+  "amount": numberType().min(createDepositBodyAmountMin).max(createDepositBodyAmountMax),
   "referenceId": stringType().optional(),
-  "screenshotUrl": stringType().optional(),
+  "screenshotUrl": stringType().min(1),
   "country": enumType(["Togo"]).optional()
 });
 var CreateDepositResponse = objectType({
@@ -61172,8 +61176,9 @@ var CreateDepositResponse = objectType({
   "userId": numberType(),
   "username": stringType().optional(),
   "type": enumType(["national", "international"]),
+  "bookmaker": enumType(["1xbet", "melbet"]),
   "operator": enumType(["tmoney", "moov_money", "other"]),
-  "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
+  "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
   "internationalOperator": stringType().nullish().describe("Chosen payment operator for international deposits"),
   "amount": numberType(),
   "referenceId": stringType().nullish(),
@@ -61198,8 +61203,9 @@ var ValidateDepositResponse = objectType({
   "userId": numberType(),
   "username": stringType().optional(),
   "type": enumType(["national", "international"]),
+  "bookmaker": enumType(["1xbet", "melbet"]),
   "operator": enumType(["tmoney", "moov_money", "other"]),
-  "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
+  "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
   "internationalOperator": stringType().nullish().describe("Chosen payment operator for international deposits"),
   "amount": numberType(),
   "referenceId": stringType().nullish(),
@@ -61220,8 +61226,9 @@ var RejectDepositResponse = objectType({
   "userId": numberType(),
   "username": stringType().optional(),
   "type": enumType(["national", "international"]),
+  "bookmaker": enumType(["1xbet", "melbet"]),
   "operator": enumType(["tmoney", "moov_money", "other"]),
-  "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
+  "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
   "internationalOperator": stringType().nullish().describe("Chosen payment operator for international deposits"),
   "amount": numberType(),
   "referenceId": stringType().nullish(),
@@ -62416,8 +62423,9 @@ var GetAdminDepositsResponse = objectType({
     "userId": numberType(),
     "username": stringType().optional(),
     "type": enumType(["national", "international"]),
+    "bookmaker": enumType(["1xbet", "melbet"]),
     "operator": enumType(["tmoney", "moov_money", "other"]),
-    "oneXbetAccountId": stringType().describe("User's 1xBet account ID"),
+    "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
     "internationalOperator": stringType().nullish().describe("Chosen payment operator for international deposits"),
     "amount": numberType(),
     "referenceId": stringType().nullish(),
@@ -81098,10 +81106,12 @@ var depositsTable = pgTable(
     paymentProvider: text("payment_provider").notNull().default("legacy"),
     type: text("type").notNull(),
     // 'national' | 'international'
+    bookmaker: text("bookmaker").notNull().default("1xbet"),
+    // '1xbet' | 'melbet'
     operator: text("operator").notNull(),
     // 'tmoney' | 'moov_money' | 'other'
     oneXbetAccountId: text("one_xbet_account_id").notNull(),
-    // user's 1xBet account ID
+    // selected bookmaker's player account ID
     internationalOperator: text("international_operator"),
     // chosen payment operator, international deposits only
     amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
@@ -83527,7 +83537,7 @@ var tg = {
 \u{1F464} ${opts.username} (${opts.userId})
 \u{1F4B5} ${fmt(opts.amount)} FCFA
 \u{1F4F1} ${opts.operator} \u2022 ${opts.type}${flag ? ` \u2022 ${flag}` : ""}
-\u{1F3E6} Compte 1xBet : <code>${opts.oneXbetAccountId}</code>`
+\u{1F3E6} ${opts.bookmaker === "melbet" ? "Melbet" : "1xBet"} \xB7 ID : <code>${opts.oneXbetAccountId}</code>`
     );
   },
   depositMobileMoney(opts) {
@@ -84024,6 +84034,13 @@ async function addInAppNotification(tx, userId, title, message) {
   });
 }
 
+// src/lib/deposit-validation.ts
+var MIN_DEPOSIT_AMOUNT = 300;
+var MAX_DEPOSIT_AMOUNT = 5e5;
+function isValidDepositAmount(amount) {
+  return Number.isInteger(amount) && amount >= MIN_DEPOSIT_AMOUNT && amount <= MAX_DEPOSIT_AMOUNT;
+}
+
 // src/routes/deposits.ts
 var router4 = (0, import_express4.Router)();
 router4.get("/deposits", requireAuth, async (req, res) => {
@@ -84054,9 +84071,17 @@ router4.post("/deposits", requireAuth, async (req, res) => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
+  const { type, bookmaker, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
+  if (!isValidDepositAmount(amount)) {
+    res.status(400).json({ error: "Le montant doit \xEAtre un nombre entier entre 300 et 500 000 FCFA." });
+    return;
+  }
   if (country !== void 0 && country !== "Togo") {
     res.status(400).json({ error: "Les d\xE9p\xF4ts sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+  if (!screenshotUrl?.startsWith("/api/uploads/")) {
+    res.status(400).json({ error: "Une capture d'\xE9cran valide du paiement est obligatoire." });
     return;
   }
   if (referenceId) {
@@ -84071,6 +84096,7 @@ router4.post("/deposits", requireAuth, async (req, res) => {
     [deposit] = await db.insert(depositsTable).values({
       userId: req.userId,
       type,
+      bookmaker,
       operator,
       oneXbetAccountId,
       amount: String(amount),
@@ -84092,6 +84118,7 @@ router4.post("/deposits", requireAuth, async (req, res) => {
     userId: user?.userId ?? String(deposit.userId),
     amount: parseFloat(deposit.amount),
     type: deposit.type,
+    bookmaker: deposit.bookmaker,
     operator: deposit.operator,
     oneXbetAccountId: deposit.oneXbetAccountId,
     country: deposit.country
@@ -85635,6 +85662,7 @@ router12.get("/admin/deposits", requireAuth, async (req, res) => {
       referenceId: d.referenceId ?? null,
       screenshotUrl: d.screenshotUrl ?? null,
       country: d.country ?? null,
+      bookmaker: d.bookmaker,
       rejectionReason: d.rejectionReason ?? null
     })),
     total,

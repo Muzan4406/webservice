@@ -1,0 +1,2 @@
+ALTER TABLE deposits
+  ADD COLUMN IF NOT EXISTS bookmaker text NOT NULL DEFAULT '1xbet';

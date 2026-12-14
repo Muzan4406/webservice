@@ -11,6 +11,7 @@ import {
   changeReferralBalance,
 } from "../lib/referralPoints";
 import { logger } from "../lib/logger";
+import { isValidDepositAmount } from "../lib/deposit-validation";
 
 const router: IRouter = Router();
 
@@ -53,10 +54,18 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
     return;
   }
 
-  const { type, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
+  const { type, bookmaker, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
 
+  if (!isValidDepositAmount(amount)) {
+    res.status(400).json({ error: "Le montant doit être un nombre entier entre 300 et 500 000 FCFA." });
+    return;
+  }
   if (country !== undefined && country !== "Togo") {
     res.status(400).json({ error: "Les dépôts sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+  if (!screenshotUrl?.startsWith("/api/uploads/")) {
+    res.status(400).json({ error: "Une capture d'écran valide du paiement est obligatoire." });
     return;
   }
 
@@ -79,6 +88,7 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
       .values({
         userId: req.userId!,
         type,
+        bookmaker,
         operator,
         oneXbetAccountId,
         amount: String(amount),
@@ -102,6 +112,7 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
     userId: user?.userId ?? String(deposit.userId),
     amount: parseFloat(deposit.amount),
     type: deposit.type,
+    bookmaker: deposit.bookmaker,
     operator: deposit.operator,
     oneXbetAccountId: deposit.oneXbetAccountId,
     country: deposit.country,
