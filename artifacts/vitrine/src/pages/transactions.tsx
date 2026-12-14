@@ -14,6 +14,13 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }
   rejected:  { label: 'Rejeté',     color: 'text-red-700',    bg: 'bg-red-100'    },
 };
 
+const OPERATOR_LABELS: Record<string, string> = {
+  tmoney: 'T-Money / Mixx by Yas',
+  mixx_by_yas: 'Mixx by Yas',
+  moov_money: 'Flooz / Moov Money',
+  flooz: 'Flooz / Moov Money',
+};
+
 export default function TransactionsPage() {
   const [, setLocation] = useLocation();
   const [page, setPage] = useState(1);
@@ -75,7 +82,7 @@ export default function TransactionsPage() {
                         {isDeposit ? 'Dépôt' : 'Retrait'}
                       </p>
                       {tx.operator && (
-                        <span className="text-[11px] text-gray-400 truncate">• {tx.operator}</span>
+                        <span className="text-[11px] text-gray-400 truncate">· {OPERATOR_LABELS[tx.operator.toLowerCase()] ?? tx.operator}</span>
                       )}
                     </div>
                     <div className="flex items-center gap-2">

@@ -10,11 +10,13 @@ import {
   ShieldCheck,
   TicketCheck,
   UserRound,
+  UsersRound,
+  ReceiptText,
+  MessagesSquare,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useGetProfile } from '@workspace/api-client-react';
 import { BottomNav } from '@/components/BottomNav';
-import { WhatsAppPopup } from '@/components/WhatsAppPopup';
 
 export default function DashboardPage() {
   const { user, updateUser } = useAuth();
@@ -176,10 +178,27 @@ export default function DashboardPage() {
             </div>
           </section>
 
+          <section className="mt-7">
+            <div className="mb-3"><h2 className="text-[19px] font-extrabold tracking-[-0.04em]">Votre espace</h2><p className="mt-0.5 text-sm text-[#8a93a1]">Accès rapides à vos services</p></div>
+            <div className="grid grid-cols-3 gap-2.5">
+              <Link href="/referral" className="rounded-2xl border border-[#e4e8f0] bg-white p-3.5 transition hover:-translate-y-0.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#edf2fa] text-[#263c68]"><UsersRound size={20} /></span>
+                <span className="mt-3 block text-[13px] font-extrabold leading-4">Équipe</span><span className="mt-1 block text-[11px] leading-4 text-[#8992a0]">Parrainage</span>
+              </Link>
+              <Link href="/transactions" className="rounded-2xl border border-[#e4e8f0] bg-white p-3.5 transition hover:-translate-y-0.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3eee2] text-[#8a6728]"><ReceiptText size={20} /></span>
+                <span className="mt-3 block text-[13px] font-extrabold leading-4">Historique</span><span className="mt-1 block text-[11px] leading-4 text-[#8992a0]">Opérations</span>
+              </Link>
+              <Link href="/community" className="rounded-2xl border border-[#e4e8f0] bg-white p-3.5 transition hover:-translate-y-0.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e6f1ec] text-[#39745d]"><MessagesSquare size={20} /></span>
+                <span className="mt-3 block text-[13px] font-extrabold leading-4">Communauté</span><span className="mt-1 block text-[11px] leading-4 text-[#8992a0]">Canaux & aide</span>
+              </Link>
+            </div>
+          </section>
+
         </main>
       </div>
       <BottomNav />
-      <WhatsAppPopup />
     </div>
   );
 }

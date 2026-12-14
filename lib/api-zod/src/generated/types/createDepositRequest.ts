@@ -6,12 +6,14 @@
  */
 import type { CreateDepositRequestBookmaker } from './createDepositRequestBookmaker';
 import type { CreateDepositRequestCountry } from './createDepositRequestCountry';
+import type { CreateDepositRequestOperator } from './createDepositRequestOperator';
 import type { CreateDepositRequestType } from './createDepositRequestType';
 
 export interface CreateDepositRequest {
   type: CreateDepositRequestType;
   bookmaker: CreateDepositRequestBookmaker;
-  operator: string;
+  /** T-Money/Mixx by Yas or Flooz/Moov Money */
+  operator: CreateDepositRequestOperator;
   /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**

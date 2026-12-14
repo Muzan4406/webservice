@@ -65,9 +65,13 @@ export default function AdminConfigPage() {
   }, [appSettings]);
 
   const handleSaveConfig = () => {
+    if (form.moovMoneyEnabled && !form.moovMoneyNumber.trim() && !form.moovMoneyUssdCode.trim()) {
+      toast.error('Renseignez le numéro ou le code USSD Flooz / Moov avant de l’activer.');
+      return;
+    }
     updateConfig({ data: form }, {
       onSuccess: () => { toast.success('Configuration paiements mise à jour.'); queryClient.invalidateQueries({ queryKey: getGetPaymentConfigQueryKey() }); },
-      onError: () => toast.error('Impossible de mettre à jour.'),
+      onError: (error: any) => toast.error(error?.data?.error ?? error?.error ?? 'Impossible de mettre à jour.'),
     });
   };
 
@@ -134,10 +138,10 @@ export default function AdminConfigPage() {
             <Separator />
             <p className="text-sm font-medium text-muted-foreground">Liens Support</p>
             {[
-              { key: 'whatsappChannelUrl', label: '📢 Canal WhatsApp', ph: 'https://wa.me/…' },
-              { key: 'whatsappSupport1Url', label: '💬 Support WhatsApp 1', ph: 'https://wa.me/…' },
-              { key: 'whatsappSupport2Url', label: '💬 Support WhatsApp 2', ph: 'https://wa.me/…' },
-              { key: 'telegramSupportUrl', label: '✈️ Telegram Support', ph: 'https://t.me/…' },
+              { key: 'whatsappChannelUrl', label: 'Canal WhatsApp', ph: 'https://wa.me/…' },
+              { key: 'whatsappSupport1Url', label: 'Support WhatsApp 1', ph: 'https://wa.me/…' },
+              { key: 'whatsappSupport2Url', label: 'Support WhatsApp 2', ph: 'https://wa.me/…' },
+              { key: 'telegramSupportUrl', label: 'Support Telegram', ph: 'https://t.me/…' },
             ].map(({ key, label, ph }) => (
               <div key={key} className="space-y-1.5">
                 <Label>{label}</Label>
@@ -156,15 +160,15 @@ export default function AdminConfigPage() {
             <p className="text-sm font-semibold text-muted-foreground uppercase">Configuration Paiements</p>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-semibold">TMoney activé</p>
-                <p className="text-xs text-muted-foreground">Visible pour les utilisateurs si activé</p>
+                <p className="font-semibold">T-Money / Mixx by Yas activé</p>
+                <p className="text-xs text-muted-foreground">Réseau disponible pour les dépôts manuels si activé</p>
               </div>
               <input type="checkbox" checked={form.tmoneyEnabled} onChange={e => sf('tmoneyEnabled', e.target.checked)} className="w-5 h-5 rounded" />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-semibold">Moov Money activé</p>
-                <p className="text-xs text-muted-foreground">Visible pour les utilisateurs si activé</p>
+                <p className="font-semibold">Flooz / Moov Money activé</p>
+                <p className="text-xs text-muted-foreground">Réseau disponible pour les dépôts manuels si activé</p>
               </div>
               <input type="checkbox" checked={form.moovMoneyEnabled} onChange={e => sf('moovMoneyEnabled', e.target.checked)} className="w-5 h-5 rounded" />
             </div>
@@ -173,10 +177,10 @@ export default function AdminConfigPage() {
               Le paiement VIP utilise la clé Ashtech Pay configurée côté serveur. Ne saisissez pas de clé API sur cette page.
             </div>
             {[
-              { key: 'moovMoneyNumber', label: 'Numéro Moov Money', ph: '9X XX XX XX' },
-              { key: 'moovMoneyUssdCode', label: 'Code USSD Moov Money', ph: '*144#' },
-              { key: 'withdrawCity', label: '🏙️ Ville du point de retrait', ph: 'Tsevie' },
-              { key: 'withdrawStreet', label: '📍 Rue / Adresse du point de retrait', ph: 'Muzan service' },
+              { key: 'moovMoneyNumber', label: 'Numéro destinataire Flooz / Moov Money', ph: 'Numéro configuré du service' },
+              { key: 'moovMoneyUssdCode', label: 'Code USSD Flooz / Moov Money', ph: 'Code USSD fourni par l’opérateur' },
+              { key: 'withdrawCity', label: 'Ville du point de retrait', ph: 'Ville configurée' },
+              { key: 'withdrawStreet', label: 'Rue / adresse du point de retrait', ph: 'Adresse configurée' },
             ].map(({ key, label, ph }) => (
               <div key={key} className="space-y-1.5">
                 <Label>{label}</Label>
@@ -188,6 +192,11 @@ export default function AdminConfigPage() {
                 />
               </div>
             ))}
+            {form.moovMoneyEnabled && !form.moovMoneyNumber.trim() && !form.moovMoneyUssdCode.trim() && (
+              <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-900">
+                Ajoutez le numéro destinataire ou le code USSD avant d’activer Flooz / Moov Money.
+              </p>
+            )}
             <Button className="w-full" onClick={handleSaveConfig} disabled={isUpdating}>
               {isUpdating ? 'Enregistrement…' : 'Enregistrer la configuration'}
             </Button>

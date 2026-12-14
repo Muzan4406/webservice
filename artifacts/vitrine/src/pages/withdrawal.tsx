@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { useCreateWithdrawal } from '@workspace/api-client-react';
+import { useCreateWithdrawal, useGetAccountIds } from '@workspace/api-client-react';
 import { BottomNav } from '@/components/BottomNav';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -49,6 +49,7 @@ export default function WithdrawalPage() {
   const [confirmPhone, setConfirmPhone] = useState('');
   const [code, setCode] = useState('');
   const createWithdrawal = useCreateWithdrawal();
+  const savedIdsQuery = useGetAccountIds();
 
   const loadLocation = async () => {
     setLocationLoading(true);
@@ -118,7 +119,7 @@ export default function WithdrawalPage() {
         <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700"><CheckCircle2 size={22} /></div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[#203765]">1XBET · Retrait Mobcash</p>
+            <p className="font-bold text-[#203765]">1XBET · Retrait manuel</p>
             <p className="mt-0.5 text-sm text-[#758195]">Bookmaker disponible pour cette demande</p>
           </div>
           <Check className="text-emerald-700" size={20} />
@@ -151,6 +152,17 @@ export default function WithdrawalPage() {
           <div><p className="font-bold text-[#203765]">Votre compte 1XBET</p><p className="text-sm text-[#8994a5]">Saisissez votre identifiant de joueur</p></div>
         </div>
         <Field label="Identifiant du compte joueur">
+          {savedIdsQuery.data?.accountIds && savedIdsQuery.data.accountIds.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {savedIdsQuery.data.accountIds.map((saved) => (
+                <button key={saved.id} type="button" onClick={() => setPlayerId(saved.accountId)}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${playerId === saved.accountId ? 'border-[#203765] bg-[#edf2fa] text-[#203765]' : 'border-[#e5eaf0] bg-white text-[#69768a]'}`}>
+                  <span className="block">{saved.label}</span><span className="mt-0.5 block font-mono font-medium">{saved.accountId}</span>
+                </button>
+              ))}
+              <Link href="/ids" className="inline-flex items-center rounded-xl bg-[#edf2f9] px-3 py-2 text-xs font-bold text-[#203765]">Gérer mes IDs</Link>
+            </div>
+          )}
           <Input value={playerId} onChange={(event) => setPlayerId(event.target.value)} placeholder="Saisissez votre identifiant" autoComplete="off" className="h-12 rounded-xl border-[#dfe5ed] bg-[#fbfcfe] text-base" />
         </Field>
         <p className="text-sm leading-6 text-[#778397]">Cet identifiant est saisi manuellement. Nous ne le vérifions pas auprès de 1XBET.</p>

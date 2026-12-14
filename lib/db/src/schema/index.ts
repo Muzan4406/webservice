@@ -1,4 +1,5 @@
 export * from "./users";
+export * from "./saved_account_ids";
 export * from "./deposits";
 export * from "./withdrawals";
 export * from "./coupons";

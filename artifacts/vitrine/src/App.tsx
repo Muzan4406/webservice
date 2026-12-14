@@ -26,6 +26,7 @@ import ProfilePage from '@/pages/profile';
 import VipPurchasePage from '@/pages/vip-purchase';
 import PaymentConfirmationPage from '@/pages/payment-confirmation';
 import ChatPage from '@/pages/chat';
+import CommunityPage from '@/pages/community';
 import NotFound from '@/pages/not-found';
 
 // Admin pages
@@ -102,6 +103,9 @@ function Router() {
       </Route>
       <Route path="/chat">
         <ProtectedRoute><ChatPage /></ProtectedRoute>
+      </Route>
+      <Route path="/community">
+        <ProtectedRoute><CommunityPage /></ProtectedRoute>
       </Route>
 
       {/* Admin routes */}

@@ -83,6 +83,48 @@ export interface AuthResponse {
   token: string;
 }
 
+export interface AccountId {
+  id: number;
+  label: string;
+  accountId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AccountIdListResponse {
+  accountIds: AccountId[];
+}
+
+export interface CreateAccountIdRequest {
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  label: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  accountId: string;
+}
+
+export interface UpdateAccountIdRequest {
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  label: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  accountId: string;
+}
+
+export interface DeleteAccountIdResponse {
+  success: boolean;
+}
+
 export interface UpdateProfileRequest {
   photoUrl?: string;
 }
@@ -191,6 +233,17 @@ export const CreateDepositRequestBookmaker = {
   '1xbet': '1xbet',
 } as const;
 
+/**
+ * T-Money/Mixx by Yas or Flooz/Moov Money
+ */
+export type CreateDepositRequestOperator = typeof CreateDepositRequestOperator[keyof typeof CreateDepositRequestOperator];
+
+
+export const CreateDepositRequestOperator = {
+  tmoney: 'tmoney',
+  moov_money: 'moov_money',
+} as const;
+
 export type CreateDepositRequestCountry = typeof CreateDepositRequestCountry[keyof typeof CreateDepositRequestCountry];
 
 
@@ -201,7 +254,8 @@ export const CreateDepositRequestCountry = {
 export interface CreateDepositRequest {
   type: CreateDepositRequestType;
   bookmaker: CreateDepositRequestBookmaker;
-  operator: string;
+  /** T-Money/Mixx by Yas or Flooz/Moov Money */
+  operator: CreateDepositRequestOperator;
   /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**

@@ -127,6 +127,93 @@ paths:
               schema:
                 $ref: '#/components/schemas/UserProfile'
 
+  /account-ids:
+    get:
+      operationId: getAccountIds
+      summary: Get the signed-in user's saved 1xBet account IDs
+      tags: [Account IDs]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saved account IDs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountIdListResponse'
+    post:
+      operationId: createAccountId
+      summary: Save a 1xBet account ID
+      tags: [Account IDs]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountIdRequest'
+      responses:
+        '201':
+          description: Account ID saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountId'
+        '400':
+          description: Invalid account ID
+        '409':
+          description: Account ID already exists
+
+  /account-ids/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      operationId: updateAccountId
+      summary: Update a saved 1xBet account ID
+      tags: [Account IDs]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountIdRequest'
+      responses:
+        '200':
+          description: Account ID updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountId'
+        '400':
+          description: Invalid account ID
+        '404':
+          description: Account ID not found
+        '409':
+          description: Account ID already exists
+    delete:
+      operationId: deleteAccountId
+      summary: Delete a saved 1xBet account ID
+      tags: [Account IDs]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Account ID deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteAccountIdResponse'
+        '404':
+          description: Account ID not found
+
   # ─── Deposits ────────────────────────────────────────────────
   /admin/reset-counters:
     post:
@@ -1515,6 +1602,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaymentConfig'
+        '400':
+          description: Mobile-money configuration is incomplete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   # ─── App settings ────────────────────────────────────────────
   /app-settings:
@@ -1690,6 +1783,65 @@ components:
           type: string
           format: date-time
 
+    AccountId:
+      type: object
+      required: [id, label, accountId, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        accountId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AccountIdListResponse:
+      type: object
+      required: [accountIds]
+      properties:
+        accountIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountId'
+
+    CreateAccountIdRequest:
+      type: object
+      required: [label, accountId]
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 50
+        accountId:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    UpdateAccountIdRequest:
+      type: object
+      required: [label, accountId]
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 50
+        accountId:
+          type: string
+          minLength: 1
+          maxLength: 100
+
+    DeleteAccountIdResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
     UpdateProfileRequest:
       type: object
       properties:
@@ -1812,6 +1964,8 @@ components:
           enum: [1xbet]
         operator:
           type: string
+          enum: [tmoney, moov_money]
+          description: T-Money/Mixx by Yas or Flooz/Moov Money
         oneXbetAccountId:
           type: string
           description: Player account ID for the selected bookmaker

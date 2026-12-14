@@ -408,6 +408,14 @@ router.put("/admin/payment-config", requireAuth, async (req: AuthRequest, res): 
   }
 
   const { tmoneyEnabled, moovMoneyEnabled, moovMoneyNumber, moovMoneyUssdCode, withdrawCity, withdrawStreet } = req.body;
+  const hasMoovPaymentDetails = Boolean(
+    (typeof moovMoneyNumber === "string" && moovMoneyNumber.trim())
+    || (typeof moovMoneyUssdCode === "string" && moovMoneyUssdCode.trim()),
+  );
+  if (moovMoneyEnabled === true && !hasMoovPaymentDetails) {
+    res.status(400).json({ error: "Ajoutez le numéro destinataire ou le code USSD Flooz / Moov Money avant de l’activer." });
+    return;
+  }
 
   let [existing] = await db.select().from(paymentConfigTable).limit(1);
 

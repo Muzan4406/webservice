@@ -5,6 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './accountId';
+export * from './accountIdListResponse';
 export * from './addFootballBroadcastDomainInput';
 export * from './adjustReferralPointsRequest';
 export * from './adminDepositListResponse';
@@ -39,16 +41,19 @@ export * from './confirmVipPurchaseRequest';
 export * from './coupon';
 export * from './couponListResponse';
 export * from './couponType';
+export * from './createAccountIdRequest';
 export * from './createCouponRequest';
 export * from './createCouponRequestType';
 export * from './createDepositRequest';
 export * from './createDepositRequestBookmaker';
 export * from './createDepositRequestCountry';
+export * from './createDepositRequestOperator';
 export * from './createDepositRequestType';
 export * from './createPointDepositRequest';
 export * from './createWithdrawalRequest';
 export * from './createWithdrawalRequestCountry';
 export * from './createWithdrawalRequestOperator';
+export * from './deleteAccountIdResponse';
 export * from './deposit';
 export * from './depositBookmaker';
 export * from './depositListResponse';
@@ -148,6 +153,7 @@ export * from './successResponse';
 export * from './transaction';
 export * from './transactionKind';
 export * from './transactionListResponse';
+export * from './updateAccountIdRequest';
 export * from './updateFootballConfig';
 export * from './updatePointDepositRequest';
 export * from './updateProfileRequest';

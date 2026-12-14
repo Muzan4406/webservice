@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, depositsTable, usersTable, referralPointsLedgerTable } from "@workspace/db";
+import { db, depositsTable, usersTable, referralPointsLedgerTable, paymentConfigTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { CreateDepositBody, GetDepositsQueryParams, RejectDepositBody, ValidateDepositParams, RejectDepositParams } from "@workspace/api-zod";
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
@@ -11,7 +11,7 @@ import {
   changeReferralBalance,
 } from "../lib/referralPoints";
 import { logger } from "../lib/logger";
-import { isValidDepositAmount } from "../lib/deposit-validation";
+import { isDepositNetworkConfigured, isValidDepositAmount } from "../lib/deposit-validation";
 
 const router: IRouter = Router();
 
@@ -62,6 +62,16 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
   }
   if (country !== undefined && country !== "Togo") {
     res.status(400).json({ error: "Les dépôts sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+  const [paymentConfig] = await db.select({
+    tmoneyEnabled: paymentConfigTable.tmoneyEnabled,
+    moovMoneyEnabled: paymentConfigTable.moovMoneyEnabled,
+    moovMoneyNumber: paymentConfigTable.moovMoneyNumber,
+    moovMoneyUssdCode: paymentConfigTable.moovMoneyUssdCode,
+  }).from(paymentConfigTable).limit(1);
+  if (!isDepositNetworkConfigured(operator, paymentConfig)) {
+    res.status(400).json({ error: "Ce réseau Mobile Money est désactivé ou incomplet dans la configuration." });
     return;
   }
   if (!screenshotUrl?.startsWith("/api/uploads/")) {

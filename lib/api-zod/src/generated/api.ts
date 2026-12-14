@@ -149,6 +149,88 @@ export const UpdateProfileResponse = zod.object({
 
 
 /**
+ * @summary Get the signed-in user's saved 1xBet account IDs
+ */
+export const GetAccountIdsResponse = zod.object({
+  "accountIds": zod.array(zod.object({
+  "id": zod.number(),
+  "label": zod.string(),
+  "accountId": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Save a 1xBet account ID
+ */
+export const createAccountIdBodyLabelMax = 50;
+
+export const createAccountIdBodyAccountIdMax = 100;
+
+
+
+export const CreateAccountIdBody = zod.object({
+  "label": zod.string().min(1).max(createAccountIdBodyLabelMax),
+  "accountId": zod.string().min(1).max(createAccountIdBodyAccountIdMax)
+})
+
+export const CreateAccountIdResponse = zod.object({
+  "id": zod.number(),
+  "label": zod.string(),
+  "accountId": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a saved 1xBet account ID
+ */
+
+
+
+export const UpdateAccountIdParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const updateAccountIdBodyLabelMax = 50;
+
+export const updateAccountIdBodyAccountIdMax = 100;
+
+
+
+export const UpdateAccountIdBody = zod.object({
+  "label": zod.string().min(1).max(updateAccountIdBodyLabelMax),
+  "accountId": zod.string().min(1).max(updateAccountIdBodyAccountIdMax)
+})
+
+export const UpdateAccountIdResponse = zod.object({
+  "id": zod.number(),
+  "label": zod.string(),
+  "accountId": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a saved 1xBet account ID
+ */
+
+
+
+export const DeleteAccountIdParams = zod.object({
+  "id": zod.coerce.number().min(1)
+})
+
+export const DeleteAccountIdResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
  * @summary Admin — delete all deposits and withdrawals (reset stats)
  */
 export const ResetCountersResponse = zod.object({
@@ -229,7 +311,7 @@ export const createDepositBodyAmountMax = 500000;
 export const CreateDepositBody = zod.object({
   "type": zod.enum(['national']),
   "bookmaker": zod.enum(['1xbet']),
-  "operator": zod.string(),
+  "operator": zod.enum(['tmoney', 'moov_money']).describe('T-Money\/Mixx by Yas or Flooz\/Moov Money'),
   "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "amount": zod.number().min(createDepositBodyAmountMin).max(createDepositBodyAmountMax),
   "referenceId": zod.string().optional(),

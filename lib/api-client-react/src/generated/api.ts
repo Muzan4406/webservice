@@ -19,6 +19,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountId,
+  AccountIdListResponse,
   AddFootballBroadcastDomainInput,
   AdjustReferralPointsRequest,
   AdminDepositListResponse,
@@ -45,10 +47,12 @@ import type {
   ConfirmVipPurchaseRequest,
   Coupon,
   CouponListResponse,
+  CreateAccountIdRequest,
   CreateCouponRequest,
   CreateDepositRequest,
   CreatePointDepositRequest,
   CreateWithdrawalRequest,
+  DeleteAccountIdResponse,
   Deposit,
   DepositListResponse,
   ErrorResponse,
@@ -95,6 +99,7 @@ import type {
   SaveFootballBroadcastInput,
   SuccessResponse,
   TransactionListResponse,
+  UpdateAccountIdRequest,
   UpdateFootballConfig,
   UpdatePointDepositRequest,
   UpdateProfileRequest,
@@ -559,6 +564,297 @@ export const useUpdateProfile = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateProfileMutationOptions(options));
+    }
+
+export const getGetAccountIdsUrl = () => {
+
+
+
+
+  return `/api/account-ids`
+}
+
+/**
+ * @summary Get the signed-in user's saved 1xBet account IDs
+ */
+export const getAccountIds = async ( options?: RequestInit): Promise<AccountIdListResponse> => {
+
+  return customFetch<AccountIdListResponse>(getGetAccountIdsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAccountIdsQueryKey = () => {
+    return [
+    `/api/account-ids`
+    ] as const;
+    }
+
+
+export const getGetAccountIdsQueryOptions = <TData = Awaited<ReturnType<typeof getAccountIds>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAccountIds>>, TError, TData>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAccountIdsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAccountIds>>> = ({ signal }) => getAccountIds({ signal });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAccountIds>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAccountIdsQueryResult = NonNullable<Awaited<ReturnType<typeof getAccountIds>>>
+export type GetAccountIdsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the signed-in user's saved 1xBet account IDs
+ */
+
+export function useGetAccountIds<TData = Awaited<ReturnType<typeof getAccountIds>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAccountIds>>, TError, TData>, }
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAccountIdsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAccountIdUrl = () => {
+
+
+
+
+  return `/api/account-ids`
+}
+
+/**
+ * @summary Save a 1xBet account ID
+ */
+export const createAccountId = async (createAccountIdRequest: CreateAccountIdRequest, options?: RequestInit): Promise<AccountId> => {
+
+  return customFetch<AccountId>(getCreateAccountIdUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(createAccountIdRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateAccountIdMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccountId>>, TError,{data: BodyType<CreateAccountIdRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof createAccountId>>, TError,{data: BodyType<CreateAccountIdRequest>}, TContext> => {
+
+const mutationKey = ['createAccountId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAccountId>>, {data: BodyType<CreateAccountIdRequest>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAccountId(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAccountIdMutationResult = NonNullable<Awaited<ReturnType<typeof createAccountId>>>
+    export type CreateAccountIdMutationBody = BodyType<CreateAccountIdRequest>
+    export type CreateAccountIdMutationError = ErrorType<void>
+
+    /**
+ * @summary Save a 1xBet account ID
+ */
+export const useCreateAccountId = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccountId>>, TError,{data: BodyType<CreateAccountIdRequest>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAccountId>>,
+        TError,
+        {data: BodyType<CreateAccountIdRequest>},
+        TContext
+      > => {
+      return useMutation(getCreateAccountIdMutationOptions(options));
+    }
+
+export const getUpdateAccountIdUrl = (id: number,) => {
+
+
+
+
+  return `/api/account-ids/${id}`
+}
+
+/**
+ * @summary Update a saved 1xBet account ID
+ */
+export const updateAccountId = async (id: number,
+    updateAccountIdRequest: UpdateAccountIdRequest, options?: RequestInit): Promise<AccountId> => {
+
+  return customFetch<AccountId>(getUpdateAccountIdUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(updateAccountIdRequest)
+  }
+);}
+
+
+
+
+
+export const getUpdateAccountIdMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAccountId>>, TError,{id: number;data: BodyType<UpdateAccountIdRequest>}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof updateAccountId>>, TError,{id: number;data: BodyType<UpdateAccountIdRequest>}, TContext> => {
+
+const mutationKey = ['updateAccountId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAccountId>>, {id: number;data: BodyType<UpdateAccountIdRequest>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAccountId(id,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAccountIdMutationResult = NonNullable<Awaited<ReturnType<typeof updateAccountId>>>
+    export type UpdateAccountIdMutationBody = BodyType<UpdateAccountIdRequest>
+    export type UpdateAccountIdMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a saved 1xBet account ID
+ */
+export const useUpdateAccountId = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAccountId>>, TError,{id: number;data: BodyType<UpdateAccountIdRequest>}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAccountId>>,
+        TError,
+        {id: number;data: BodyType<UpdateAccountIdRequest>},
+        TContext
+      > => {
+      return useMutation(getUpdateAccountIdMutationOptions(options));
+    }
+
+export const getDeleteAccountIdUrl = (id: number,) => {
+
+
+
+
+  return `/api/account-ids/${id}`
+}
+
+/**
+ * @summary Delete a saved 1xBet account ID
+ */
+export const deleteAccountId = async (id: number, options?: RequestInit): Promise<DeleteAccountIdResponse> => {
+
+  return customFetch<DeleteAccountIdResponse>(getDeleteAccountIdUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAccountIdMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccountId>>, TError,{id: number}, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAccountId>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteAccountId'];
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAccountId>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAccountId(id,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAccountIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAccountId>>>
+
+    export type DeleteAccountIdMutationError = ErrorType<void>
+
+    /**
+ * @summary Delete a saved 1xBet account ID
+ */
+export const useDeleteAccountId = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccountId>>, TError,{id: number}, TContext>, }
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAccountId>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteAccountIdMutationOptions(options));
     }
 
 export const getResetCountersUrl = () => {
@@ -5867,7 +6163,7 @@ export const updatePaymentConfig = async (paymentConfig: PaymentConfig, options?
 
 
 
-export const getUpdatePaymentConfigMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdatePaymentConfigMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaymentConfig>>, TError,{data: BodyType<PaymentConfig>}, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof updatePaymentConfig>>, TError,{data: BodyType<PaymentConfig>}, TContext> => {
 
@@ -5896,12 +6192,12 @@ const {mutation: mutationOptions} = options ?
 
     export type UpdatePaymentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof updatePaymentConfig>>>
     export type UpdatePaymentConfigMutationBody = BodyType<PaymentConfig>
-    export type UpdatePaymentConfigMutationError = ErrorType<unknown>
+    export type UpdatePaymentConfigMutationError = ErrorType<ErrorResponse>
 
     /**
  * @summary Admin - update payment config
  */
-export const useUpdatePaymentConfig = <TError = ErrorType<unknown>,
+export const useUpdatePaymentConfig = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePaymentConfig>>, TError,{data: BodyType<PaymentConfig>}, TContext>, }
  ): UseMutationResult<
         Awaited<ReturnType<typeof updatePaymentConfig>>,

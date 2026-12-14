@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useCreateDeposit } from '@workspace/api-client-react';
+import { useCreateDeposit, useGetAccountIds } from '@workspace/api-client-react';
 import type { CreateDepositRequest } from '@workspace/api-client-react';
 import { Link, useLocation } from 'wouter';
 import { BottomNav } from '@/components/BottomNav';
@@ -83,6 +83,7 @@ export default function DepositPage() {
   const [uploading, setUploading] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const createDeposit = useCreateDeposit();
+  const savedIdsQuery = useGetAccountIds();
 
   useEffect(() => {
     let alive = true;
@@ -105,19 +106,23 @@ export default function DepositPage() {
 
   const amountNumber = Number(amount);
   const amountValid = Number.isInteger(amountNumber) && amountNumber >= 500 && amountNumber <= 500000;
+  const moovNetworkReady = Boolean(
+    config?.moovMoneyEnabled
+    && (config.moovMoneyNumber?.trim() || config.moovMoneyUssdCode?.trim()),
+  );
   const enabledOperators = useMemo(() => {
     if (!config) return [] as Operator[];
     return [
       ...(config.tmoneyEnabled ? ['tmoney' as const] : []),
-      ...(config.moovMoneyEnabled ? ['moov_money' as const] : []),
+      ...(moovNetworkReady ? ['moov_money' as const] : []),
     ];
-  }, [config]);
+  }, [config, moovNetworkReady]);
   const dialCode = operator === 'tmoney'
     ? buildDialableUssdCode(TMONEY_USSD, amount)
     : config?.moovMoneyUssdCode
       ? buildDialableUssdCode(config.moovMoneyUssdCode, amount, config.moovMoneyNumber)
       : null;
-  const selectedNetwork = operator === 'tmoney' ? 'T-Money' : 'Moov Money';
+  const selectedNetwork = operator === 'tmoney' ? 'T-Money / Mixx by Yas' : 'Flooz / Moov Money';
   const bookmakerLabel = '1XBET';
   const formattedAmount = amount ? `${currency.format(amountNumber)} FCFA` : '— FCFA';
 
@@ -146,7 +151,7 @@ export default function DepositPage() {
 
   const openConfirmation = () => {
     if (!playerId.trim() || !amountValid) {
-      toast.error('Renseignez l’identifiant joueur et un montant entre 500 et 500 000 FCFA.');
+      toast.error('Complétez les informations du dépôt.');
       return;
     }
     if (configLoading) {
@@ -288,9 +293,19 @@ export default function DepositPage() {
               <Link href="/ids" className="mb-5 flex min-h-[54px] items-center gap-3 rounded-xl bg-[#edf2f8] px-4 text-sm font-bold text-[#1b315f]">
                 <ContactRoundIcon />
                 Mes IDs
-                <span className="ml-auto text-[12px] font-medium text-[#8792a3]">Indisponible pour le moment</span>
+                <span className="ml-auto text-[12px] font-medium text-[#8792a3]">{savedIdsQuery.data?.accountIds.length ?? 0} enregistré(s)</span>
                 <ArrowRight size={18} />
               </Link>
+              {savedIdsQuery.data?.accountIds && savedIdsQuery.data.accountIds.length > 0 && (
+                <div className="mb-5 flex flex-wrap gap-2" aria-label="Choisir un ID enregistré">
+                  {savedIdsQuery.data.accountIds.map((saved) => (
+                    <button key={saved.id} type="button" onClick={() => setPlayerId(saved.accountId)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${playerId === saved.accountId ? 'border-[#1b315f] bg-[#f1f5fb] text-[#1b315f]' : 'border-[#e5e9ee] bg-white text-[#65758b]'}`}>
+                      <span className="block">{saved.label}</span><span className="mt-0.5 block font-mono font-medium">{saved.accountId}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="player-id" className="text-sm font-bold text-[#344866]">Identifiant joueur</Label>
                 <Input id="player-id" value={playerId} onChange={(event) => setPlayerId(event.target.value)}
@@ -320,7 +335,7 @@ export default function DepositPage() {
                         className={`flex min-h-[54px] items-center justify-center gap-2 rounded-xl border-2 text-sm font-bold ${
                           operator === op ? 'border-[#1b315f] bg-[#f1f5fb] text-[#1b315f]' : 'border-[#edf0f3] text-[#738094]'
                         }`}>
-                        <Smartphone size={17} />{op === 'tmoney' ? 'T-Money' : 'Moov'}
+                      <Smartphone size={17} />{op === 'tmoney' ? 'T-Money / Mixx by Yas' : 'Flooz / Moov Money'}
                         {operator === op && <Check size={15} className="text-[#268a70]" />}
                       </button>
                     ))}
@@ -336,16 +351,16 @@ export default function DepositPage() {
                     className="h-[58px] rounded-xl border-[#e5e9ee] bg-white pl-11 pr-16 text-[17px] font-bold text-[#203252] placeholder:text-[#a4adba] focus-visible:ring-[#1b315f]" />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7c8797]">FCFA</span>
                 </div>
-                <p className="text-xs text-[#8993a0]">Minimum : 500 FCFA · Maximum : 500 000 FCFA</p>
-                {!!amount && !amountValid && <p className="text-xs font-semibold text-[#b35d43]">Saisissez un montant entier entre 500 et 500 000 FCFA.</p>}
+                {!!amount && !amountValid && <p className="text-xs font-semibold text-[#b35d43]">Montant invalide.</p>}
               </div>
               {operator === 'moov_money' && config?.moovMoneyNumber && (
                 <div className="mt-4 rounded-xl border border-[#e7ebf0] bg-[#f7f9fb] p-4">
-                  <p className="text-xs font-semibold text-[#8490a0]">Numéro Moov Money destinataire</p>
+                  <p className="text-xs font-semibold text-[#8490a0]">Numéro Flooz / Moov Money configuré</p>
                   <p className="mt-1 font-mono text-base font-bold text-[#1b315f]">{config.moovMoneyNumber}</p>
                 </div>
               )}
               {configError && <p className="mt-4 rounded-xl bg-[#fff7e9] p-3 text-sm leading-5 text-[#946b24]">La configuration publique n’a pas répondu. Aucun paiement ne peut être lancé pour le moment. Réessayez plus tard ou contactez le support.</p>}
+              {config?.moovMoneyEnabled && !moovNetworkReady && <p className="mt-4 rounded-xl bg-[#fff7e9] p-3 text-sm leading-5 text-[#946b24]">Flooz / Moov Money sera disponible une fois son numéro destinataire ou son code USSD configuré.</p>}
             </section>
           )}
 
@@ -382,9 +397,9 @@ export default function DepositPage() {
                   {operator === 'tmoney'
                     ? 'Ouvrez le composeur avec le code T-Money prérempli. Saisissez votre code secret uniquement dans le composeur.'
                     : config?.moovMoneyUssdCode
-                      ? 'Ouvrez le composeur avec le code USSD Moov configuré.'
+                      ? 'Ouvrez le composeur avec le code USSD Flooz / Moov Money configuré.'
                       : config?.moovMoneyNumber
-                        ? 'Effectuez le transfert vers le numéro Moov affiché, puis joignez la capture du reçu.'
+                        ? 'Effectuez le transfert vers le numéro configuré affiché, puis joignez la capture du reçu.'
                         : 'Aucun numéro ou code Moov n’est configuré. Contactez le support avant d’effectuer un paiement.'}
                 </p>
                 {operator === 'tmoney' && (
@@ -477,7 +492,7 @@ export default function DepositPage() {
               <SummaryRow label="Bookmaker" value={bookmakerLabel} />
               <SummaryRow label="Identifiant joueur" value={playerId.trim()} />
               <SummaryRow label="Réseau" value={selectedNetwork} />
-              {operator === 'moov_money' && config?.moovMoneyNumber && <SummaryRow label="Téléphone destinataire" value={config.moovMoneyNumber} />}
+                {operator === 'moov_money' && config?.moovMoneyNumber && <SummaryRow label="Numéro configuré" value={config.moovMoneyNumber} />}
             </div>
             <button type="button" onClick={confirmPayment} className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1b315f] text-sm font-extrabold text-white">
               <Check size={18} /> Confirmer et afficher le paiement

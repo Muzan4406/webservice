@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CreateDepositBody } from "@workspace/api-zod";
-import { isValidDepositAmount } from "./deposit-validation";
+import { isDepositNetworkConfigured, isValidDepositAmount } from "./deposit-validation";
 
 const validDeposit = {
   type: "national",
@@ -31,4 +31,19 @@ test("only accepts supported bookmakers and the configured amount range", () => 
   assert.equal(isValidDepositAmount(500000), true);
   assert.equal(isValidDepositAmount(499), false);
   assert.equal(isValidDepositAmount(500.5), false);
+});
+
+test("accepts only T-Money and Flooz/Moov deposit networks", () => {
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, operator: "tmoney" }).success, true);
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, operator: "moov_money" }).success, true);
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, operator: "other" }).success, false);
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, operator: "mixx_by_yas" }).success, false);
+});
+
+test("only enables Moov/Flooz after its mobile-money details are configured", () => {
+  assert.equal(isDepositNetworkConfigured("tmoney", null), true);
+  assert.equal(isDepositNetworkConfigured("moov_money", null), false);
+  assert.equal(isDepositNetworkConfigured("moov_money", { moovMoneyEnabled: true }), false);
+  assert.equal(isDepositNetworkConfigured("moov_money", { moovMoneyEnabled: true, moovMoneyNumber: "90 00 00 00" }), true);
+  assert.equal(isDepositNetworkConfigured("moov_money", { moovMoneyEnabled: true, moovMoneyUssdCode: "*145*1*AMOUNT#" }), true);
 });

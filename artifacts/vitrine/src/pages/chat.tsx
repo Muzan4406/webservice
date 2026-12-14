@@ -1,11 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Send, Mic, MicOff, ImagePlus, Play, Pause, Loader2, Trash2, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Send, Mic, MicOff, ImagePlus, Play, Pause, Loader2, Trash2, CheckCircle, MessageCircle } from 'lucide-react';
 import { Link } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/lib/toast';
-
-const BASE_URL = import.meta.env.BASE_URL;
 
 interface ChatMessage {
   id: number;
@@ -299,37 +297,30 @@ export default function ChatPage() {
   const handleCancelVoice = () => { setVoicePreview(null); };
 
   return (
-    <div className="flex flex-col h-screen bg-[#F4F6FB]">
+    <div className="flex h-[100dvh] min-h-[100dvh] flex-col bg-[#f3f4f6] text-[#202633]">
       {/* Header */}
-      <div className="bg-gradient-to-br from-[#1a2a5e] to-[#0f1a3e] px-4 pt-10 pb-4 shrink-0 shadow-lg">
-        <div className="flex items-center gap-3">
-          <Link href="/">
-            <button className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors active:scale-95">
-              <ArrowLeft className="w-5 h-5 text-white" />
-            </button>
+      <header className="z-20 shrink-0 border-b border-[#e4e7eb] bg-white px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] shadow-[0_2px_8px_rgba(26,39,61,.06)]">
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <Link href="/" aria-label="Retour à l’accueil" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#202a3b] transition-colors hover:bg-[#f1f3f5]">
+            <ArrowLeft className="h-6 w-6" />
           </Link>
-          <div className="w-10 h-10 rounded-full bg-white/15 border border-white/25 overflow-hidden flex items-center justify-center shrink-0">
-            <img src={`${BASE_URL}logo.png`} alt="logo" className="w-full h-full object-cover" />
-          </div>
-          <div>
-            <p className="text-white font-bold text-base leading-tight">Support Muzan Service</p>
-            <p className="text-white/50 text-xs font-medium">En ligne</p>
+          <div className="min-w-0">
+            <p className="text-[18px] font-extrabold leading-tight tracking-[-.025em] text-[#202633]">Support AWALKO</p>
+            <p className="mt-1 text-[13px] font-medium text-[#57977a]">Disponible</p>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Messages list */}
       <div
-        className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-repeat"
-        style={{ backgroundImage: `url(${BASE_URL}chat-background.jpg)`, backgroundSize: '320px auto', backgroundColor: '#f0f0f0' }}
+        className="relative flex-1 overflow-y-auto px-4 py-5"
       >
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center py-16 text-gray-400 space-y-2">
-            <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-2">
-              <span className="text-3xl">💬</span>
+          <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
+            <div className="mb-5 flex h-[86px] w-[86px] items-center justify-center rounded-full bg-[#e9edf5] text-[#203765]">
+              <MessageCircle size={42} strokeWidth={1.9} />
             </div>
-            <p className="font-semibold text-gray-500">Démarrez la conversation</p>
-            <p className="text-sm leading-relaxed">Notre équipe vous répondra dans les plus brefs délais.</p>
+            <p className="text-[20px] font-extrabold tracking-[-.025em] text-[#303743]">Support AWALKO</p>
           </div>
         )}
         {messages.map((msg) => <MessageBubble key={msg.id} msg={msg} onDelete={handleDeleteMessage} />)}
@@ -337,17 +328,18 @@ export default function ChatPage() {
       </div>
 
       {/* Input bar */}
-      <div className="shrink-0 bg-white border-t border-gray-100 px-3 py-3 space-y-2">
+      <div className="shrink-0 border-t border-[#e3e6ea] bg-[#f8f8f9] px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-3">
+        <div className="mx-auto max-w-3xl">
         <AnimatePresence mode="wait">
           {/* ── Recording in progress ── */}
           {recording && (
             <motion.div key="rec" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
-              className="flex items-center gap-3 bg-red-50 rounded-2xl px-4 py-3">
-              <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-              <p className="flex-1 text-red-600 font-semibold text-sm">Enregistrement… {recordingSeconds}s</p>
-              <button onClick={stopRecording}
-                className="p-2 rounded-full bg-red-500 hover:bg-red-600 transition-colors active:scale-95">
-                <MicOff className="w-4 h-4 text-white" />
+              className="flex items-center gap-3 rounded-2xl bg-[#f8e9e8] px-4 py-3">
+              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-[#bc554e]" />
+              <p className="flex-1 text-sm font-semibold text-[#a5433c]">Enregistrement… {recordingSeconds}s</p>
+              <button aria-label="Terminer l’enregistrement" onClick={stopRecording}
+                className="rounded-full bg-[#a5433c] p-2 transition-colors hover:bg-[#8f3933] active:scale-95">
+                <MicOff className="h-4 w-4 text-white" />
               </button>
             </motion.div>
           )}
@@ -368,11 +360,7 @@ export default function ChatPage() {
             <motion.div key="input" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
               className="flex items-end gap-2">
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImagePick} />
-              <button onClick={() => fileInputRef.current?.click()} disabled={sending}
-                className="p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors shrink-0 disabled:opacity-40 active:scale-95">
-                <ImagePlus className="w-5 h-5 text-gray-500" />
-              </button>
-              <div className="flex-1 bg-gray-100 rounded-2xl px-4 py-2.5 flex items-end gap-2">
+              <div className="flex min-h-[58px] min-w-0 flex-1 items-end gap-2 rounded-full border border-[#e4e6e9] bg-white px-4 py-2.5 shadow-[0_1px_3px_rgba(31,43,60,.04)]">
                 <textarea
                   ref={textareaRef}
                   value={text}
@@ -382,25 +370,31 @@ export default function ChatPage() {
                     e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
                   }}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendText(); } }}
-                  placeholder="Message…"
+                  placeholder="Message ou URL"
                   rows={1}
-                  className="flex-1 bg-transparent text-sm text-gray-800 placeholder:text-gray-400 resize-none outline-none leading-relaxed max-h-[120px] overflow-y-auto"
+                  aria-label="Message ou URL"
+                  className="max-h-[120px] min-h-[30px] flex-1 resize-none overflow-y-auto bg-transparent text-[16px] leading-relaxed text-[#303743] outline-none placeholder:text-[#a5a9af]"
                 />
+                <button type="button" aria-label="Ajouter une image" onClick={() => fileInputRef.current?.click()} disabled={sending}
+                  className="mb-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#89919b] transition-colors hover:bg-[#f2f4f6] disabled:opacity-40">
+                  <ImagePlus className="h-6 w-6" />
+                </button>
               </div>
               {text.trim() ? (
-                <button onClick={handleSendText} disabled={sending}
-                  className="p-2.5 rounded-full bg-[#1a2a5e] hover:bg-[#243a7a] transition-colors shrink-0 disabled:opacity-40 active:scale-95">
-                  {sending ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Send className="w-5 h-5 text-white" />}
+                <button aria-label="Envoyer le message" onClick={handleSendText} disabled={sending}
+                  className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-[#1b315f] text-white shadow-[0_4px_12px_rgba(27,49,95,.2)] transition-colors hover:bg-[#284477] disabled:opacity-40 active:scale-95">
+                  {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                 </button>
               ) : (
-                <button onClick={startRecording} disabled={sending}
-                  className="p-2.5 rounded-full bg-[#1a2a5e] hover:bg-[#243a7a] transition-colors shrink-0 disabled:opacity-40 active:scale-95">
-                  <Mic className="w-5 h-5 text-white" />
+                <button aria-label="Enregistrer un message vocal" onClick={startRecording} disabled={sending}
+                  className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-[#1b315f] text-white shadow-[0_4px_12px_rgba(27,49,95,.2)] transition-colors hover:bg-[#284477] disabled:opacity-40 active:scale-95">
+                  <Mic className="h-6 w-6" />
                 </button>
               )}
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </div>
   );
