@@ -15,7 +15,7 @@ export const paymentConfigTable = pgTable("payment_config", {
   legacyWebhookSecret: text("sendavapay_webhook_secret"),
   // Adresse du point de retrait 1xBet (affiché sur la page retrait)
   withdrawCity: text("withdraw_city").default("Tsevie"),
-  withdrawStreet: text("withdraw_street").default("Kpali24"),
+  withdrawStreet: text("withdraw_street").default("Muzan service"),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

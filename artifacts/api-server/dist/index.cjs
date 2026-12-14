@@ -61249,6 +61249,7 @@ var GetWithdrawalsResponse = objectType({
     "id": numberType(),
     "userId": numberType(),
     "username": stringType().optional(),
+    "playerId": stringType().nullish().describe("Player's 1xBet account ID"),
     "amount": numberType(),
     "phone": stringType(),
     "country": stringType(),
@@ -61261,17 +61262,20 @@ var GetWithdrawalsResponse = objectType({
   "page": numberType(),
   "limit": numberType()
 });
+var createWithdrawalBodyPhoneMin = 8;
 var CreateWithdrawalBody = objectType({
-  "amount": numberType(),
-  "phone": stringType(),
+  "amount": numberType().min(1),
+  "phone": stringType().min(createWithdrawalBodyPhoneMin),
   "country": enumType(["Togo"]),
-  "operator": stringType(),
-  "code": stringType().describe("Withdrawal code obtained by the user from 1xBet")
+  "operator": enumType(["moov_money", "mixx_by_yas"]),
+  "code": stringType().min(1).describe("Withdrawal code obtained by the user from 1xBet"),
+  "playerId": stringType().min(1).describe("Player's 1xBet account ID")
 });
 var CreateWithdrawalResponse = objectType({
   "id": numberType(),
   "userId": numberType(),
   "username": stringType().optional(),
+  "playerId": stringType().nullish().describe("Player's 1xBet account ID"),
   "amount": numberType(),
   "phone": stringType(),
   "country": stringType(),
@@ -61294,6 +61298,7 @@ var ProcessWithdrawalResponse = objectType({
   "id": numberType(),
   "userId": numberType(),
   "username": stringType().optional(),
+  "playerId": stringType().nullish().describe("Player's 1xBet account ID"),
   "amount": numberType(),
   "phone": stringType(),
   "country": stringType(),
@@ -61312,6 +61317,7 @@ var RejectWithdrawalResponse = objectType({
   "id": numberType(),
   "userId": numberType(),
   "username": stringType().optional(),
+  "playerId": stringType().nullish().describe("Player's 1xBet account ID"),
   "amount": numberType(),
   "phone": stringType(),
   "country": stringType(),
@@ -62449,6 +62455,7 @@ var GetAdminWithdrawalsResponse = objectType({
     "id": numberType(),
     "userId": numberType(),
     "username": stringType().optional(),
+    "playerId": stringType().nullish().describe("Player's 1xBet account ID"),
     "amount": numberType(),
     "phone": stringType(),
     "country": stringType(),
@@ -81138,6 +81145,7 @@ var insertDepositSchema = createInsertSchema(depositsTable).omit({
 var withdrawalsTable = pgTable("withdrawals", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
+  playerId: text("player_id"),
   amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
   phone: text("phone").notNull(),
   country: text("country").notNull(),
@@ -81248,7 +81256,7 @@ var paymentConfigTable = pgTable("payment_config", {
   legacyWebhookSecret: text("sendavapay_webhook_secret"),
   // Adresse du point de retrait 1xBet (affiché sur la page retrait)
   withdrawCity: text("withdraw_city").default("Tsevie"),
-  withdrawStreet: text("withdraw_street").default("Kpali24"),
+  withdrawStreet: text("withdraw_street").default("Muzan service"),
   updatedAt: timestamp("updated_at").notNull().defaultNow()
 });
 var insertPaymentConfigSchema = createInsertSchema(paymentConfigTable).omit({
@@ -83572,6 +83580,7 @@ var tg = {
       `\u{1F4E4} <b>Nouvelle demande de retrait</b>
 \u{1F464} ${opts.username} (${opts.userId})
 \u{1F4B5} ${fmt(opts.amount)} FCFA
+\u{1F3AE} Compte 1XBET : <code>${opts.playerId}</code>
 \u{1F4F1} ${opts.operator} \u2022 <code>${opts.phone}</code>${flag ? ` \u2022 ${flag}` : ""}`
     );
   },
@@ -84342,6 +84351,18 @@ var deposits_default = router4;
 
 // src/routes/withdrawals.ts
 var import_express5 = __toESM(require_express2(), 1);
+
+// src/lib/withdrawal-validation.ts
+function isValidWithdrawalAmount(amount) {
+  return Number.isInteger(amount) && amount > 0;
+}
+function normalizeTogoPhone(phone) {
+  const digits = phone.replace(/\D/g, "");
+  const localNumber = digits.startsWith("228") && digits.length === 11 ? digits.slice(3) : digits;
+  return /^\d{8}$/.test(localNumber) ? localNumber : null;
+}
+
+// src/routes/withdrawals.ts
 var router5 = (0, import_express5.Router)();
 router5.get("/withdrawals", requireAuth, async (req, res) => {
   const params = GetWithdrawalsQueryParams.safeParse(req.query);
@@ -84367,15 +84388,25 @@ router5.post("/withdrawals", requireAuth, async (req, res) => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
-  const { amount, phone, country, operator, code } = parsed.data;
+  const { amount, phone, country, operator, code, playerId } = parsed.data;
   if (country !== "Togo") {
     res.status(400).json({ error: "Les retraits sont actuellement disponibles uniquement au Togo." });
     return;
   }
+  if (!isValidWithdrawalAmount(amount)) {
+    res.status(400).json({ error: "Le montant doit \xEAtre un nombre entier sup\xE9rieur \xE0 0." });
+    return;
+  }
+  const normalizedPhone = normalizeTogoPhone(phone);
+  if (!normalizedPhone) {
+    res.status(400).json({ error: "Saisissez un num\xE9ro togolais valide \xE0 8 chiffres." });
+    return;
+  }
   const [withdrawal] = await db.insert(withdrawalsTable).values({
     userId: req.userId,
+    playerId: playerId.trim(),
     amount: String(amount),
-    phone,
+    phone: normalizedPhone,
     country,
     operator,
     code,
@@ -84388,6 +84419,7 @@ router5.post("/withdrawals", requireAuth, async (req, res) => {
     amount: parseFloat(withdrawal.amount),
     operator: withdrawal.operator,
     phone: withdrawal.phone,
+    playerId: withdrawal.playerId ?? "",
     country: withdrawal.country
   });
   notifyAdmins({
@@ -85717,10 +85749,10 @@ router12.get("/config/withdrawal-location", async (_req, res) => {
     const [config2] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
       city: config2?.withdrawCity ?? "Tsevie",
-      street: config2?.withdrawStreet ?? "Kpali24"
+      street: config2?.withdrawStreet ?? "Muzan service"
     });
   } catch {
-    res.json({ city: "Tsevie", street: "Kpali24" });
+    res.json({ city: "Tsevie", street: "Muzan service" });
   }
 });
 router12.get("/admin/payment-config", requireAuth, async (req, res) => {
@@ -85738,7 +85770,7 @@ router12.get("/admin/payment-config", requireAuth, async (req, res) => {
     moovMoneyNumber: config2.moovMoneyNumber ?? null,
     moovMoneyUssdCode: config2.moovMoneyUssdCode ?? null,
     withdrawCity: config2.withdrawCity ?? "Tsevie",
-    withdrawStreet: config2.withdrawStreet ?? "Kpali24"
+    withdrawStreet: config2.withdrawStreet ?? "Muzan service"
   });
 });
 router12.put("/admin/payment-config", requireAuth, async (req, res) => {
@@ -85769,7 +85801,7 @@ router12.put("/admin/payment-config", requireAuth, async (req, res) => {
     moovMoneyNumber: existing.moovMoneyNumber ?? null,
     moovMoneyUssdCode: existing.moovMoneyUssdCode ?? null,
     withdrawCity: existing.withdrawCity ?? "Tsevie",
-    withdrawStreet: existing.withdrawStreet ?? "Kpali24"
+    withdrawStreet: existing.withdrawStreet ?? "Muzan service"
   });
 });
 router12.put("/admin/app-settings", requireAuth, async (req, res) => {

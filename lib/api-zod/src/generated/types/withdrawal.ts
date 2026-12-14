@@ -10,6 +10,11 @@ export interface Withdrawal {
   id: number;
   userId: number;
   username?: string;
+  /**
+     * Player's 1xBet account ID
+     * @nullable
+     */
+  playerId?: string | null;
   amount: number;
   phone: string;
   country: string;

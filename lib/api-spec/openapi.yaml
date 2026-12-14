@@ -1869,6 +1869,10 @@ components:
           type: integer
         username:
           type: string
+        playerId:
+          type: string
+          nullable: true
+          description: Player's 1xBet account ID
         amount:
           type: number
         phone:
@@ -1890,20 +1894,28 @@ components:
 
     CreateWithdrawalRequest:
       type: object
-      required: [amount, phone, country, operator, code]
+      required: [amount, phone, country, operator, code, playerId]
       properties:
         amount:
-          type: number
+          type: integer
+          minimum: 1
         phone:
           type: string
+          minLength: 8
         country:
           type: string
           enum: [Togo]
         operator:
           type: string
+          enum: [moov_money, mixx_by_yas]
         code:
           type: string
+          minLength: 1
           description: Withdrawal code obtained by the user from 1xBet
+        playerId:
+          type: string
+          minLength: 1
+          description: Player's 1xBet account ID
 
     WithdrawalListResponse:
       type: object

@@ -5,6 +5,7 @@ import { z } from "zod/v4";
 export const withdrawalsTable = pgTable("withdrawals", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
+  playerId: text("player_id"),
   amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
   phone: text("phone").notNull(),
   country: text("country").notNull(),

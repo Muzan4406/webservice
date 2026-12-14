@@ -242,6 +242,11 @@ export interface Withdrawal {
   id: number;
   userId: number;
   username?: string;
+  /**
+     * Player's 1xBet account ID
+     * @nullable
+     */
+  playerId?: string | null;
   amount: number;
   phone: string;
   country: string;
@@ -262,13 +267,31 @@ export const CreateWithdrawalRequestCountry = {
   Togo: 'Togo',
 } as const;
 
+export type CreateWithdrawalRequestOperator = typeof CreateWithdrawalRequestOperator[keyof typeof CreateWithdrawalRequestOperator];
+
+
+export const CreateWithdrawalRequestOperator = {
+  moov_money: 'moov_money',
+  mixx_by_yas: 'mixx_by_yas',
+} as const;
+
 export interface CreateWithdrawalRequest {
+  /** @minimum 1 */
   amount: number;
+  /** @minLength 8 */
   phone: string;
   country: CreateWithdrawalRequestCountry;
-  operator: string;
-  /** Withdrawal code obtained by the user from 1xBet */
+  operator: CreateWithdrawalRequestOperator;
+  /**
+     * Withdrawal code obtained by the user from 1xBet
+     * @minLength 1
+     */
   code: string;
+  /**
+     * Player's 1xBet account ID
+     * @minLength 1
+     */
+  playerId: string;
 }
 
 export interface WithdrawalListResponse {

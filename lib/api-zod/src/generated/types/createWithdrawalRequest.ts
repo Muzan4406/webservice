@@ -5,12 +5,23 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CreateWithdrawalRequestCountry } from './createWithdrawalRequestCountry';
+import type { CreateWithdrawalRequestOperator } from './createWithdrawalRequestOperator';
 
 export interface CreateWithdrawalRequest {
+  /** @minimum 1 */
   amount: number;
+  /** @minLength 8 */
   phone: string;
   country: CreateWithdrawalRequestCountry;
-  operator: string;
-  /** Withdrawal code obtained by the user from 1xBet */
+  operator: CreateWithdrawalRequestOperator;
+  /**
+     * Withdrawal code obtained by the user from 1xBet
+     * @minLength 1
+     */
   code: string;
+  /**
+     * Player's 1xBet account ID
+     * @minLength 1
+     */
+  playerId: string;
 }

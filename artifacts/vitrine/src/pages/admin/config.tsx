@@ -27,7 +27,7 @@ export default function AdminConfigPage() {
   const [form, setForm] = useState({
     tmoneyEnabled: true, moovMoneyEnabled: true,
     moovMoneyNumber: '', moovMoneyUssdCode: '',
-    withdrawCity: 'Tsevie', withdrawStreet: 'Kpali24',
+    withdrawCity: 'Tsevie', withdrawStreet: 'Muzan service',
   });
   const [appForm, setAppForm] = useState({
     maintenanceMode: false, maintenanceMessage: '',
@@ -45,7 +45,7 @@ export default function AdminConfigPage() {
         moovMoneyNumber: config.moovMoneyNumber || '',
         moovMoneyUssdCode: config.moovMoneyUssdCode || '',
         withdrawCity: (config as any).withdrawCity || 'Tsevie',
-        withdrawStreet: (config as any).withdrawStreet || 'Kpali24',
+        withdrawStreet: (config as any).withdrawStreet || 'Muzan service',
       });
     }
   }, [config]);
@@ -176,7 +176,7 @@ export default function AdminConfigPage() {
               { key: 'moovMoneyNumber', label: 'Numéro Moov Money', ph: '9X XX XX XX' },
               { key: 'moovMoneyUssdCode', label: 'Code USSD Moov Money', ph: '*144#' },
               { key: 'withdrawCity', label: '🏙️ Ville du point de retrait', ph: 'Tsevie' },
-              { key: 'withdrawStreet', label: '📍 Rue / Adresse du point de retrait', ph: 'Kpali24' },
+              { key: 'withdrawStreet', label: '📍 Rue / Adresse du point de retrait', ph: 'Muzan service' },
             ].map(({ key, label, ph }) => (
               <div key={key} className="space-y-1.5">
                 <Label>{label}</Label>

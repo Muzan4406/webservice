@@ -101,10 +101,11 @@ export default function AdminWithdrawalsPage() {
                   <div className="p-4 space-y-2">
                     {[
                       ['Utilisateur', item.username],
+                      item.playerId && ['Compte 1XBET', item.playerId],
                       ['Téléphone', item.phone],
-                      ['Opérateur', item.operator?.toUpperCase()],
+                      ['Moyen de réception', item.operator === 'mixx_by_yas' ? 'Mixx by Yas' : item.operator === 'moov_money' ? 'Moov Money' : item.operator?.toUpperCase()],
                       ['Pays', item.country],
-                      item.code && ['Code', item.code],
+                      item.code && ['Code de retrait', item.code],
                     ].filter(Boolean).map(([k, v]: any) => v && (
                       <div key={k} className="flex justify-between text-sm">
                         <span className="text-muted-foreground">{k}</span>

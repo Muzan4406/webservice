@@ -341,6 +341,7 @@ export const GetWithdrawalsResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "username": zod.string().optional(),
+  "playerId": zod.string().nullish().describe('Player\'s 1xBet account ID'),
   "amount": zod.number(),
   "phone": zod.string(),
   "country": zod.string(),
@@ -358,18 +359,27 @@ export const GetWithdrawalsResponse = zod.object({
 /**
  * @summary Submit a withdrawal request
  */
+
+export const createWithdrawalBodyPhoneMin = 8;
+
+
+
+
+
 export const CreateWithdrawalBody = zod.object({
-  "amount": zod.number(),
-  "phone": zod.string(),
+  "amount": zod.number().min(1),
+  "phone": zod.string().min(createWithdrawalBodyPhoneMin),
   "country": zod.enum(['Togo']),
-  "operator": zod.string(),
-  "code": zod.string().describe('Withdrawal code obtained by the user from 1xBet')
+  "operator": zod.enum(['moov_money', 'mixx_by_yas']),
+  "code": zod.string().min(1).describe('Withdrawal code obtained by the user from 1xBet'),
+  "playerId": zod.string().min(1).describe('Player\'s 1xBet account ID')
 })
 
 export const CreateWithdrawalResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "username": zod.string().optional(),
+  "playerId": zod.string().nullish().describe('Player\'s 1xBet account ID'),
   "amount": zod.number(),
   "phone": zod.string(),
   "country": zod.string(),
@@ -404,6 +414,7 @@ export const ProcessWithdrawalResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "username": zod.string().optional(),
+  "playerId": zod.string().nullish().describe('Player\'s 1xBet account ID'),
   "amount": zod.number(),
   "phone": zod.string(),
   "country": zod.string(),
@@ -429,6 +440,7 @@ export const RejectWithdrawalResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "username": zod.string().optional(),
+  "playerId": zod.string().nullish().describe('Player\'s 1xBet account ID'),
   "amount": zod.number(),
   "phone": zod.string(),
   "country": zod.string(),
@@ -1981,6 +1993,7 @@ export const GetAdminWithdrawalsResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "username": zod.string().optional(),
+  "playerId": zod.string().nullish().describe('Player\'s 1xBet account ID'),
   "amount": zod.number(),
   "phone": zod.string(),
   "country": zod.string(),

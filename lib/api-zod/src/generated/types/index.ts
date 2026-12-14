@@ -48,6 +48,7 @@ export * from './createDepositRequestType';
 export * from './createPointDepositRequest';
 export * from './createWithdrawalRequest';
 export * from './createWithdrawalRequestCountry';
+export * from './createWithdrawalRequestOperator';
 export * from './deposit';
 export * from './depositBookmaker';
 export * from './depositListResponse';

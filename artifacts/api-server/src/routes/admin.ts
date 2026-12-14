@@ -368,10 +368,10 @@ router.get("/config/withdrawal-location", async (_req, res): Promise<void> => {
     const [config] = await db.select().from(paymentConfigTable).limit(1);
     res.json({
       city: config?.withdrawCity ?? "Tsevie",
-      street: config?.withdrawStreet ?? "Kpali24",
+      street: config?.withdrawStreet ?? "Muzan service",
     });
   } catch {
-    res.json({ city: "Tsevie", street: "Kpali24" });
+    res.json({ city: "Tsevie", street: "Muzan service" });
   }
 });
 
@@ -397,7 +397,7 @@ router.get("/admin/payment-config", requireAuth, async (req: AuthRequest, res): 
     moovMoneyNumber: config.moovMoneyNumber ?? null,
     moovMoneyUssdCode: config.moovMoneyUssdCode ?? null,
     withdrawCity: config.withdrawCity ?? "Tsevie",
-    withdrawStreet: config.withdrawStreet ?? "Kpali24",
+    withdrawStreet: config.withdrawStreet ?? "Muzan service",
   });
 });
 
@@ -443,7 +443,7 @@ router.put("/admin/payment-config", requireAuth, async (req: AuthRequest, res): 
     moovMoneyNumber: existing.moovMoneyNumber ?? null,
     moovMoneyUssdCode: existing.moovMoneyUssdCode ?? null,
     withdrawCity: existing.withdrawCity ?? "Tsevie",
-    withdrawStreet: existing.withdrawStreet ?? "Kpali24",
+    withdrawStreet: existing.withdrawStreet ?? "Muzan service",
   });
 });
 

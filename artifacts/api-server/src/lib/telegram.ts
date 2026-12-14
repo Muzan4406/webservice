@@ -110,6 +110,7 @@ export const tg = {
     amount: number;
     operator: string;
     phone: string;
+    playerId: string;
     country?: string | null;
   }) {
     const flag = countryFlag(opts.country);
@@ -117,6 +118,7 @@ export const tg = {
       `📤 <b>Nouvelle demande de retrait</b>\n` +
       `👤 ${opts.username} (${opts.userId})\n` +
       `💵 ${fmt(opts.amount)} FCFA\n` +
+      `🎮 Compte 1XBET : <code>${opts.playerId}</code>\n` +
       `📱 ${opts.operator} • <code>${opts.phone}</code>${flag ? ` • ${flag}` : ""}`
     );
   },

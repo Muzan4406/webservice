@@ -18,6 +18,7 @@ import CouponsPage from '@/pages/coupons';
 import DepositPage from '@/pages/deposit';
 import IdsPage from '@/pages/ids';
 import WithdrawalPage from '@/pages/withdrawal';
+import WithdrawalGuidePage from '@/pages/withdrawal-guide';
 import ReferralPage from '@/pages/referral';
 import TransactionsPage from '@/pages/transactions';
 import NotificationsPage from '@/pages/notifications';
@@ -77,6 +78,9 @@ function Router() {
       </Route>
       <Route path="/withdrawal">
         <ProtectedRoute><WithdrawalPage /></ProtectedRoute>
+      </Route>
+      <Route path="/withdrawal-guide">
+        <ProtectedRoute><WithdrawalGuidePage /></ProtectedRoute>
       </Route>
       <Route path="/referral">
         <ProtectedRoute><ReferralPage /></ProtectedRoute>

@@ -5,6 +5,7 @@ import { CreateWithdrawalBody, GetWithdrawalsQueryParams } from "@workspace/api-
 import { requireAuth, type AuthRequest } from "../middlewares/auth";
 import { tg } from "../lib/telegram";
 import { sendPushNotification, notifyAdmins } from "../lib/pushNotifications";
+import { isValidWithdrawalAmount, normalizeTogoPhone } from "../lib/withdrawal-validation";
 
 const router: IRouter = Router();
 
@@ -43,10 +44,19 @@ router.post("/withdrawals", requireAuth, async (req: AuthRequest, res): Promise<
     return;
   }
 
-  const { amount, phone, country, operator, code } = parsed.data;
+  const { amount, phone, country, operator, code, playerId } = parsed.data;
 
   if (country !== "Togo") {
     res.status(400).json({ error: "Les retraits sont actuellement disponibles uniquement au Togo." });
+    return;
+  }
+  if (!isValidWithdrawalAmount(amount)) {
+    res.status(400).json({ error: "Le montant doit être un nombre entier supérieur à 0." });
+    return;
+  }
+  const normalizedPhone = normalizeTogoPhone(phone);
+  if (!normalizedPhone) {
+    res.status(400).json({ error: "Saisissez un numéro togolais valide à 8 chiffres." });
     return;
   }
 
@@ -54,8 +64,9 @@ router.post("/withdrawals", requireAuth, async (req: AuthRequest, res): Promise<
     .insert(withdrawalsTable)
     .values({
       userId: req.userId!,
+      playerId: playerId.trim(),
       amount: String(amount),
-      phone,
+      phone: normalizedPhone,
       country,
       operator,
       code,
@@ -70,6 +81,7 @@ router.post("/withdrawals", requireAuth, async (req: AuthRequest, res): Promise<
     amount: parseFloat(withdrawal.amount),
     operator: withdrawal.operator,
     phone: withdrawal.phone,
+    playerId: withdrawal.playerId ?? "",
     country: withdrawal.country,
   });
 
