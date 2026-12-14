@@ -10,5 +10,4 @@ export type CreateDepositRequestBookmaker = typeof CreateDepositRequestBookmaker
 
 export const CreateDepositRequestBookmaker = {
   '1xbet': '1xbet',
-  melbet: 'melbet',
 } as const;

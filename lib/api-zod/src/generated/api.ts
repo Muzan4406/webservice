@@ -220,7 +220,7 @@ export const GetDepositsResponse = zod.object({
 /**
  * @summary Submit a deposit request
  */
-export const createDepositBodyAmountMin = 300;
+export const createDepositBodyAmountMin = 500;
 export const createDepositBodyAmountMax = 500000;
 
 
@@ -228,7 +228,7 @@ export const createDepositBodyAmountMax = 500000;
 
 export const CreateDepositBody = zod.object({
   "type": zod.enum(['national']),
-  "bookmaker": zod.enum(['1xbet', 'melbet']),
+  "bookmaker": zod.enum(['1xbet']),
   "operator": zod.string(),
   "oneXbetAccountId": zod.string().describe('Player account ID for the selected bookmaker'),
   "amount": zod.number().min(createDepositBodyAmountMin).max(createDepositBodyAmountMax),

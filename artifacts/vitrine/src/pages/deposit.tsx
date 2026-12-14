@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/lib/toast';
-import { ArrowLeft, ArrowRight, Check, CircleHelp, Clock3, ImagePlus, Info, Landmark, Smartphone, TicketCheck, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock3, ImagePlus, Landmark, Smartphone, TicketCheck, Wallet, X } from 'lucide-react';
 import { buildDialableUssdCode } from '@/lib/ussd';
 
 type Operator = 'tmoney' | 'moov_money';
-type Bookmaker = '1xbet' | 'melbet';
+type Bookmaker = '1xbet';
 type PaymentConfig = {
   tmoneyEnabled: boolean;
   moovMoneyEnabled: boolean;
@@ -68,7 +68,7 @@ function StepProgress({ step }: { step: number }) {
 export default function DepositPage() {
   const [, navigate] = useLocation();
   const [step, setStep] = useState(1);
-  const [bookmaker, setBookmaker] = useState<Bookmaker>('1xbet');
+  const bookmaker: Bookmaker = '1xbet';
   const [playerId, setPlayerId] = useState('');
   const [amount, setAmount] = useState('');
   const [operator, setOperator] = useState<Operator>('tmoney');
@@ -104,7 +104,7 @@ export default function DepositPage() {
   }, []);
 
   const amountNumber = Number(amount);
-  const amountValid = Number.isInteger(amountNumber) && amountNumber >= 300 && amountNumber <= 500000;
+  const amountValid = Number.isInteger(amountNumber) && amountNumber >= 500 && amountNumber <= 500000;
   const enabledOperators = useMemo(() => {
     if (!config) return [] as Operator[];
     return [
@@ -118,7 +118,7 @@ export default function DepositPage() {
       ? buildDialableUssdCode(config.moovMoneyUssdCode, amount, config.moovMoneyNumber)
       : null;
   const selectedNetwork = operator === 'tmoney' ? 'T-Money' : 'Moov Money';
-  const bookmakerLabel = bookmaker === '1xbet' ? '1XBET' : 'Melbet';
+  const bookmakerLabel = '1XBET';
   const formattedAmount = amount ? `${currency.format(amountNumber)} FCFA` : '— FCFA';
 
   const removeScreenshot = () => {
@@ -146,7 +146,7 @@ export default function DepositPage() {
 
   const openConfirmation = () => {
     if (!playerId.trim() || !amountValid) {
-      toast.error('Vérifiez l’identifiant et le montant (300 à 500 000 FCFA).');
+      toast.error('Renseignez l’identifiant joueur et un montant entre 500 et 500 000 FCFA.');
       return;
     }
     if (configLoading) {
@@ -201,7 +201,7 @@ export default function DepositPage() {
     };
     createDeposit.mutate({ data }, {
       onSuccess: () => {
-        toast.success('Demande reçue. Elle reste en attente de vérification par notre équipe.');
+        toast.success('Dépôt soumis.');
         navigate('/transactions');
       },
       onError: (error: any) => toast.error(error?.error || 'La demande n’a pas pu être envoyée. Réessayez.'),
@@ -252,11 +252,6 @@ export default function DepositPage() {
           <h1 className="mt-2 text-[27px] font-extrabold leading-tight tracking-[-0.045em] text-[#1b315f]">
             {paymentPending ? 'Effectuez le paiement' : 'Effectuer un dépôt'}
           </h1>
-          <p className="mt-2 max-w-sm text-[15px] leading-6 text-[#7c8797]">
-            {paymentPending
-              ? 'Votre paiement doit être effectué puis signalé ici avec une capture. La validation reste manuelle.'
-              : 'Envoyez votre demande bookmaker. Notre équipe vérifie chaque paiement manuellement.'}
-          </p>
         </div>
 
         <StepProgress step={step} />
@@ -271,25 +266,15 @@ export default function DepositPage() {
                   <p className="mt-1 text-sm text-[#818b99]">Sélectionnez la plateforme à créditer.</p>
                 </div>
               </div>
-              <div className="space-y-3">
-                {([
-                  { id: '1xbet', name: '1XBET', desc: 'Dépôt sur votre compte 1XBET', mark: '1X' },
-                  { id: 'melbet', name: 'Melbet', desc: 'Dépôt sur votre compte Melbet', mark: 'M' },
-                ] as const).map((item) => (
-                  <button key={item.id} type="button" onClick={() => setBookmaker(item.id)}
-                    className={`flex w-full items-center gap-4 rounded-2xl border-2 px-4 py-4 text-left transition-colors ${
-                      bookmaker === item.id ? 'border-[#1b315f] bg-[#f1f5fb]' : 'border-[#edf0f3] bg-white'
-                    }`}>
-                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[15px] font-black italic text-[#1b315f] shadow-sm">{item.mark}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[16px] font-extrabold">{item.name}</span>
-                      <span className="mt-1 block text-[13px] text-[#87919f]">{item.desc}</span>
-                    </span>
-                    <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${bookmaker === item.id ? 'border-[#268a70] bg-[#268a70] text-white' : 'border-[#c6ccd4]'}`}>
-                      {bookmaker === item.id && <Check size={13} strokeWidth={3} />}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex w-full items-center gap-4 rounded-2xl border-2 border-[#1b315f] bg-[#f1f5fb] px-4 py-4 text-left">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[15px] font-black italic text-[#1b315f] shadow-sm">1X</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-extrabold">1XBET</span>
+                  <span className="mt-1 block text-[13px] text-[#87919f]">Dépôt sur votre compte 1XBET</span>
+                </span>
+                <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#268a70] bg-[#268a70] text-white">
+                  <Check size={13} strokeWidth={3} />
+                </span>
               </div>
             </section>
           )}
@@ -311,10 +296,6 @@ export default function DepositPage() {
                 <Input id="player-id" value={playerId} onChange={(event) => setPlayerId(event.target.value)}
                   placeholder="Saisissez votre ID de compte" required autoComplete="off"
                   className="h-[58px] rounded-xl border-[#e5e9ee] bg-white px-4 text-[16px] font-medium text-[#203252] placeholder:text-[#a4adba] focus-visible:ring-[#1b315f]" />
-                <p className="flex items-start gap-2 pt-1 text-xs leading-5 text-[#818b99]">
-                  <CircleHelp size={15} className="mt-0.5 shrink-0" />
-                  Vérifiez l’identifiant dans votre application bookmaker. Muzan ne vérifie pas le compte ni son pseudonyme.
-                </p>
               </div>
             </section>
           )}
@@ -350,13 +331,13 @@ export default function DepositPage() {
                 <Label htmlFor="deposit-amount" className="text-sm font-bold text-[#344866]">Montant du dépôt</Label>
                 <div className="relative">
                   <Wallet size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#60718b]" />
-                  <Input id="deposit-amount" type="number" min="300" max="500000" step="1" required value={amount}
+                  <Input id="deposit-amount" type="number" min="500" max="500000" step="1" required value={amount}
                     onChange={(event) => setAmount(event.target.value)} placeholder="Ex. 5 000"
                     className="h-[58px] rounded-xl border-[#e5e9ee] bg-white pl-11 pr-16 text-[17px] font-bold text-[#203252] placeholder:text-[#a4adba] focus-visible:ring-[#1b315f]" />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7c8797]">FCFA</span>
                 </div>
-                <p className="text-xs text-[#8993a0]">Minimum : 300 FCFA · Maximum : 500 000 FCFA</p>
-                {!!amount && !amountValid && <p className="text-xs font-semibold text-[#b35d43]">Saisissez un montant entier entre 300 et 500 000 FCFA.</p>}
+                <p className="text-xs text-[#8993a0]">Minimum : 500 FCFA · Maximum : 500 000 FCFA</p>
+                {!!amount && !amountValid && <p className="text-xs font-semibold text-[#b35d43]">Saisissez un montant entier entre 500 et 500 000 FCFA.</p>}
               </div>
               {operator === 'moov_money' && config?.moovMoneyNumber && (
                 <div className="mt-4 rounded-xl border border-[#e7ebf0] bg-[#f7f9fb] p-4">
@@ -382,14 +363,13 @@ export default function DepositPage() {
                   <Clock3 size={18} className="text-[#b78935]" />
                   <h2 className="text-[17px] font-extrabold">Paiement en attente</h2>
                 </div>
-                <p className="text-sm leading-6 text-[#7d8897]">Effectuez le paiement, puis ajoutez la capture reçue. Cette demande n’est pas encore envoyée à notre équipe.</p>
                 <div className="mt-4 rounded-xl bg-[#f1f4f8] p-4">
                   <p className="text-xs font-semibold text-[#8490a0]">Référence de suivi</p>
                   <p className="mt-1 break-all font-mono text-[15px] font-extrabold text-[#1b315f]">{trackingReference}</p>
                 </div>
                 <div className="mt-4 divide-y divide-[#edf0f3]">
                   <SummaryRow label="Bookmaker" value={bookmakerLabel} />
-                  <SummaryRow label="Identifiant saisi" value={`${playerId.trim()} · non vérifié`} />
+                  <SummaryRow label="Identifiant joueur" value={playerId.trim()} />
                   <SummaryRow label="Montant" value={formattedAmount} />
                   <SummaryRow label="Réseau" value={selectedNetwork} />
                   {operator === 'moov_money' && config?.moovMoneyNumber && <SummaryRow label="Téléphone destinataire" value={config.moovMoneyNumber} />}
@@ -449,11 +429,6 @@ export default function DepositPage() {
                 )}
               </section>
 
-              <div className="rounded-xl border border-[#eadfbe] bg-[#fff9e9] p-4 text-sm leading-6 text-[#806d3e]">
-                <p className="font-bold">Soumission et vérification manuelles</p>
-                <p className="mt-1">Après l’envoi, la demande restera en attente. L’équipe vérifiera le paiement et la capture avant toute confirmation de crédit.</p>
-              </div>
-
               <Button type="submit" disabled={!amountValid || !screenshot || uploading || createDeposit.isPending}
                 className="h-[58px] w-full rounded-2xl bg-[#1b315f] text-[15px] font-extrabold text-white shadow-lg shadow-[#1b315f]/15 hover:bg-[#284477] disabled:bg-[#a7b1c1]">
                 {uploading ? 'Envoi de la capture…' : createDeposit.isPending ? 'Envoi de la demande…' : <><TicketCheck size={19} className="mr-2" /> Soumettre le dépôt</>}
@@ -481,7 +456,6 @@ export default function DepositPage() {
             </button>
           )}
         </form>
-        <p className="mt-6 text-center text-[11px] font-medium leading-5 text-[#9aa3af]">Service disponible au Togo · Paiement mobile money traité manuellement</p>
       </main>
 
       {confirmationOpen && (
@@ -501,18 +475,10 @@ export default function DepositPage() {
             </div>
             <div className="divide-y divide-[#edf0f3] rounded-xl border border-[#edf0f3] px-4">
               <SummaryRow label="Bookmaker" value={bookmakerLabel} />
-              <SummaryRow label="Identifiant joueur" value={`${playerId.trim()} · saisi, non vérifié`} />
+              <SummaryRow label="Identifiant joueur" value={playerId.trim()} />
               <SummaryRow label="Réseau" value={selectedNetwork} />
-              {operator === 'moov_money' && config?.moovMoneyNumber
-                ? <SummaryRow label="Téléphone destinataire" value={config.moovMoneyNumber} />
-                : operator === 'tmoney'
-                  ? <SummaryRow label="Détail paiement" value="Code T-Money affiché à l’étape suivante" />
-                  : <SummaryRow label="Détail paiement" value={config?.moovMoneyUssdCode ? 'Code USSD Moov configuré' : 'Aucun numéro destinataire configuré'} />}
+              {operator === 'moov_money' && config?.moovMoneyNumber && <SummaryRow label="Téléphone destinataire" value={config.moovMoneyNumber} />}
             </div>
-            <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#fff8e8] p-3 text-xs leading-5 text-[#806d3e]">
-              <Info size={15} className="mt-0.5 shrink-0" />
-              L’identifiant du bookmaker est seulement saisi, il n’est pas vérifié par Muzan.
-            </p>
             <button type="button" onClick={confirmPayment} className="mt-5 flex h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1b315f] text-sm font-extrabold text-white">
               <Check size={18} /> Confirmer et afficher le paiement
             </button>

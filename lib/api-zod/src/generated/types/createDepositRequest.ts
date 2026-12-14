@@ -15,7 +15,7 @@ export interface CreateDepositRequest {
   /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**
-     * @minimum 300
+     * @minimum 500
      * @maximum 500000
      */
   amount: number;

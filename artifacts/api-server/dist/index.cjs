@@ -61159,11 +61159,11 @@ var GetDepositsResponse = objectType({
   "page": numberType(),
   "limit": numberType()
 });
-var createDepositBodyAmountMin = 300;
+var createDepositBodyAmountMin = 500;
 var createDepositBodyAmountMax = 5e5;
 var CreateDepositBody = objectType({
   "type": enumType(["national"]),
-  "bookmaker": enumType(["1xbet", "melbet"]),
+  "bookmaker": enumType(["1xbet"]),
   "operator": stringType(),
   "oneXbetAccountId": stringType().describe("Player account ID for the selected bookmaker"),
   "amount": numberType().min(createDepositBodyAmountMin).max(createDepositBodyAmountMax),
@@ -84035,7 +84035,7 @@ async function addInAppNotification(tx, userId, title, message) {
 }
 
 // src/lib/deposit-validation.ts
-var MIN_DEPOSIT_AMOUNT = 300;
+var MIN_DEPOSIT_AMOUNT = 500;
 var MAX_DEPOSIT_AMOUNT = 5e5;
 function isValidDepositAmount(amount) {
   return Number.isInteger(amount) && amount >= MIN_DEPOSIT_AMOUNT && amount <= MAX_DEPOSIT_AMOUNT;
@@ -84073,7 +84073,7 @@ router4.post("/deposits", requireAuth, async (req, res) => {
   }
   const { type, bookmaker, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
   if (!isValidDepositAmount(amount)) {
-    res.status(400).json({ error: "Le montant doit \xEAtre un nombre entier entre 300 et 500 000 FCFA." });
+    res.status(400).json({ error: "Le montant doit \xEAtre un nombre entier entre 500 et 500 000 FCFA." });
     return;
   }
   if (country !== void 0 && country !== "Togo") {

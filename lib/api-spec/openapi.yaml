@@ -1809,7 +1809,7 @@ components:
           enum: [national]
         bookmaker:
           type: string
-          enum: [1xbet, melbet]
+          enum: [1xbet]
         operator:
           type: string
         oneXbetAccountId:
@@ -1817,7 +1817,7 @@ components:
           description: Player account ID for the selected bookmaker
         amount:
           type: integer
-          minimum: 300
+          minimum: 500
           maximum: 500000
         referenceId:
           type: string

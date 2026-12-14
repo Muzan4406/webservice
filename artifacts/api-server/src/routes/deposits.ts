@@ -57,7 +57,7 @@ router.post("/deposits", requireAuth, async (req: AuthRequest, res): Promise<voi
   const { type, bookmaker, operator, oneXbetAccountId, amount, referenceId, screenshotUrl, country } = parsed.data;
 
   if (!isValidDepositAmount(amount)) {
-    res.status(400).json({ error: "Le montant doit être un nombre entier entre 300 et 500 000 FCFA." });
+    res.status(400).json({ error: "Le montant doit être un nombre entier entre 500 et 500 000 FCFA." });
     return;
   }
   if (country !== undefined && country !== "Togo") {

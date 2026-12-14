@@ -1,4 +1,4 @@
-export const MIN_DEPOSIT_AMOUNT = 300;
+export const MIN_DEPOSIT_AMOUNT = 500;
 export const MAX_DEPOSIT_AMOUNT = 500_000;
 
 export function isValidDepositAmount(amount: number): boolean {

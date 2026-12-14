@@ -24,9 +24,11 @@ test("requires a payment screenshot", () => {
 
 test("only accepts supported bookmakers and the configured amount range", () => {
   assert.equal(CreateDepositBody.safeParse({ ...validDeposit, bookmaker: "other" }).success, false);
-  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, amount: 299 }).success, false);
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, bookmaker: "melbet" }).success, false);
+  assert.equal(CreateDepositBody.safeParse({ ...validDeposit, amount: 499 }).success, false);
   assert.equal(CreateDepositBody.safeParse({ ...validDeposit, amount: 500001 }).success, false);
-  assert.equal(isValidDepositAmount(300), true);
+  assert.equal(isValidDepositAmount(500), true);
   assert.equal(isValidDepositAmount(500000), true);
-  assert.equal(isValidDepositAmount(300.5), false);
+  assert.equal(isValidDepositAmount(499), false);
+  assert.equal(isValidDepositAmount(500.5), false);
 });

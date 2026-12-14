@@ -189,7 +189,6 @@ export type CreateDepositRequestBookmaker = typeof CreateDepositRequestBookmaker
 
 export const CreateDepositRequestBookmaker = {
   '1xbet': '1xbet',
-  melbet: 'melbet',
 } as const;
 
 export type CreateDepositRequestCountry = typeof CreateDepositRequestCountry[keyof typeof CreateDepositRequestCountry];
@@ -206,7 +205,7 @@ export interface CreateDepositRequest {
   /** Player account ID for the selected bookmaker */
   oneXbetAccountId: string;
   /**
-     * @minimum 300
+     * @minimum 500
      * @maximum 500000
      */
   amount: number;
