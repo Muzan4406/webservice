@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildDialableUssdCode, extractUssdCodeFromInstructions } from "./ussd";
 
-test("builds the T-Money dialer code with the amount and leaves the PIN to the payer", () => {
+test("builds the complete T-Money code without requesting a PIN", () => {
   assert.equal(
-    buildDialableUssdCode("*145*5*MONTANT*1181879*CODE SECRET#", "200"),
-    "*145*5*200*1181879*",
+    buildDialableUssdCode("*145*5*MONTANT*1181879#", "200"),
+    "*145*5*200*1181879#",
   );
 });
 

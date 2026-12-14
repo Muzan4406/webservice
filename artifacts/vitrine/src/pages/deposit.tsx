@@ -20,7 +20,7 @@ type PaymentConfig = {
   moovMoneyUssdCode: string | null;
 };
 
-const TMONEY_USSD = '*145*5*MONTANT*1181879*CODE SECRET#';
+const TMONEY_USSD = '*145*5*MONTANT*1181879#';
 const currency = new Intl.NumberFormat('fr-FR');
 
 async function uploadImage(file: File): Promise<string> {
@@ -395,7 +395,7 @@ export default function DepositPage() {
                 <h2 className="text-[17px] font-extrabold">Effectuer le paiement</h2>
                 <p className="mt-2 text-sm leading-6 text-[#7d8897]">
                   {operator === 'tmoney'
-                    ? 'Ouvrez le composeur avec le code T-Money prérempli. Saisissez votre code secret uniquement dans le composeur.'
+                    ? 'Ouvrez le composeur avec le code T-Money prérempli pour effectuer le paiement.'
                     : config?.moovMoneyUssdCode
                       ? 'Ouvrez le composeur avec le code USSD Flooz / Moov Money configuré.'
                       : config?.moovMoneyNumber
